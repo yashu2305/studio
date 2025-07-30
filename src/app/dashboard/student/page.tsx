@@ -12,6 +12,7 @@ import {
     Sparkles,
     CreditCard,
     Download,
+    CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,7 @@ import {
     DialogTrigger,
   } from "@/components/ui/dialog"
 import Image from "next/image";
+import { Separator } from "@/components/ui/separator";
   
 
 const dashboardFeatures = [
@@ -94,6 +96,16 @@ const dashboardFeatures = [
     },
 ];
 
+const demoMenu = {
+    Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
+    Tuesday: { Lunch: "Kadhi Pakoda, Rice", Dinner: "Aloo Gobi, Roti" },
+    Wednesday: { Lunch: "Chole Bhature", Dinner: "Mix Veg, Roti" },
+    Thursday: { Lunch: "Veg Pulao, Raita", Dinner: "Dal Makhani, Roti" },
+    Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
+    Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
+    Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
+}
+
 function PaymentDialog({ title }: { title: string }) {
     return (
         <Dialog>
@@ -111,6 +123,41 @@ function PaymentDialog({ title }: { title: string }) {
                     <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code" />
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function MenuDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="secondary" className="w-full">View Menu</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><CalendarDays className="text-primary"/> Weekly Menu - Nagpur Tiffins</DialogTitle>
+                    <DialogDescription>
+                        Here's the meal plan for the upcoming week.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="mt-4 space-y-4">
+                    {Object.entries(demoMenu).map(([day, meals]) => (
+                        <div key={day}>
+                             <h4 className="font-semibold text-md mb-2">{day}</h4>
+                             <div className="grid grid-cols-2 gap-4 text-sm p-3 bg-muted/50 rounded-lg">
+                                <div>
+                                    <p className="font-medium">Lunch</p>
+                                    <p className="text-muted-foreground">{meals.Lunch}</p>
+                                </div>
+                                <div>
+                                    <p className="font-medium">Dinner</p>
+                                    <p className="text-muted-foreground">{meals.Dinner}</p>
+                                </div>
+                             </div>
+                        </div>
+                    ))}
+                </div>
             </DialogContent>
         </Dialog>
     )
@@ -163,7 +210,7 @@ export default function StudentDashboardPage() {
                     </CardContent>
                     <CardFooter className="flex flex-col gap-2">
                         <PaymentDialog title="Pay Mess Fee: ₹3,500" />
-                        <Button variant="secondary" className="w-full">View Menu</Button>
+                        <MenuDialog />
                     </CardFooter>
                 </Card>
 
@@ -193,3 +240,5 @@ export default function StudentDashboardPage() {
         </div>
     );
 }
+
+    
