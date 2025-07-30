@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -13,6 +14,10 @@ import {
     CreditCard,
     Download,
     CalendarDays,
+    BookOpen,
+    ClipboardList,
+    Building,
+    ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,73 +30,85 @@ import {
   } from "@/components/ui/dialog"
 import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+    ChartLegend,
+    ChartLegendContent,
+  } from "@/components/ui/chart"
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
   
 
 const dashboardFeatures = [
     {
+        id: 'recommendations',
         title: "Smart Recommendations",
         description: "AI-powered suggestions to improve your stay.",
         icon: Sparkles,
-        details: [
-            "Better mess nearby: 'Saoji Express'",
-            "Compatible roommates looking now",
-            "Alternate hostels students like"
-        ],
+        dialogContent: {
+            title: "AI-Powered Suggestions",
+            description: "Our AI has analyzed your profile and local data to provide these recommendations.",
+            details: [
+                "Based on your meal ratings, 'Saoji Express' offers similar cuisine and is highly rated by other VNIT students.",
+                "Priya Sharma and Rohan Patel are looking for a roommate in your area and share your cleanliness and study habits.",
+                "Many students who like Shanti Niketan also favor 'Orange City Living' for its larger rooms. It's only 1km away."
+            ],
+        },
         action: "Explore Suggestions"
     },
     {
+        id: 'roommate',
         title: "Roommate Compatibility",
         description: "Check your compatibility score and connect with your roommate.",
         icon: Users,
-        details: [
-            "You are matched with Priya Sharma",
-            "Compatibility Score: High",
-            "Common Interests: Reading, Gaming"
-        ],
+        dialogContent: {
+            title: "Your Roommate Match: Priya Sharma",
+            description: "You have a high compatibility score based on your questionnaire.",
+            details: [
+                "Shared Interests: Reading, Gaming, Night Owl schedule.",
+                "Lifestyle Match: Both prefer a quiet and clean environment.",
+                "College: You are both attending VNIT.",
+                "You can message Priya to coordinate move-in details."
+            ],
+        },
         action: "Message Priya"
     },
     {
+        id: 'analytics',
         title: "Area Analytics",
         description: "Get insights about your locality's safety, student density, and services.",
         icon: BarChart2,
-        details: [
-            "Safety Index: 4.2/5 (Safe for students)",
-            "62% of VNIT students live here",
-            "Nearby: SIM vendors, Xerox, Chemist"
-        ],
         action: "View Full Report"
     },
     {
+        id: 'community',
         title: "Peer Community",
         description: "Connect with peers, join forums, and get local help.",
         icon: MessageCircle,
-        details: [
-            "College-specific forum for VNIT",
-            "'New in town?' channel has new messages",
-            "Check rental scam alerts"
-        ],
         action: "Join Community"
     },
     {
+        id: 'docs',
         title: "My Docs",
         description: "Upload and manage your important documents securely.",
         icon: FileText,
-        details: [
-            "Student ID uploaded",
-            "Hostel Agreement uploaded",
-            "Mess receipts for August available"
-        ],
         action: "Manage Documents"
     },
     {
+        id: 'alerts',
         title: "Alerts & Reminders",
         description: "Stay on top of important dates and tasks.",
         icon: Bell,
-        details: [
-            "Rent payment due in 5 days",
-            "Your mess plan expires on Aug 31st",
-            "College orientation starts in 3 days!"
-        ],
+        dialogContent: {
+            title: "Your Alerts",
+            description: "All your important notifications and reminders are listed here.",
+            details: [
+                "CRITICAL: Rent payment of ₹8,500 is due in 5 days.",
+                "REMINDER: Your mess plan with Nagpur Tiffins expires on Aug 31st. Renew now to avoid interruption.",
+                "INFO: Your college orientation for VNIT starts in 3 days! Check the college portal for the schedule."
+            ],
+        },
         action: "View All Alerts"
     },
 ];
@@ -120,7 +137,7 @@ function PaymentDialog({ title }: { title: string }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code" />
+                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>
@@ -162,6 +179,162 @@ function MenuDialog() {
         </Dialog>
     )
 }
+
+function FeatureDialog({ feature, actionButton }: { feature: any, actionButton: React.ReactNode }) {
+    if (!feature.dialogContent) return <Button className="w-full">{feature.action}</Button>;
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                {actionButton}
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><feature.icon className="text-primary"/> {feature.dialogContent.title}</DialogTitle>
+                    <DialogDescription>{feature.dialogContent.description}</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2 text-sm text-muted-foreground pt-4">
+                    {feature.dialogContent.details.map((detail: string, i: number) => (
+                        <p key={i} className="flex items-start">
+                            <span className="mr-2 mt-1">•</span>
+                            <span>{detail}</span>
+                        </p>
+                    ))}
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function DocumentDialog() {
+    const documents = [
+        { name: "Hostel Agreement", icon: Building },
+        { name: "Student ID Card", icon: BookOpen },
+        { name: "Mess Invoice - August", icon: ClipboardList },
+    ];
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full">Manage Documents</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><FileText className="text-primary"/> My Documents</DialogTitle>
+                    <DialogDescription>Access and download your important documents securely.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 pt-4">
+                    {documents.map(doc => (
+                        <div key={doc.name} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div className="flex items-center gap-3">
+                                <doc.icon className="h-5 w-5 text-muted-foreground" />
+                                <span className="font-medium">{doc.name}</span>
+                            </div>
+                            <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4"/> Download</Button>
+                        </div>
+                    ))}
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+const chartData = [
+    { service: 'Stationery', distance: 0.2 },
+    { service: 'Chemist', distance: 0.3 },
+    { service: 'Xerox', distance: 0.4 },
+    { service: 'Gym', distance: 0.8 },
+    { service: 'SIM Vendor', distance: 1.1 },
+  ]
+const chartConfig = {
+    distance: {
+        label: "Distance (km)",
+        color: "hsl(var(--primary))",
+    },
+}
+
+function AnalyticsDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full">View Full Report</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><BarChart2 className="text-primary"/> Area Analytics: Dharampeth</DialogTitle>
+                    <DialogDescription>In-depth insights about your current locality.</DialogDescription>
+                </DialogHeader>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg">Key Stats</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3 text-sm">
+                            <p><b>Safety Index:</b> 4.2/5 (Safe for students)</p>
+                            <p><b>Student Density:</b> 62% of VNIT students live here.</p>
+                            <p><b>Recent Alerts:</b> 2 minor theft reports in the last 30 days.</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg">Nearby Services</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+                                <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 10 }}>
+                                    <CartesianGrid horizontal={false} />
+                                    <XAxis type="number" dataKey="distance" hide/>
+                                    <Bar dataKey="distance" layout="vertical" radius={5} />
+                                    <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                                </BarChart>
+                            </ChartContainer>
+                        </CardContent>
+                    </Card>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function CommunityDialog() {
+    const channels = ["#new-in-town", "#rental-scams-alert", "#second-hand-books", "#vnit-general"];
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full">Join Community</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><MessageCircle className="text-primary"/> VNIT Student Community</DialogTitle>
+                    <DialogDescription>Connect with peers, ask questions, and stay updated.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 pt-4">
+                    <p className="text-sm font-semibold">Popular Channels:</p>
+                    {channels.map(channel => (
+                         <div key={channel} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                            <span className="font-mono text-sm">{channel}</span>
+                            <Button variant="secondary" size="sm">Join <ExternalLink className="ml-2 h-4 w-4"/></Button>
+                         </div>
+                    ))}
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function getFeatureComponent(feature: any) {
+    const actionButton = <Button className="w-full">{feature.action}</Button>;
+    switch (feature.id) {
+        case 'docs':
+            return <DocumentDialog />;
+        case 'analytics':
+            return <AnalyticsDialog />;
+        case 'community':
+            return <CommunityDialog />;
+        default:
+            return <FeatureDialog feature={feature} actionButton={actionButton} />;
+    }
+}
+
 
 export default function StudentDashboardPage() {
     return (
@@ -224,15 +397,18 @@ export default function StudentDashboardPage() {
                             <CardDescription>{feature.description}</CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
-                            {feature.details.map((detail, i) => (
+                            {('dialogContent' in feature ? feature.dialogContent.details : [
+                                "Detailed view available.",
+                                "Click below to explore."
+                            ]).slice(0, 3).map((detail: string, i: number) => (
                                 <p key={i} className="flex items-start">
                                     <span className="mr-2 mt-1">•</span>
-                                    <span>{detail}</span>
+                                    <span>{detail.split(':')[0]}</span>
                                 </p>
                             ))}
                         </CardContent>
                         <CardFooter>
-                            <Button className="w-full">{feature.action}</Button>
+                           {getFeatureComponent(feature)}
                         </CardFooter>
                     </Card>
                 ))}
