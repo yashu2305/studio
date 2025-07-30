@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
@@ -77,15 +78,17 @@ export default function RelocationBundlesPage() {
                             <CardTitle className="flex items-center gap-2 font-headline"><BedDouble className="text-primary"/> Select Your Hostel</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {BUNDLE_OPTIONS.hostel.map(hostel => (
-                                <div key={hostel.id} className="flex items-center justify-between p-4 border rounded-lg">
-                                    <div>
-                                        <Label htmlFor={hostel.id} className="font-semibold">{hostel.name}</Label>
-                                        <p className="text-sm text-muted-foreground">₹{hostel.price}/month</p>
+                            <RadioGroup value={selectedHostel ?? ""} onValueChange={setSelectedHostel}>
+                                {BUNDLE_OPTIONS.hostel.map(hostel => (
+                                    <div key={hostel.id} className="flex items-center justify-between p-4 border rounded-lg">
+                                        <div>
+                                            <Label htmlFor={`hostel-${hostel.id}`} className="font-semibold">{hostel.name}</Label>
+                                            <p className="text-sm text-muted-foreground">₹{hostel.price}/month</p>
+                                        </div>
+                                        <RadioGroupItem value={hostel.id} id={`hostel-${hostel.id}`} />
                                     </div>
-                                    <Checkbox id={hostel.id} checked={selectedHostel === hostel.id} onCheckedChange={() => setSelectedHostel(hostel.id)} />
-                                </div>
-                            ))}
+                                ))}
+                             </RadioGroup>
                         </CardContent>
                     </Card>
 
@@ -95,15 +98,17 @@ export default function RelocationBundlesPage() {
                             <CardTitle className="flex items-center gap-2 font-headline"><Utensils className="text-primary"/> Choose Your Mess Service</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {BUNDLE_OPTIONS.mess.map(mess => (
-                                <div key={mess.id} className="flex items-center justify-between p-4 border rounded-lg">
-                                    <div>
-                                        <Label htmlFor={mess.id} className="font-semibold">{mess.name}</Label>
-                                        <p className="text-sm text-muted-foreground">₹{mess.price}/month</p>
+                             <RadioGroup value={selectedMess ?? ""} onValueChange={setSelectedMess}>
+                                {BUNDLE_OPTIONS.mess.map(mess => (
+                                    <div key={mess.id} className="flex items-center justify-between p-4 border rounded-lg">
+                                        <div>
+                                            <Label htmlFor={`mess-${mess.id}`} className="font-semibold">{mess.name}</Label>
+                                            <p className="text-sm text-muted-foreground">₹{mess.price}/month</p>
+                                        </div>
+                                        <RadioGroupItem value={mess.id} id={`mess-${mess.id}`} />
                                     </div>
-                                    <Checkbox id={mess.id} checked={selectedMess === mess.id} onCheckedChange={() => setSelectedMess(mess.id)} />
-                                </div>
-                            ))}
+                                ))}
+                            </RadioGroup>
                         </CardContent>
                     </Card>
 

@@ -164,7 +164,30 @@ function MessCard({ mess }: { mess: Mess }) {
 }
 
 export default function MessSearchPage() {
-    const [distance, setDistance] = React.useState([2]);
+    const [messes, setMesses] = React.useState(allMesses);
+    const [distance, setDistance] = React.useState([10]);
+    const [diet, setDiet] = React.useState({ veg: false, nonVeg: false });
+    const [rating, setRating] = React.useState(0);
+
+    const handleSearch = () => {
+        const filteredMesses = allMesses.filter(mess => {
+            const matchesDistance = mess.distance <= distance[0];
+            const matchesRating = mess.rating >= rating;
+
+            const selectedDiets: (Mess['type'])[] = [];
+            if(diet.veg) selectedDiets.push('Veg', 'Both');
+            if(diet.nonVeg) selectedDiets.push('Non-Veg', 'Both');
+            
+            const matchesDiet = selectedDiets.length === 0 || selectedDiets.includes(mess.type);
+            
+            return matchesDistance && matchesRating && matchesDiet;
+        });
+        setMesses(filteredMesses);
+    };
+
+    const handleDietChange = (type: 'veg' | 'nonVeg') => {
+        setDiet(prev => ({...prev, [type]: !prev[type]}));
+    }
 
   return (
     <div className="w-full">
@@ -177,11 +200,11 @@ export default function MessSearchPage() {
               <Label>Dietary Preference</Label>
               <div className="flex items-center gap-4 mt-2">
                 <div className="flex items-center space-x-2">
-                    <Checkbox id="veg" />
+                    <Checkbox id="veg" checked={diet.veg} onCheckedChange={() => handleDietChange('veg')} />
                     <Label htmlFor="veg">Veg</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                    <Checkbox id="non-veg" />
+                    <Checkbox id="non-veg" checked={diet.nonVeg} onCheckedChange={() => handleDietChange('nonVeg')} />
                     <Label htmlFor="non-veg">Non-Veg</Label>
                 </div>
               </div>
@@ -190,7 +213,7 @@ export default function MessSearchPage() {
             <div>
               <Label>Max Distance: <span className="font-bold text-primary">{distance[0]} km</span></Label>
               <Slider
-                defaultValue={distance}
+                value={distance}
                 max={10}
                 step={0.5}
                 onValueChange={setDistance}
@@ -200,11 +223,21 @@ export default function MessSearchPage() {
             <div>
               <Label>Minimum Rating</Label>
               <div className="flex gap-1 mt-2">
-                {[1,2,3,4,5].map(r => <Button key={r} variant="outline" size="icon" className="h-8 w-8"><Star className="h-4 w-4"/></Button>)}
+                {[1,2,3,4,5].map(r => 
+                    <Button 
+                        key={r} 
+                        variant={rating === r ? "default" : "outline"} 
+                        size="icon" 
+                        className="h-8 w-8"
+                        onClick={() => setRating(r === rating ? 0 : r)}
+                    >
+                        <Star className="h-4 w-4"/>
+                    </Button>
+                )}
               </div>
             </div>
 
-            <Button className="w-full">
+            <Button className="w-full" onClick={handleSearch}>
                 <Search className="mr-2 h-4 w-4" />
                 Search Messes
             </Button>
@@ -213,10 +246,10 @@ export default function MessSearchPage() {
 
       <main className="p-6 md:p-8">
         <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {allMesses.length} Results
+          Showing {messes.length} Results
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {allMesses.map((mess) => (
+          {messes.map((mess) => (
             <MessCard key={mess.id} mess={mess} />
           ))}
         </div>

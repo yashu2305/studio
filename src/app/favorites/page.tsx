@@ -34,7 +34,7 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
   )
 }
 
-function FavoriteHostelCard({ hostel }: { hostel: Hostel }) {
+function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (id: number) => void }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
@@ -51,6 +51,7 @@ function FavoriteHostelCard({ hostel }: { hostel: Hostel }) {
           variant="secondary"
           className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
           aria-label="Remove from favorites"
+          onClick={() => onRemove(hostel.id)}
         >
           <Heart className="w-4 h-4 text-red-500 fill-red-500" />
         </Button>
@@ -81,7 +82,7 @@ function FavoriteHostelCard({ hostel }: { hostel: Hostel }) {
   )
 }
 
-function FavoriteMessCard({ mess }: { mess: Mess }) {
+function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: number) => void }) {
     const MessTypeIcon = ({ type }: { type: Mess["type"] }) => {
         switch (type) {
             case "Veg": return <Vegan className="w-4 h-4 text-green-600" />;
@@ -94,7 +95,7 @@ function FavoriteMessCard({ mess }: { mess: Mess }) {
         <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
             <CardHeader className="p-0 relative">
                 <Image src={mess.imageUrl} alt={mess.name} width={400} height={250} className="w-full h-48 object-cover" data-ai-hint="delicious meal"/>
-                <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm">
+                <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm" onClick={() => onRemove(mess.id)}>
                     <Heart className="w-4 h-4 text-red-500 fill-red-500" />
                 </Button>
             </CardHeader>
@@ -118,8 +119,16 @@ function FavoriteMessCard({ mess }: { mess: Mess }) {
 }
 
 export default function FavoritesPage() {
-  const favoriteHostels = hostels.filter(h => h.isFavorited);
-  const favoriteMesses = messes.filter(m => m.isFavorited);
+  const [favoriteHostels, setFavoriteHostels] = React.useState(hostels.filter(h => h.isFavorited));
+  const [favoriteMesses, setFavoriteMesses] = React.useState(messes.filter(m => m.isFavorited));
+
+  const handleRemoveHostel = (id: number) => {
+    setFavoriteHostels(prev => prev.filter(h => h.id !== id));
+  }
+
+  const handleRemoveMess = (id: number) => {
+    setFavoriteMesses(prev => prev.filter(m => m.id !== id));
+  }
 
   return (
     <div className="w-full">
@@ -141,7 +150,7 @@ export default function FavoritesPage() {
           <TabsContent value="hostels">
             {favoriteHostels.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {favoriteHostels.map(hostel => <FavoriteHostelCard key={hostel.id} hostel={hostel} />)}
+                {favoriteHostels.map(hostel => <FavoriteHostelCard key={hostel.id} hostel={hostel} onRemove={handleRemoveHostel} />)}
               </div>
             ) : (
               <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
@@ -156,7 +165,7 @@ export default function FavoritesPage() {
           <TabsContent value="messes">
              {favoriteMesses.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {favoriteMesses.map(mess => <FavoriteMessCard key={mess.id} mess={mess} />)}
+                {favoriteMesses.map(mess => <FavoriteMessCard key={mess.id} mess={mess} onRemove={handleRemoveMess} />)}
               </div>
             ) : (
                 <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
