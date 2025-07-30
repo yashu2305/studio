@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -193,23 +193,143 @@ function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
     )
 }
 
+const bookingRequests = [
+    { name: "Sneha Reddy", course: "B.Tech CSE", duration: "1 Year", hostel: "Vidarbha PG" },
+    { name: "Amit Kumar", course: "MBA", duration: "6 Months", hostel: "Sadar Scholars Den" },
+];
 
-function FeatureDialog({ feature }: { feature: any }) {
+function BookingRequestsDialog() {
     return (
         <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full">Manage</Button>
-            </DialogTrigger>
-            <DialogContent>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><feature.icon className="text-primary h-5 w-5"/>{feature.title}</DialogTitle>
+                    <DialogTitle className="flex items-center gap-2"><FileText className="text-primary"/> Booking Requests</DialogTitle>
+                    <DialogDescription>Review and respond to new booking requests from students.</DialogDescription>
                 </DialogHeader>
-                <div className="py-4">
-                    <p className="text-muted-foreground">This is a placeholder for the '{feature.title}' feature. Full functionality would be built out here.</p>
+                <div className="space-y-4 pt-4">
+                    {bookingRequests.map((req, i) => (
+                        <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-4">
+                            <div className="flex items-center gap-3">
+                                <Avatar><AvatarFallback>{req.name.charAt(0)}</AvatarFallback></Avatar>
+                                <div>
+                                    <p className="font-semibold">{req.name}</p>
+                                    <p className="text-sm text-muted-foreground">{req.course} • {req.duration}</p>
+                                    <p className="text-xs text-muted-foreground">{req.hostel}</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 self-end sm:self-center">
+                                <Button size="sm" variant="outline" className="bg-green-50 text-green-700 hover:bg-green-100"><CheckCircle className="mr-2"/>Accept</Button>
+                                <Button size="sm" variant="outline" className="bg-red-50 text-red-700 hover:bg-red-100"><XCircle className="mr-2"/>Reject</Button>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </DialogContent>
         </Dialog>
-    );
+    )
+}
+
+const currentTenants = [
+    { name: "Priya Sharma", room: "201-B", rentStatus: "Paid", since: "Aug 2024", hostel: "Vidarbha PG" },
+    { name: "Rohan Patel", room: "305-A", rentStatus: "Due in 5 days", since: "Jul 2024", hostel: "Sadar Scholars Den" },
+];
+
+function CustomerManagementDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Users className="text-primary"/> Customer Management</DialogTitle>
+                    <DialogDescription>View your current tenants and manage their details.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                     {currentTenants.map((tenant, i) => (
+                        <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-4">
+                            <div className="flex items-center gap-3">
+                                <Avatar><AvatarFallback>{tenant.name.charAt(0)}</AvatarFallback></Avatar>
+                                <div>
+                                    <p className="font-semibold">{tenant.name} - Room {tenant.room}</p>
+                                    <p className="text-sm text-muted-foreground">Tenant since: {tenant.since}</p>
+                                    <Badge variant={tenant.rentStatus === 'Paid' ? 'default' : 'destructive'} className={`mt-1 ${tenant.rentStatus === 'Paid' ? 'bg-green-100 text-green-800' : ''}`}>{tenant.rentStatus}</Badge>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 self-end sm:self-center">
+                                <Button size="sm" variant="outline">Send Reminder</Button>
+                                <Button size="sm" variant="outline">Message</Button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function ReviewsDialog() {
+     return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Star className="text-primary"/>Reviews & Reputation</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 text-muted-foreground">This is a placeholder for the Reviews & Reputation feature.</div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+function VerificationDialog() {
+     return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><BadgeCheck className="text-primary"/>Trust & Verification</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 text-muted-foreground">This is a placeholder for the Trust & Verification feature.</div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+function SuggestionsDialog() {
+     return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Lightbulb className="text-primary"/>Suggestions & Tips</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 text-muted-foreground">This is a placeholder for the Suggestions & Tips feature.</div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+function SettingsDialog() {
+     return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Settings className="text-primary"/>Settings</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 text-muted-foreground">This is a placeholder for the Settings feature.</div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function getFeatureComponent(feature: any) {
+    switch (feature.id) {
+        case 'bookings': return <BookingRequestsDialog />;
+        case 'customers': return <CustomerManagementDialog />;
+        case 'reviews': return <ReviewsDialog />;
+        case 'verification': return <VerificationDialog />;
+        case 'suggestions': return <SuggestionsDialog />;
+        case 'settings': return <SettingsDialog />;
+        default: return <Button variant="secondary" className="w-full">Manage</Button>;
+    }
 }
 
 
@@ -300,7 +420,7 @@ export default function OwnerDashboardPage() {
                                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                                 </CardContent>
                                 <CardFooter>
-                                    <FeatureDialog feature={feature} />
+                                    {getFeatureComponent(feature)}
                                 </CardFooter>
                             </Card>
                         ))}
@@ -376,3 +496,5 @@ export default function OwnerDashboardPage() {
         </div>
     );
 }
+
+    
