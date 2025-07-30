@@ -167,8 +167,27 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 export default function HostelSearchPage() {
-  const [priceRange, setPriceRange] = React.useState([10000])
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [priceRange, setPriceRange] = React.useState([20000]);
+  const [gender, setGender] = React.useState("any");
   const [hostels, setHostels] = React.useState(allHostels);
+
+  const handleSearch = () => {
+    const filteredHostels = allHostels.filter(hostel => {
+        const searchTermLower = searchTerm.toLowerCase();
+        const matchesSearchTerm = searchTermLower === '' || 
+            hostel.name.toLowerCase().includes(searchTermLower) ||
+            hostel.city.toLowerCase().includes(searchTermLower) ||
+            hostel.area.toLowerCase().includes(searchTermLower);
+
+        const matchesPrice = hostel.price <= priceRange[0];
+
+        const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
+
+        return matchesSearchTerm && matchesPrice && matchesGender;
+    });
+    setHostels(filteredHostels);
+  };
 
   return (
     <div className="w-full">
@@ -178,13 +197,20 @@ export default function HostelSearchPage() {
         
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div className="relative">
-            <Label htmlFor="city-search">City or College</Label>
-            <Input id="city-search" type="text" placeholder="e.g., 'Nagpur' or 'VNIT'" className="pl-10" />
+            <Label htmlFor="city-search">City or Area</Label>
+            <Input 
+              id="city-search" 
+              type="text" 
+              placeholder="e.g., 'Nagpur' or 'Dharampeth'" 
+              className="pl-10" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
             <Search className="absolute left-3 top-1/2 -translate-y-1/4 h-5 w-5 text-muted-foreground" />
           </div>
           
           <div>
-            <Label>Price Range: <span className="font-bold text-primary">₹{priceRange[0]}</span></Label>
+            <Label>Max Price: <span className="font-bold text-primary">₹{priceRange[0]}</span></Label>
             <Slider
               defaultValue={priceRange}
               max={20000}
@@ -195,7 +221,7 @@ export default function HostelSearchPage() {
 
           <div>
             <Label>Gender</Label>
-            <RadioGroup defaultValue="any" className="flex items-center gap-4 mt-2">
+            <RadioGroup value={gender} onValueChange={setGender} className="flex items-center gap-4 mt-2">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="any" id="r-any" />
                 <Label htmlFor="r-any">Any</Label>
@@ -211,7 +237,7 @@ export default function HostelSearchPage() {
             </RadioGroup>
           </div>
           
-          <Button className="w-full">
+          <Button className="w-full" onClick={handleSearch}>
             <Search className="mr-2 h-4 w-4" />
             Search Hostels
           </Button>
