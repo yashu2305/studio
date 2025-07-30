@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -27,33 +28,30 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export default function LoginPage() {
     const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
+    const [role, setRole] = React.useState("student");
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
-    const getDashboardUrlForUser = (user: User | null): string => {
-        if (!user || !user.email) {
-            return "/dashboard/student"; // Default redirect
+    const getDashboardUrlForRole = (selectedRole: string): string => {
+        switch (selectedRole) {
+            case 'owner':
+                return "/dashboard/owner";
+            case 'admin':
+                return "/dashboard/admin";
+            case 'student':
+            default:
+                return "/dashboard/student";
         }
-
-        const userEmail = user.email.toLowerCase();
-        if (userEmail === 'owner@example.com') {
-            return "/dashboard/owner";
-        }
-        if (userEmail === 'admin@example.com') {
-            return "/dashboard/admin";
-        }
-        return "/dashboard/student";
     }
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-            const redirectUrl = getDashboardUrlForUser(user);
+            await signInWithEmailAndPassword(auth, email, password);
+            const redirectUrl = getDashboardUrlForRole(role);
             
             toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
             router.push(redirectUrl);
@@ -73,9 +71,8 @@ export default function LoginPage() {
         setIsGoogleLoading(true);
         try {
             const provider = new GoogleAuthProvider();
-            const userCredential = await signInWithPopup(auth, provider);
-            const user = userCredential.user;
-            const redirectUrl = getDashboardUrlForUser(user);
+            await signInWithPopup(auth, provider);
+            const redirectUrl = getDashboardUrlForRole(role);
 
             toast({ title: "Google Login Successful!", description: "Redirecting to your dashboard..." });
             router.push(redirectUrl);
@@ -100,7 +97,7 @@ export default function LoginPage() {
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
                         <p className="text-xs text-muted-foreground">
-                            Use a demo account: <code className="bg-muted p-1 rounded-md">student@example.com</code>, <code className="bg-muted p-1 rounded-md">owner@example.com</code>, or <code className="bg-muted p-1 rounded-md">admin@example.com</code>. The password is <code className="bg-muted p-1 rounded-md">password</code>.
+                           Use <code className="bg-muted p-1 rounded-md">student@example.com</code> with password <code className="bg-muted p-1 rounded-md">password</code> for the demo.
                         </p>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
@@ -109,6 +106,19 @@ export default function LoginPage() {
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
                             <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="role">Login as</Label>
+                            <Select value={role} onValueChange={setRole}>
+                                <SelectTrigger id="role">
+                                    <SelectValue placeholder="Select your role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="student">Student</SelectItem>
+                                    <SelectItem value="owner">Owner</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-4">
@@ -145,5 +155,3 @@ export default function LoginPage() {
         </div>
     );
 }
-
-    
