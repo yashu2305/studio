@@ -44,38 +44,38 @@ body {
   }
 
   .dark {
-    --background: 232 81% 11%; /* #050a30 */
-    --foreground: 198 65% 85%; /* Lighter Baby Blue for text */
-    --card: 233 100% 20%; /* #000c66 */
-    --card-foreground: 198 65% 85%;
-    --popover: 232 81% 11%;
-    --popover-foreground: 198 65% 85%;
-    --primary: 198 65% 75%; /* Baby Blue for primary actions #7ec8e3 */
-    --primary-foreground: 232 81% 11%; /* Dark Blue for text on primary */
-    --secondary: 233 100% 25%; /* Slightly lighter Navy */
-    --secondary-foreground: 198 65% 85%;
-    --muted: 233 100% 25%;
-    --muted-foreground: 198 65% 65%; /* Muted Baby Blue */
-    --accent: 240 100% 50%; /* #0000ff */
-    --accent-foreground: 0 0% 100%;
+    --background: 227 80% 10%; /* Dark Blue #071330 */
+    --foreground: 212 25% 81%; /* Misty Blue #c3ceda */
+    --card: 207 88% 21%; /* Midnight Blue #0c4160 */
+    --card-foreground: 212 25% 81%; /* Misty Blue */
+    --popover: 227 80% 10%; /* Dark Blue */
+    --popover-foreground: 212 25% 81%; /* Misty Blue */
+    --primary: 212 25% 81%; /* Misty Blue */
+    --primary-foreground: 227 80% 10%; /* Dark Blue */
+    --secondary: 207 88% 21%; /* Midnight Blue */
+    --secondary-foreground: 212 25% 81%; /* Misty Blue */
+    --muted: 207 88% 21%; /* Midnight Blue */
+    --muted-foreground: 209 25% 56%; /* Blue Gray #738fa7 */
+    --accent: 209 25% 56%; /* Blue Gray */
+    --accent-foreground: 212 25% 95%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 100%;
-    --border: 233 100% 30%;
-    --input: 233 100% 30%;
-    --ring: 198 65% 75%; /* Baby Blue for rings */
+    --border: 209 25% 40%; /* Darker Blue Gray */
+    --input: 209 25% 40%; /* Darker Blue Gray */
+    --ring: 212 25% 81%; /* Misty Blue */
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-    --sidebar-background: 232 81% 11%;
-    --sidebar-foreground: 198 65% 85%;
-    --sidebar-primary: 198 65% 75%;
-    --sidebar-primary-foreground: 232 81% 11%;
-    --sidebar-accent: 233 100% 25%;
-    --sidebar-accent-foreground: 198 65% 85%;
-    --sidebar-border: 233 100% 30%;
-    --sidebar-ring: 198 65% 75%;
+    --sidebar-background: 227 80% 10%; /* Dark Blue */
+    --sidebar-foreground: 212 25% 81%; /* Misty Blue */
+    --sidebar-primary: 212 25% 81%; /* Misty Blue */
+    --sidebar-primary-foreground: 227 80% 10%; /* Dark Blue */
+    --sidebar-accent: 207 88% 21%; /* Midnight Blue */
+    --sidebar-accent-foreground: 212 25% 81%; /* Misty Blue */
+    --sidebar-border: 209 25% 40%; /* Darker Blue Gray */
+    --sidebar-ring: 212 25% 81%; /* Misty Blue */
   }
 }
 
