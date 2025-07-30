@@ -1,20 +1,31 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { 
     Home, 
     Utensils, 
     Users, 
-    Heart,
     FileText,
     Bell,
     Banknote,
     MessageCircle,
     BarChart2,
     Shield,
-    Sparkles
+    Sparkles,
+    CreditCard,
+    Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+  } from "@/components/ui/dialog"
+import Image from "next/image";
+  
 
 const dashboardFeatures = [
     {
@@ -106,18 +117,29 @@ const dashboardFeatures = [
         ],
         action: "View All Alerts"
     },
-    {
-        title: "Financial Summary",
-        description: "Track your monthly spending on accommodation and food.",
-        icon: Banknote,
-        details: [
-            "August Spending: ₹12,000",
-            "Hostel: ₹8,500 | Mess: ₹3,500",
-            "Download August invoice"
-        ],
-        action: "See Full Breakdown"
-    }
 ];
+
+function PaymentDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full"><CreditCard className="mr-2"/>Pay with QR</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                <DialogTitle>Scan to Pay</DialogTitle>
+                <DialogDescription>
+                    Use your favorite payment app to scan the QR code and complete the payment.
+                </DialogDescription>
+                </DialogHeader>
+                <div className="flex items-center justify-center p-4">
+                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code" />
+                </div>
+                <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function StudentDashboardPage() {
     return (
@@ -142,11 +164,35 @@ export default function StudentDashboardPage() {
                                 </p>
                             ))}
                         </CardContent>
-                        <CardContent>
+                        <CardFooter>
                             <Button className="w-full">{feature.action}</Button>
-                        </CardContent>
+                        </CardFooter>
                     </Card>
                 ))}
+                {/* Financial Summary Card */}
+                <Card className="flex flex-col">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3">
+                            <Banknote className="text-primary h-6 w-6"/> 
+                            <span className="font-headline">Financial Summary</span>
+                        </CardTitle>
+                        <CardDescription>Track your monthly spending on accommodation and food.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
+                        <p className="flex items-start">
+                            <span className="mr-2 mt-1">•</span>
+                            <span>August Spending: ₹12,000</span>
+                        </p>
+                         <p className="flex items-start">
+                            <span className="mr-2 mt-1">•</span>
+                            <span>Hostel: ₹8,500 | Mess: ₹3,500</span>
+                        </p>
+                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
+                    </CardContent>
+                    <CardFooter>
+                       <PaymentDialog />
+                    </CardFooter>
+                </Card>
             </div>
         </div>
     );
