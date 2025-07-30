@@ -39,6 +39,10 @@ const RoommateMatchInputSchema = z.object({
         .describe(
           'What is your typical sleep schedule? (e.g., Early bird, Night owl, Flexible)'
         ),
+      college: z
+        .string()
+        .optional()
+        .describe('The college the user is attending. (e.g., VNIT, Raisoni)'),
     })
     .describe('Answers to the personality questionnaire.'),
 });
@@ -46,6 +50,7 @@ export type RoommateMatchInput = z.infer<typeof RoommateMatchInputSchema>;
 
 const RoommateProfileSchema = z.object({
   name: z.string().describe('The name of the potential roommate.'),
+  college: z.string().optional().describe("The potential roommate's college."),
   cleanlinessCompatibility: z
     .string()
     .describe(
@@ -91,7 +96,7 @@ const prompt = ai.definePrompt({
   output: {schema: RoommateMatchOutputSchema},
   prompt: `You are an AI roommate matching service.
 
-  Based on the following questionnaire answers, suggest potential roommates.
+  Based on the following questionnaire answers, suggest potential roommates. If the user provides a college, prioritize matches from the same college.
 
   Questionnaire Answers:
   Cleanliness: {{{questionnaire.cleanliness}}}
@@ -99,6 +104,9 @@ const prompt = ai.definePrompt({
   Study Habits: {{{questionnaire.studyHabits}}}
   Interests: {{{questionnaire.interests}}}
   Sleep Schedule: {{{questionnaire.sleepSchedule}}}
+  {{#if questionnaire.college}}
+  College: {{{questionnaire.college}}}
+  {{/if}}
 
   Return roommate matches in the following JSON format:
   {{outputSchema}}`,

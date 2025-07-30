@@ -21,9 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, User, Sparkles, Check, Info, Users } from "lucide-react";
+import { Loader2, User, Sparkles, Check, Info, Users, School } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
@@ -43,6 +44,7 @@ const questionnaireSchema = z.object({
   studyHabits: z.string().min(1, "Please select an option"),
   interests: z.string().min(1, "Please enter at least one interest"),
   sleepSchedule: z.string().min(1, "Please select an option"),
+  college: z.string().optional(),
 });
 
 type QuestionnaireForm = z.infer<typeof questionnaireSchema>;
@@ -73,7 +75,8 @@ export default function RoommateFinderPage() {
         noiseLevel: "",
         studyHabits: "",
         interests: "Reading, Gaming",
-        sleepSchedule: ""
+        sleepSchedule: "",
+        college: "",
     }
   });
 
@@ -201,6 +204,17 @@ export default function RoommateFinderPage() {
                 />
                  {errors.sleepSchedule && <p className="text-red-500 text-sm mt-1">{errors.sleepSchedule.message}</p>}
               </div>
+
+              <div>
+                <Label>College (Optional)</Label>
+                <Controller
+                  name="college"
+                  control={control}
+                  render={({ field }) => (
+                    <Input {...field} placeholder="e.g., VNIT, Raisoni" />
+                  )}
+                />
+              </div>
               
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading ? (
@@ -243,7 +257,11 @@ export default function RoommateFinderPage() {
                         </Avatar>
                         <div>
                             <CardTitle className="font-headline text-xl">{match.name}</CardTitle>
-                            <CardDescription>Potential Roommate</CardDescription>
+                            {match.college && (
+                                <CardDescription className="flex items-center gap-2">
+                                    <School className="h-4 w-4" /> {match.college}
+                                </CardDescription>
+                            )}
                         </div>
                     </CardHeader>
                   <CardContent className="p-6">
