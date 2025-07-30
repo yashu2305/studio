@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -11,13 +12,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { Separator } from "@/components/ui/separator";
+
+const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
+        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
+        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />
+        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.222,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z" />
+        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C39.99,34.556,44,29.865,44,24C44,22.659,43.862,21.35,43.611,20.083z" />
+    </svg>
+);
+
 
 export default function LoginPage() {
     const [role, setRole] = React.useState("student");
     const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
@@ -40,8 +53,6 @@ export default function LoginPage() {
         try {
             await signInWithEmailAndPassword(auth, email, password);
             toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
-            // In a real app, you would get the user's role from your database (e.g., Firestore)
-            // after they sign in and then redirect. For this demo, we'll use the selected role.
             router.push(`/dashboard/${role}`);
 
         } catch (error: any) {
@@ -54,6 +65,26 @@ export default function LoginPage() {
             setIsLoading(false);
         }
     };
+
+    const handleGoogleLogin = async () => {
+        setIsGoogleLoading(true);
+        try {
+            const provider = new GoogleAuthProvider();
+            await signInWithPopup(auth, provider);
+            toast({ title: "Google Login Successful!", description: "Redirecting to your dashboard..." });
+            // For demo, always redirect Google users to student dashboard.
+            // In a real app, you might have a role selection step or default role.
+            router.push('/dashboard/student');
+        } catch (error: any) {
+             toast({
+                variant: "destructive",
+                title: "Google Login Failed",
+                description: error.code || "An unknown error occurred.",
+            })
+        } finally {
+            setIsGoogleLoading(false);
+        }
+    }
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-background p-4">
@@ -87,14 +118,28 @@ export default function LoginPage() {
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-4">
-                        <Button type="submit" className="w-full" disabled={isLoading}>
+                        <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
                              {isLoading ? (
                                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please wait...</>
                             ) : (
-                                <><LogIn className="mr-2 h-4 w-4" /> Login</>
+                                <><LogIn className="mr-2 h-4 w-4" /> Login with Email</>
                             )}
                         </Button>
-                        <p className="text-sm text-muted-foreground">
+                        
+                        <div className="relative w-full">
+                            <Separator />
+                            <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-card px-2 text-xs text-muted-foreground">OR</span>
+                        </div>
+
+                        <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={isLoading || isGoogleLoading}>
+                             {isGoogleLoading ? (
+                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</>
+                            ) : (
+                                <><GoogleIcon className="mr-2" /> Continue with Google</>
+                            )}
+                        </Button>
+
+                        <p className="text-sm text-muted-foreground mt-2">
                             Don't have an account?{" "}
                             <Link href="/register" className="text-primary hover:underline">
                                 Sign Up
