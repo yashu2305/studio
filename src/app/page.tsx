@@ -1,259 +1,119 @@
 "use client"
 
-import * as React from "react"
+import Link from "next/link"
 import Image from "next/image"
-import {
-  Search,
-  Star,
-  Heart,
-  MessageCircle,
-  Shield,
-  DollarSign,
-  MapPin,
-  BedDouble,
-  Users,
-} from "lucide-react"
+import { ArrowRight, Bird, Home, Utensils, Users, Package, Heart } from "lucide-react"
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog"
-import type { Hostel } from "@/lib/types"
-import { hostels as allHostels } from "@/lib/data"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
+const features = [
+  {
+    icon: Home,
+    title: "Comprehensive Hostel Search",
+    description: "Easily find and filter through a wide variety of hostels and PGs based on location, price, and amenities.",
+  },
+  {
+    icon: Utensils,
+    title: "Mess Service Discovery",
+    description: "Discover nearby mess services that suit your dietary preferences and budget.",
+  },
+  {
+    icon: Users,
+    title: "AI Roommate Matching",
+    description: "Our AI-powered tool helps you find compatible roommates based on your lifestyle and preferences.",
+  },
+  {
+    icon: Package,
+    title: "Relocation Bundles",
+    description: "Simplify your move with our one-click relocation bundles that include accommodation and essential services.",
+  },
+]
+
+export default function WelcomePage() {
   return (
-    <div className="flex items-center">
-      {Array.from({ length: totalStars }, (_, i) => (
-        <Star
-          key={i}
-          className={`w-4 h-4 ${
-            i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
-          }`}
-        />
-      ))}
-    </div>
-  )
-}
-
-function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <MessageCircle className="mr-2 h-4 w-4" />
-          Contact Owner
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Contact owner of {hostelName}</DialogTitle>
-          <DialogDescription>
-            Fill out the form below to send a message to the hostel owner.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Name
-            </Label>
-            <Input id="name" defaultValue="Your Name" className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="message" className="text-right">
-              Message
-            </Label>
-            <Input
-              id="message"
-              defaultValue={`I'm interested in ${hostelName}!`}
-              className="col-span-3"
-            />
-          </div>
+    <div className="flex flex-col min-h-screen">
+      <header className="flex items-center justify-between p-4 px-6 border-b">
+        <div className="flex items-center gap-2">
+            <Bird className="h-6 w-6 text-primary" />
+            <h1 className="text-xl font-bold font-headline">Student Nest</h1>
         </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="submit">Send Message</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function HostelCard({ hostel }: { hostel: Hostel }) {
-  const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
-
-  return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
-      <CardHeader className="p-0 relative">
-        <Image
-          src={hostel.imageUrl}
-          alt={hostel.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-          data-ai-hint="hostel room"
-        />
-        <Button
-          size="icon"
-          variant="secondary"
-          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
-          onClick={() => setIsFavorited(!isFavorited)}
-          aria-label="Save to favorites"
-        >
-          <Heart
-            className={`w-4 h-4 transition-all ${
-              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
-            }`}
-          />
-        </Button>
-      </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <div className="flex justify-between items-start">
-          <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
-          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
-            <Shield className="h-3 w-3" />
-            {hostel.safetyScore}/10
-          </Badge>
-        </div>
-        <CardDescription className="flex items-center text-sm gap-1 mb-2">
-          <MapPin className="w-4 h-4" /> {hostel.area}, {hostel.city}
-        </CardDescription>
-        <div className="flex justify-between items-center mb-4">
-          <StarRating rating={hostel.rating} />
-          <p className="text-lg font-semibold font-headline text-primary">
-            ₹{hostel.price}
-            <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
-          </p>
-        </div>
-        <div className="flex items-center text-sm text-muted-foreground gap-4">
-          <div className="flex items-center gap-1">
-            <BedDouble className="w-4 h-4" />
-            <span>{hostel.type}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Users className="w-4 h-4" />
-            <span>For {hostel.gender}</span>
-          </div>
-        </div>
-      </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog hostelName={hostel.name} />
-        <Button size="sm">View Details</Button>
-      </CardFooter>
-    </Card>
-  )
-}
-
-export default function HostelSearchPage() {
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [priceRange, setPriceRange] = React.useState([20000]);
-  const [gender, setGender] = React.useState("any");
-  const [hostels, setHostels] = React.useState(allHostels);
-
-  const handleSearch = () => {
-    const filteredHostels = allHostels.filter(hostel => {
-        const searchTermLower = searchTerm.toLowerCase();
-        const matchesSearchTerm = searchTermLower === '' || 
-            hostel.name.toLowerCase().includes(searchTermLower) ||
-            hostel.city.toLowerCase().includes(searchTermLower) ||
-            hostel.area.toLowerCase().includes(searchTermLower);
-
-        const matchesPrice = hostel.price <= priceRange[0];
-
-        const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
-
-        return matchesSearchTerm && matchesPrice && matchesGender;
-    });
-    setHostels(filteredHostels);
-  };
-
-  return (
-    <div className="w-full">
-      <header className="bg-card border-b p-6 md:p-8">
-        <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
-        <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
-        
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-          <div className="relative">
-            <Label htmlFor="city-search">City or Area</Label>
-            <Input 
-              id="city-search" 
-              type="text" 
-              placeholder="e.g., 'Nagpur' or 'Dharampeth'" 
-              className="pl-10" 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/4 h-5 w-5 text-muted-foreground" />
-          </div>
-          
-          <div>
-            <Label>Max Price: <span className="font-bold text-primary">₹{priceRange[0]}</span></Label>
-            <Slider
-              defaultValue={priceRange}
-              max={20000}
-              step={1000}
-              onValueChange={setPriceRange}
-            />
-          </div>
-
-          <div>
-            <Label>Gender</Label>
-            <RadioGroup value={gender} onValueChange={setGender} className="flex items-center gap-4 mt-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="any" id="r-any" />
-                <Label htmlFor="r-any">Any</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="male" id="r-male" />
-                <Label htmlFor="r-male">Male</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="female" id="r-female" />
-                <Label htmlFor="r-female">Female</Label>
-              </div>
-            </RadioGroup>
-          </div>
-          
-          <Button className="w-full" onClick={handleSearch}>
-            <Search className="mr-2 h-4 w-4" />
-            Search Hostels
-          </Button>
-        </div>
+        <nav>
+          <Link href="/login">
+            <Button variant="outline">Login</Button>
+          </Link>
+        </nav>
       </header>
-      
-      <main className="p-6 md:p-8">
-        <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {hostels.length} Results
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {hostels.map((hostel) => (
-            <HostelCard key={hostel.id} hostel={hostel} />
-          ))}
-        </div>
+
+      <main className="flex-1">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-card">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-16 items-center">
+              <div className="space-y-4">
+                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Your Relocation Partner</div>
+                <h2 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
+                  Seamless Student Relocation Starts Here
+                </h2>
+                <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                  Student Nest is your one-stop platform to find the perfect hostel, mess service, and even a compatible roommate. We make your move to a new city effortless.
+                </p>
+                <Link href="/login">
+                  <Button size="lg" className="mt-4">
+                    Get Started <ArrowRight className="ml-2" />
+                  </Button>
+                </Link>
+              </div>
+              <Image
+                src="https://placehold.co/600x400.png"
+                width="600"
+                height="400"
+                alt="Hero"
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover"
+                data-ai-hint="happy students"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h3 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Everything You Need In One Place</h3>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  We've built a comprehensive ecosystem to solve every challenge a student faces when relocating for their education.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 mt-12">
+              {features.map((feature, index) => (
+                <div key={index} className="grid gap-1 p-4 rounded-lg border hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 bg-primary/10 rounded-full text-primary">
+                        <feature.icon className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-lg font-bold font-headline">{feature.title}</h4>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
       </main>
+
+      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
+        <p className="text-xs text-muted-foreground">&copy; 2024 Student Nest. All rights reserved.</p>
+        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
+            Terms of Service
+          </Link>
+          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
+            Privacy
+          </Link>
+        </nav>
+      </footer>
     </div>
   )
 }

@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const menuItems = [
-  { href: "/", label: "Hostel Search", icon: Home },
+  { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: UtensilsCrossed },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
   { href: "/bundles", label: "Relocation Bundles", icon: Package },
@@ -40,7 +40,7 @@ const menuItems = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
-  if (pathname === '/login') {
+  if (pathname === '/login' || pathname === '/') {
     return <>{children}</>
   }
 
