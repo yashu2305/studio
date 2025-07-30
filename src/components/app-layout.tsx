@@ -60,17 +60,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-                <Link href="/dashboard/student">
-                  <SidebarMenuButton
-                    isActive={pathname.startsWith("/dashboard")}
-                    tooltip="Dashboard"
-                  >
-                    <LayoutDashboard />
-                    <span>Dashboard</span>
-                  </SidebarMenuButton>
-                </Link>
-            </SidebarMenuItem>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
@@ -102,6 +91,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
             <SidebarTrigger className="md:hidden"/>
+            <Link href="/dashboard/student">
+                <Button variant={pathname.startsWith("/dashboard") ? "secondary" : "ghost"} size="sm">
+                    <LayoutDashboard className="mr-2"/>
+                    Dashboard
+                </Button>
+            </Link>
             <div className="w-full flex-1">
               {/* Header content can go here, like a search bar or user menu */}
             </div>
