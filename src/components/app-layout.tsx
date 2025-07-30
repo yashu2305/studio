@@ -62,18 +62,16 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <a>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </Link>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -81,12 +79,12 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
              <SidebarMenuItem>
-                <Link href="/login">
-                  <SidebarMenuButton tooltip="Login">
+                <SidebarMenuButton asChild tooltip="Login">
+                  <Link href="/login">
                     <LogIn/>
                     <span>Login</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -94,12 +92,12 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
             <SidebarTrigger className="md:hidden"/>
-            <Link href="/dashboard/student">
-                <Button variant={pathname.startsWith("/dashboard") ? "secondary" : "ghost"} size="sm">
+            <Button asChild variant={pathname.startsWith("/dashboard") ? "secondary" : "ghost"} size="sm">
+                <Link href="/dashboard/student">
                     <LayoutDashboard className="mr-2"/>
                     Dashboard
-                </Button>
-            </Link>
+                </Link>
+            </Button>
             <div className="w-full flex-1">
               {/* Header content can go here, like a search bar or user menu */}
             </div>
