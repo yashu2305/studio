@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { auth } from "@/lib/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 export default function LoginPage() {
     const [role, setRole] = React.useState("student");
@@ -36,30 +38,17 @@ export default function LoginPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password }),
-            });
+            await signInWithEmailAndPassword(auth, email, password);
+            toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
+            // In a real app, you would get the user's role from your database (e.g., Firestore)
+            // after they sign in and then redirect. For this demo, we'll use the selected role.
+            router.push(`/dashboard/${role}`);
 
-            const data = await res.json();
-
-            if (res.ok) {
-                toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
-                router.push(`/dashboard/${data.role}`);
-            } else {
-                 toast({
-                    variant: "destructive",
-                    title: "Login Failed",
-                    description: data.error || "An unknown error occurred.",
-                })
-            }
-
-        } catch (error) {
+        } catch (error: any) {
              toast({
-              variant: "destructive",
-              title: "Uh oh! Something went wrong.",
-              description: "There was a problem with your request.",
+                variant: "destructive",
+                title: "Login Failed",
+                description: error.message || "An unknown error occurred.",
             })
         } finally {
             setIsLoading(false);

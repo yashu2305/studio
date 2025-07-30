@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserPlus, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { auth } from "@/lib/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 export default function RegisterPage() {
     const [name, setName] = React.useState("");
@@ -25,31 +27,19 @@ export default function RegisterPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const res = await fetch("/api/auth/register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password, role }),
+            await createUserWithEmailAndPassword(auth, email, password);
+            // In a real app, you would also save the user's name and role to your database (e.g., Firestore)
+            // associated with their Firebase UID.
+            toast({
+                title: "Registration Successful!",
+                description: "You can now log in with your credentials.",
             });
-
-            if (res.ok) {
-                toast({
-                    title: "Registration Successful!",
-                    description: "You can now log in with your credentials.",
-                });
-                router.push("/login");
-            } else {
-                const errorData = await res.json();
-                toast({
-                    variant: "destructive",
-                    title: "Registration Failed",
-                    description: errorData.error || "An unknown error occurred.",
-                });
-            }
-        } catch (error) {
+            router.push("/login");
+        } catch (error: any) {
             toast({
                 variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: "There was a problem with your request.",
+                title: "Registration Failed",
+                description: error.message || "An unknown error occurred.",
             });
         } finally {
             setIsLoading(false);
