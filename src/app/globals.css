@@ -44,38 +44,38 @@ body {
   }
 
   .dark {
-    --background: 227 80% 10%; /* Dark Blue #071330 */
-    --foreground: 212 25% 81%; /* Misty Blue #c3ceda */
-    --card: 207 88% 21%; /* Midnight Blue #0c4160 */
-    --card-foreground: 212 25% 81%; /* Misty Blue */
-    --popover: 227 80% 10%; /* Dark Blue */
-    --popover-foreground: 212 25% 81%; /* Misty Blue */
-    --primary: 212 25% 81%; /* Misty Blue */
-    --primary-foreground: 227 80% 10%; /* Dark Blue */
-    --secondary: 207 88% 21%; /* Midnight Blue */
-    --secondary-foreground: 212 25% 81%; /* Misty Blue */
-    --muted: 207 88% 21%; /* Midnight Blue */
-    --muted-foreground: 209 25% 56%; /* Blue Gray #738fa7 */
-    --accent: 209 25% 56%; /* Blue Gray */
-    --accent-foreground: 212 25% 95%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 215 28% 17%;
+    --foreground: 0 0% 100%;
+    --card: 215 28% 22%;
+    --card-foreground: 0 0% 100%;
+    --popover: 215 28% 17%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 215 28% 17%;
+    --secondary: 215 28% 22%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 215 28% 22%;
+    --muted-foreground: 215 14% 71%;
+    --accent: 215 28% 22%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
     --destructive-foreground: 0 0% 100%;
-    --border: 209 25% 40%; /* Darker Blue Gray */
-    --input: 209 25% 40%; /* Darker Blue Gray */
-    --ring: 212 25% 81%; /* Misty Blue */
+    --border: 215 28% 26%;
+    --input: 215 28% 26%;
+    --ring: 210 40% 98%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
-    --sidebar-background: 227 80% 10%; /* Dark Blue */
-    --sidebar-foreground: 212 25% 81%; /* Misty Blue */
-    --sidebar-primary: 212 25% 81%; /* Misty Blue */
-    --sidebar-primary-foreground: 227 80% 10%; /* Dark Blue */
-    --sidebar-accent: 207 88% 21%; /* Midnight Blue */
-    --sidebar-accent-foreground: 212 25% 81%; /* Misty Blue */
-    --sidebar-border: 209 25% 40%; /* Darker Blue Gray */
-    --sidebar-ring: 212 25% 81%; /* Misty Blue */
+    --sidebar-background: 215 28% 17%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 210 40% 98%;
+    --sidebar-primary-foreground: 215 28% 17%;
+    --sidebar-accent: 215 28% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 215 28% 26%;
+    --sidebar-ring: 210 40% 98%;
   }
 }
 
