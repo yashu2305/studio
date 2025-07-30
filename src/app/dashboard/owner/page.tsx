@@ -1,8 +1,7 @@
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -17,6 +16,19 @@ import {
     AvatarFallback,
     AvatarImage,
 } from "@/components/ui/avatar"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+    DialogClose,
+  } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -46,13 +58,160 @@ const inquiries = [
 ]
 
 const features = [
-    { title: "Booking Requests", icon: FileText, description: "Manage incoming student bookings." },
-    { title: "Customer Management", icon: Users, description: "View tenants and send reminders." },
-    { title: "Reviews & Reputation", icon: Star, description: "Reply to reviews and track your score." },
-    { title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
-    { title: "Suggestions & Tips", icon: Lightbulb, description: "Get AI-powered tips to improve." },
-    { title: "Settings", icon: Settings, description: "Update your profile and payment info." },
+    { id: "bookings", title: "Booking Requests", icon: FileText, description: "Manage incoming student bookings." },
+    { id: "customers", title: "Customer Management", icon: Users, description: "View tenants and send reminders." },
+    { id: "reviews", title: "Reviews & Reputation", icon: Star, description: "Reply to reviews and track your score." },
+    { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
+    { id: "suggestions", title: "Suggestions & Tips", icon: Lightbulb, description: "Get AI-powered tips to improve." },
+    { id: "settings", title: "Settings", icon: Settings, description: "Update your profile and payment info." },
 ];
+
+function EditListingDialog({ listingName }: { listingName: string}) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm"><Pencil className="mr-2"/>Edit</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit {listingName}</DialogTitle>
+                    <DialogDescription>Update the details for your listing. Click save when you're done.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="name" className="text-right">Name</Label>
+                        <Input id="name" defaultValue={listingName} className="col-span-3"/>
+                    </div>
+                     <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="price" className="text-right">Price/Month</Label>
+                        <Input id="price" type="number" defaultValue="92000" className="col-span-3"/>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="submit">Save Changes</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function ViewListingDialog({ listingName }: { listingName: string}) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="secondary" size="sm"><Eye className="mr-2"/>View Details</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{listingName} - Details</DialogTitle>
+                </DialogHeader>
+                 <div className="text-sm text-muted-foreground">
+                    <p><strong>Occupancy:</strong> 92%</p>
+                    <p><strong>Monthly Revenue:</strong> ₹92,000</p>
+                    <p><strong>Status:</strong> Active</p>
+                    <p><strong>Open Issues:</strong> 0</p>
+                 </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function TransferDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild><Button className="w-full">Request Transfer</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Request Fund Transfer</DialogTitle>
+                    <DialogDescription>Your current balance is ₹1,56,000. Enter the amount to transfer to your linked bank account.</DialogDescription>
+                </DialogHeader>
+                 <div className="grid gap-4 py-4">
+                    <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="amount" className="text-right">Amount</Label>
+                        <Input id="amount" type="number" placeholder="e.g., 50000" className="col-span-3"/>
+                    </div>
+                 </div>
+                 <DialogFooter>
+                    <DialogClose asChild><Button>Confirm Transfer</Button></DialogClose>
+                 </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function StatementsDialog() {
+    const statements = [
+        { month: "August 2024", amount: "₹2,80,000" },
+        { month: "July 2024", amount: "₹2,75,000" },
+        { month: "June 2024", amount: "₹2,60,000" },
+    ];
+    return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full"><Download className="mr-2"/> View Statements</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Monthly Statements</DialogTitle>
+                    <DialogDescription>Download your past earnings statements.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 pt-4">
+                    {statements.map(s => (
+                        <div key={s.month} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div>
+                                <p className="font-medium">{s.month}</p>
+                                <p className="text-sm text-muted-foreground">Total Payout: {s.amount}</p>
+                            </div>
+                            <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4"/> Download</Button>
+                        </div>
+                    ))}
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button size="sm" className="flex-1 h-8">Reply</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Reply to {inquiry.name}</DialogTitle>
+                    <DialogDescription>
+                        <p className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-2">{inquiry.message}</p>
+                    </DialogDescription>
+                </DialogHeader>
+                <Textarea placeholder="Type your message here..." className="mt-4"/>
+                <DialogFooter>
+                    <DialogClose asChild><Button>Send Reply</Button></DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+
+function FeatureDialog({ feature }: { feature: any }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="secondary" className="w-full">Manage</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><feature.icon className="text-primary h-5 w-5"/>{feature.title}</DialogTitle>
+                </DialogHeader>
+                <div className="py-4">
+                    <p className="text-muted-foreground">This is a placeholder for the '{feature.title}' feature. Full functionality would be built out here.</p>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 
 export default function OwnerDashboardPage() {
     return (
@@ -89,8 +248,8 @@ export default function OwnerDashboardPage() {
                                         </div>
                                     </div>
                                     <div className="flex gap-2 self-end sm:self-center">
-                                        <Button variant="outline" size="sm">Edit</Button>
-                                        <Button variant="secondary" size="sm">View Details</Button>
+                                        <EditListingDialog listingName={listing.name} />
+                                        <ViewListingDialog listingName={listing.name} />
                                     </div>
                                 </div>
                             ))}
@@ -141,7 +300,7 @@ export default function OwnerDashboardPage() {
                                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                                 </CardContent>
                                 <CardFooter>
-                                    <Button variant="secondary" className="w-full">Manage</Button>
+                                    <FeatureDialog feature={feature} />
                                 </CardFooter>
                             </Card>
                         ))}
@@ -173,8 +332,8 @@ export default function OwnerDashboardPage() {
                            </div>
                         </CardContent>
                         <CardFooter className="flex flex-col gap-2">
-                            <Button className="w-full">Request Transfer</Button>
-                            <Button variant="secondary" className="w-full"><Download className="mr-2"/> View Statements</Button>
+                            <TransferDialog />
+                            <StatementsDialog />
                         </CardFooter>
                     </Card>
                     
@@ -201,7 +360,7 @@ export default function OwnerDashboardPage() {
                                         </div>
                                         <p className="text-sm text-muted-foreground mt-1 bg-muted/50 p-2 rounded-md">{inquiry.message}</p>
                                         <div className="flex gap-2 mt-2">
-                                            <Button size="sm" className="flex-1 h-8">Reply</Button>
+                                            <InquiryReplyDialog inquiry={inquiry} />
                                             <Button variant="outline" size="sm" className="flex-1 h-8">Archive</Button>
                                         </div>
                                     </div>
