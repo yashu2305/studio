@@ -181,7 +181,7 @@ function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
                 <DialogHeader>
                     <DialogTitle>Reply to {inquiry.name}</DialogTitle>
                     <DialogDescription>
-                        <p className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-2">{inquiry.message}</p>
+                        <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-2">{inquiry.message}</div>
                     </DialogDescription>
                 </DialogHeader>
                 <Textarea placeholder="Type your message here..." className="mt-4"/>
@@ -496,5 +496,3 @@ export default function OwnerDashboardPage() {
         </div>
     );
 }
-
-    
