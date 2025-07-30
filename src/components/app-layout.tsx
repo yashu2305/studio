@@ -67,11 +67,6 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { toast } = useToast()
   const [menuItems, setMenuItems] = React.useState(studentMenuItems);
-  const [isClient, setIsClient] = React.useState(false)
-
-  React.useEffect(() => {
-    setIsClient(true)
-  }, [])
 
   React.useEffect(() => {
     if (pathname.startsWith('/dashboard/owner')) {
@@ -91,10 +86,6 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
     } catch (error) {
       toast({ variant: "destructive", title: "Logout Failed", description: "An error occurred while logging out." });
     }
-  }
-
-  if (!isClient) {
-    return null;
   }
 
   if (pathname === '/login' || pathname === '/' || pathname === '/register') {
@@ -118,9 +109,8 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href} passHref>
                    <SidebarMenuButton
-                    asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
@@ -165,17 +155,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!mounted) {
-    return (
-        <body className="font-body antialiased">
-            {children}
-        </body>
-    )
+    return <>{children}</>
   }
 
   return (
-    <body className="font-body antialiased">
       <AppLayoutClient>{children}</AppLayoutClient>
-    </body>
   );
 }
-
