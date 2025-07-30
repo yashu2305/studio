@@ -39,6 +39,7 @@ import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
 const studentMenuItems = [
+  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: Utensils },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
@@ -108,7 +109,7 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                 <Link href={item.href}>
+                <Link href={item.href}>
                    <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
@@ -135,26 +136,6 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
             <SidebarTrigger className="md:hidden"/>
-            <div className="flex gap-2">
-                 <Button asChild variant={pathname.startsWith("/dashboard/student") ? "secondary" : "ghost"} size="sm">
-                    <Link href="/dashboard/student">
-                        <LayoutDashboard className="mr-2"/>
-                        Student
-                    </Link>
-                </Button>
-                 <Button asChild variant={pathname.startsWith("/dashboard/owner") ? "secondary" : "ghost"} size="sm">
-                    <Link href="/dashboard/owner">
-                        <LayoutDashboard className="mr-2"/>
-                        Owner
-                    </Link>
-                </Button>
-                 <Button asChild variant={pathname.startsWith("/dashboard/admin") ? "secondary" : "ghost"} size="sm">
-                    <Link href="/dashboard/admin">
-                        <LayoutDashboard className="mr-2"/>
-                        Admin
-                    </Link>
-                </Button>
-            </div>
             <div className="w-full flex-1">
               {/* Header content can go here, like a search bar or user menu */}
             </div>
