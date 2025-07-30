@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -25,33 +26,29 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function LoginPage() {
-    const [email, setEmail] = React.useState("admin@example.com");
+    const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
+    const [role, setRole] = React.useState("student");
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
-    const getDashboardUrlForUser = (user: User | null): string => {
-        if (!user || !user.email) {
-            return "/dashboard/student"; // Default redirect
-        }
-
-        const userEmail = user.email.toLowerCase();
-        switch (userEmail) {
-            case 'owner@example.com':
+    const getDashboardUrlForRole = (selectedRole: string): string => {
+        switch (selectedRole) {
+            case 'owner':
                 return "/dashboard/owner";
-            case 'admin@example.com':
+            case 'admin':
                 return "/dashboard/admin";
-            case 'student@example.com':
+            case 'student':
             default:
                 return "/dashboard/student";
         }
     }
 
     const handleLoginSuccess = (user: User | null) => {
-        const redirectUrl = getDashboardUrlForUser(user);
-        toast({ title: "Login Successful!", description: `Redirecting to your ${redirectUrl.split('/').pop()} dashboard...` });
+        const redirectUrl = getDashboardUrlForRole(role);
+        toast({ title: "Login Successful!", description: `Redirecting to your ${role} dashboard...` });
         router.push(redirectUrl);
     }
 
@@ -99,13 +96,6 @@ export default function LoginPage() {
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
-                        <div className="text-xs text-muted-foreground p-2 rounded-md bg-muted/50 border">
-                           <p className="font-bold mb-1">Demo Accounts:</p>
-                           <p><code className="font-code">student@example.com</code></p>
-                           <p><code className="font-code">owner@example.com</code></p>
-                           <p><code className="font-code">admin@example.com</code></p>
-                           <p className="mt-1">Password: <code className="font-code">password</code></p>
-                        </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
                             <Input id="email" type="email" placeholder="user@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
@@ -113,6 +103,19 @@ export default function LoginPage() {
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
                             <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="role">Login as</Label>
+                            <Select value={role} onValueChange={setRole}>
+                                <SelectTrigger id="role">
+                                    <SelectValue placeholder="Select your role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="student">Student</SelectItem>
+                                    <SelectItem value="owner">Hostel Owner</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-4">
