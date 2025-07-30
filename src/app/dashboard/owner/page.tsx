@@ -478,7 +478,7 @@ export default function OwnerDashboardPage() {
                                             </div>
                                              <p className="text-xs text-muted-foreground">{inquiry.time}</p>
                                         </div>
-                                        <p className="text-sm text-muted-foreground mt-1 bg-muted/50 p-2 rounded-md">{inquiry.message}</p>
+                                        <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-1">{inquiry.message}</div>
                                         <div className="flex gap-2 mt-2">
                                             <InquiryReplyDialog inquiry={inquiry} />
                                             <Button variant="outline" size="sm" className="flex-1 h-8">Archive</Button>
