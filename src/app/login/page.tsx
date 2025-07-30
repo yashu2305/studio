@@ -22,10 +22,13 @@ export default function LoginPage() {
     React.useEffect(() => {
         if(role === 'student') {
             setEmail('student@example.com');
+            setPassword('password');
         } else if (role === 'owner') {
             setEmail('owner@example.com');
+            setPassword('password');
         } else {
             setEmail('admin@example.com');
+            setPassword('password');
         }
     }, [role]);
 
@@ -33,15 +36,6 @@ export default function LoginPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            // First, try to register a demo user in case they don't exist. This is for demo purposes.
-            // In a real app, you would remove this part.
-            await fetch("/api/auth/register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: `${role.charAt(0).toUpperCase() + role.slice(1)} User`, email, password, role }),
-            });
-            
-            // Now, attempt to log in.
             const res = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
