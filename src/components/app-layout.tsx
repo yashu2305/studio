@@ -62,7 +62,7 @@ const adminMenuItems = [
 ]
 
 
-function AppLayoutClient({ children }: { children: React.ReactNode }) {
+export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { toast } = useToast()
@@ -144,21 +144,4 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
       </SidebarInset>
     </SidebarProvider>
   )
-}
-
-
-export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <>{children}</>
-  }
-
-  return (
-      <AppLayoutClient>{children}</AppLayoutClient>
-  );
 }
