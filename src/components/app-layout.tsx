@@ -12,6 +12,7 @@ import {
   PanelLeft,
   Bird,
   LogIn,
+  LayoutDashboard,
 } from "lucide-react"
 
 import {
@@ -59,6 +60,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            <SidebarMenuItem>
+                <Link href="/login">
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/dashboard")}
+                    tooltip="Dashboard"
+                  >
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
