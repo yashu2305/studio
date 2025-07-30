@@ -67,6 +67,11 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { toast } = useToast()
   const [menuItems, setMenuItems] = React.useState(studentMenuItems);
+  const [isClient, setIsClient] = React.useState(false)
+
+  React.useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   React.useEffect(() => {
     if (pathname.startsWith('/dashboard/owner')) {
@@ -86,6 +91,10 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
     } catch (error) {
       toast({ variant: "destructive", title: "Logout Failed", description: "An error occurred while logging out." });
     }
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   if (pathname === '/login' || pathname === '/' || pathname === '/register') {
@@ -152,3 +161,4 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   // The main layout can remain a server component.
   return <AppLayoutClient>{children}</AppLayoutClient>
 }
+
