@@ -34,10 +34,8 @@ import {
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
-    ChartLegend,
-    ChartLegendContent,
   } from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
   
 
 const dashboardFeatures = [
@@ -239,17 +237,20 @@ function DocumentDialog() {
 }
 
 const chartData = [
-    { service: 'Stationery', distance: 0.2 },
-    { service: 'Chemist', distance: 0.3 },
-    { service: 'Xerox', distance: 0.4 },
-    { service: 'Gym', distance: 0.8 },
-    { service: 'SIM Vendor', distance: 1.1 },
+    { service: 'Stationery', distance: 0.2, label: '0.2km' },
+    { service: 'Chemist', distance: 0.3, label: '0.3km' },
+    { service: 'Xerox', distance: 0.4, label: '0.4km' },
+    { service: 'Gym', distance: 0.8, label: '0.8km' },
+    { service: 'SIM Vendor', distance: 1.1, label: '1.1km' },
   ]
 const chartConfig = {
     distance: {
         label: "Distance (km)",
         color: "hsl(var(--primary))",
     },
+    service: {
+        label: "Service",
+    }
 }
 
 function AnalyticsDialog() {
@@ -283,8 +284,9 @@ function AnalyticsDialog() {
                                 <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 10 }}>
                                     <CartesianGrid horizontal={false} />
                                     <XAxis type="number" dataKey="distance" hide/>
-                                    <Bar dataKey="distance" layout="vertical" radius={5} />
-                                    <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                                    <YAxis type="category" dataKey="service" hide/>
+                                    <Bar dataKey="distance" layout="vertical" radius={5} barSize={20} />
+                                    <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel indicator="line" nameKey="service" />} />
                                 </BarChart>
                             </ChartContainer>
                         </CardContent>
@@ -397,7 +399,7 @@ export default function StudentDashboardPage() {
                             <CardDescription>{feature.description}</CardDescription>
                         </CardHeader>
                         <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
-                            {('dialogContent' in feature ? feature.dialogContent.details : [
+                            {('dialogContent' in feature && feature.dialogContent.details ? feature.dialogContent.details : [
                                 "Detailed view available.",
                                 "Click below to explore."
                             ]).slice(0, 3).map((detail: string, i: number) => (
