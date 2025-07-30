@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,6 @@ export default function LoginPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            // First, try to log in.
             const res = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -46,12 +46,13 @@ export default function LoginPage() {
                 return;
             }
             
-            // If login fails, maybe the user doesn't exist. Let's try to register them.
-            if (res.status === 400) {
+            const errorData = await res.json();
+            // If login fails because of invalid credentials, let's see if we can register them as a demo user
+            if (res.status === 400 && errorData.error === "Invalid credentials") {
                  const registerRes = await fetch("/api/auth/register", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name: role.charAt(0).toUpperCase() + role.slice(1), email, password, role }),
+                    body: JSON.stringify({ name: role.charAt(0).toUpperCase() + role.slice(1) + " User", email, password, role }),
                 });
 
                 if(registerRes.ok) {
@@ -63,14 +64,13 @@ export default function LoginPage() {
                     });
                      if (finalLoginRes.ok) {
                         const data = await finalLoginRes.json();
-                        toast({ title: "Registration Successful!", description: "Redirecting to your dashboard..." });
+                        toast({ title: "Demo Account Created!", description: "Redirecting to your dashboard..." });
                         router.push(`/dashboard/${data.role}`);
                         return;
                     }
                 }
             }
             
-            const errorData = await res.json();
             toast({
               variant: "destructive",
               title: "Login Failed",
@@ -93,7 +93,7 @@ export default function LoginPage() {
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Login</CardTitle>
-                    <CardDescription>Select your role and enter your credentials to access your dashboard. Demo users are created automatically.</CardDescription>
+                    <CardDescription>Select a role to log in with a pre-filled demo account.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
@@ -119,7 +119,7 @@ export default function LoginPage() {
                             <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
                         </div>
                     </CardContent>
-                    <CardFooter>
+                    <CardFooter className="flex-col gap-4">
                         <Button type="submit" className="w-full" disabled={isLoading}>
                              {isLoading ? (
                                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please wait...</>
@@ -127,6 +127,12 @@ export default function LoginPage() {
                                 <><LogIn className="mr-2 h-4 w-4" /> Login</>
                             )}
                         </Button>
+                        <p className="text-sm text-muted-foreground">
+                            Don't have an account?{" "}
+                            <Link href="/register" className="text-primary hover:underline">
+                                Sign Up
+                            </Link>
+                        </p>
                     </CardFooter>
                 </form>
             </Card>
