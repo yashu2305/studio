@@ -61,7 +61,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-                <Link href="/login">
+                <Link href="/dashboard/student">
                   <SidebarMenuButton
                     isActive={pathname.startsWith("/dashboard")}
                     tooltip="Dashboard"
