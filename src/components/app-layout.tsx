@@ -63,9 +63,8 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href}>
                    <SidebarMenuButton
-                    asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
@@ -80,8 +79,8 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
              <SidebarMenuItem>
-                <Link href="/login" legacyBehavior passHref>
-                  <SidebarMenuButton asChild tooltip="Login">
+                <Link href="/login">
+                  <SidebarMenuButton tooltip="Login">
                     <LogIn/>
                     <span>Login</span>
                   </SidebarMenuButton>
