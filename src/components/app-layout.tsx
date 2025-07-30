@@ -66,17 +66,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { toast } = useToast()
-  const [menuItems, setMenuItems] = React.useState(studentMenuItems);
 
-  React.useEffect(() => {
+  const getMenuItems = () => {
     if (pathname.startsWith('/dashboard/owner')) {
-        setMenuItems(ownerMenuItems);
+        return ownerMenuItems;
     } else if (pathname.startsWith('/dashboard/admin')) {
-        setMenuItems(adminMenuItems);
+        return adminMenuItems;
     } else {
-        setMenuItems(studentMenuItems);
+        return studentMenuItems;
     }
-  }, [pathname]);
+  }
+
+  const menuItems = getMenuItems();
 
   const handleLogout = async () => {
     try {
