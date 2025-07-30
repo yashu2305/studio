@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, User, Sparkles, Check, Info } from "lucide-react";
+import { Loader2, User, Sparkles, Check, Info, Users } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
