@@ -8,11 +8,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -26,7 +25,6 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function LoginPage() {
-    const [role, setRole] = React.useState("student");
     const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
     const [isLoading, setIsLoading] = React.useState(false);
@@ -34,26 +32,31 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
 
-    React.useEffect(() => {
-        if(role === 'student') {
-            setEmail('student@example.com');
-            setPassword('password');
-        } else if (role === 'owner') {
-            setEmail('owner@example.com');
-            setPassword('password');
-        } else {
-            setEmail('admin@example.com');
-            setPassword('password');
+    const getDashboardUrlForUser = (user: User | null): string => {
+        if (!user || !user.email) {
+            return "/dashboard/student"; // Default redirect
         }
-    }, [role]);
+
+        const userEmail = user.email.toLowerCase();
+        if (userEmail === 'owner@example.com') {
+            return "/dashboard/owner";
+        }
+        if (userEmail === 'admin@example.com') {
+            return "/dashboard/admin";
+        }
+        return "/dashboard/student";
+    }
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            const redirectUrl = getDashboardUrlForUser(user);
+            
             toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
-            router.push(`/dashboard/${role}`);
+            router.push(redirectUrl);
 
         } catch (error: any) {
              toast({
@@ -70,11 +73,12 @@ export default function LoginPage() {
         setIsGoogleLoading(true);
         try {
             const provider = new GoogleAuthProvider();
-            await signInWithPopup(auth, provider);
+            const userCredential = await signInWithPopup(auth, provider);
+            const user = userCredential.user;
+            const redirectUrl = getDashboardUrlForUser(user);
+
             toast({ title: "Google Login Successful!", description: "Redirecting to your dashboard..." });
-            // For demo, always redirect Google users to student dashboard.
-            // In a real app, you might have a role selection step or default role.
-            router.push('/dashboard/student');
+            router.push(redirectUrl);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -91,23 +95,13 @@ export default function LoginPage() {
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Login</CardTitle>
-                    <CardDescription>Select a role to log in with a pre-filled demo account.</CardDescription>
+                    <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="role">I am a...</Label>
-                            <Select value={role} onValueChange={setRole}>
-                                <SelectTrigger id="role">
-                                    <SelectValue placeholder="Select your role" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="student">Student</SelectItem>
-                                    <SelectItem value="owner">Hostel Owner</SelectItem>
-                                    <SelectItem value="admin">Admin</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Use a demo account: <code className="bg-muted p-1 rounded-md">student@example.com</code>, <code className="bg-muted p-1 rounded-md">owner@example.com</code>, or <code className="bg-muted p-1 rounded-md">admin@example.com</code>. The password is <code className="bg-muted p-1 rounded-md">password</code>.
+                        </p>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
                             <Input id="email" type="email" placeholder="user@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
@@ -131,7 +125,7 @@ export default function LoginPage() {
                             <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-card px-2 text-xs text-muted-foreground">OR</span>
                         </div>
 
-                        <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={isLoading || isGoogleLoading}>
+                        <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button" disabled={isLoading || isGoogleLoading}>
                              {isGoogleLoading ? (
                                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</>
                             ) : (
@@ -151,3 +145,5 @@ export default function LoginPage() {
         </div>
     );
 }
+
+    
