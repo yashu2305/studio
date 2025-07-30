@@ -24,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, User, Sparkles, Check, Info, Users, School } from "lucide-react";
+import { Loader2, Users, Sparkles, Check, Info, School } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
@@ -44,7 +44,7 @@ const questionnaireSchema = z.object({
   studyHabits: z.string().min(1, "Please select an option"),
   interests: z.string().min(1, "Please enter at least one interest"),
   sleepSchedule: z.string().min(1, "Please select an option"),
-  college: z.string().optional(),
+  college: z.string().min(1, "Please select your college"),
 });
 
 type QuestionnaireForm = z.infer<typeof questionnaireSchema>;
@@ -206,14 +206,22 @@ export default function RoommateFinderPage() {
               </div>
 
               <div>
-                <Label>College (Optional)</Label>
+                <Label>College</Label>
                 <Controller
                   name="college"
                   control={control}
                   render={({ field }) => (
-                    <Input {...field} placeholder="e.g., VNIT, Raisoni" />
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger><SelectValue placeholder="Select your college" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="VNIT">VNIT</SelectItem>
+                            <SelectItem value="Raisoni">Raisoni</SelectItem>
+                            <SelectItem value="Jhulelal Institute of Technology, Lonara">Jhulelal Institute of Technology, Lonara</SelectItem>
+                        </SelectContent>
+                    </Select>
                   )}
                 />
+                {errors.college && <p className="text-red-500 text-sm mt-1">{errors.college.message}</p>}
               </div>
               
               <Button type="submit" disabled={isLoading} className="w-full">
