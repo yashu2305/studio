@@ -25,7 +25,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function LoginPage() {
-    const [email, setEmail] = React.useState("student@example.com");
+    const [email, setEmail] = React.useState("admin@example.com");
     const [password, setPassword] = React.useState("password");
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
