@@ -3,7 +3,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   Home,
   Utensils,
@@ -12,8 +12,8 @@ import {
   Heart,
   PanelLeft,
   Bird,
-  LogIn,
   LayoutDashboard,
+  LogOut,
 } from "lucide-react"
 
 import {
@@ -30,6 +30,9 @@ import {
 } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { auth } from "@/lib/firebase"
+import { signOut } from "firebase/auth"
+import { useToast } from "@/hooks/use-toast"
 
 const menuItems = [
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
@@ -41,6 +44,18 @@ const menuItems = [
 
 function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { toast } = useToast()
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({ title: "Logged Out", description: "You have been successfully logged out." });
+      router.push('/login');
+    } catch (error) {
+      toast({ variant: "destructive", title: "Logout Failed", description: "An error occurred while logging out." });
+    }
+  }
 
   if (pathname === '/login' || pathname === '/' || pathname === '/register') {
     return <>{children}</>
@@ -63,7 +78,7 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
+                 <Link href={item.href} legacyBehavior={false}>
                    <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
@@ -79,12 +94,10 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
           <SidebarMenu>
              <SidebarMenuItem>
-                <Link href="/login">
-                  <SidebarMenuButton tooltip="Login">
-                    <LogIn/>
-                    <span>Login</span>
-                  </SidebarMenuButton>
-                </Link>
+                <SidebarMenuButton onClick={handleLogout} tooltip="Logout" className="w-full">
+                  <LogOut/>
+                  <span>Logout</span>
+                </SidebarMenuButton>
               </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
