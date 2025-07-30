@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import * as React from "react";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -66,31 +68,43 @@ const features = [
     { id: "settings", title: "Settings", icon: Settings, description: "Update your profile and payment info." },
 ];
 
-function EditListingDialog({ listingName }: { listingName: string}) {
+function EditListingDialog({ listing }: { listing: typeof listings[0]}) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState(listing.name);
+    const [price, setPrice] = React.useState(listing.revenue);
+
+    const handleSaveChanges = () => {
+        // Here you would typically make an API call to save the changes.
+        // For this demo, we'll just log to the console.
+        console.log("Saving changes:", { name, price });
+        setOpen(false); // Close the dialog
+    }
+
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm"><Pencil className="mr-2"/>Edit</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Edit {listingName}</DialogTitle>
+                    <DialogTitle>Edit {listing.name}</DialogTitle>
                     <DialogDescription>Update the details for your listing. Click save when you're done.</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="grid items-center grid-cols-4 gap-4">
                         <Label htmlFor="name" className="text-right">Name</Label>
-                        <Input id="name" defaultValue={listingName} className="col-span-3"/>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3"/>
                     </div>
                      <div className="grid items-center grid-cols-4 gap-4">
                         <Label htmlFor="price" className="text-right">Price/Month</Label>
-                        <Input id="price" type="number" defaultValue="92000" className="col-span-3"/>
+                        <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3"/>
                     </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button type="submit">Save Changes</Button>
+                         <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                     </DialogClose>
+                    <Button onClick={handleSaveChanges}>Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -368,7 +382,7 @@ export default function OwnerDashboardPage() {
                                         </div>
                                     </div>
                                     <div className="flex gap-2 self-end sm:self-center">
-                                        <EditListingDialog listingName={listing.name} />
+                                        <EditListingDialog listing={listing} />
                                         <ViewListingDialog listingName={listing.name} />
                                     </div>
                                 </div>
