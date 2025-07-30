@@ -38,15 +38,15 @@ const menuItems = [
   { href: "/favorites", label: "My Favorites", icon: Heart },
 ]
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+function AppLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
   if (pathname === '/login' || pathname === '/' || pathname === '/register') {
     return <>{children}</>
   }
-
+  
   return (
-    <SidebarProvider>
+      <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
@@ -105,4 +105,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </SidebarInset>
     </SidebarProvider>
   )
+}
+
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  // We use a wrapper component that is a client component to avoid hydration errors.
+  // The main layout can remain a server component.
+  return <AppLayoutClient>{children}</AppLayoutClient>
 }
