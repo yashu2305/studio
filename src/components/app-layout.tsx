@@ -118,8 +118,9 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
+                <Link href={item.href} legacyBehavior passHref>
                    <SidebarMenuButton
+                    asChild
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
@@ -157,8 +158,24 @@ function AppLayoutClient({ children }: { children: React.ReactNode }) {
 
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  // We use a wrapper component that is a client component to avoid hydration errors.
-  // The main layout can remain a server component.
-  return <AppLayoutClient>{children}</AppLayoutClient>
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+        <body className="font-body antialiased">
+            {children}
+        </body>
+    )
+  }
+
+  return (
+    <body className="font-body antialiased">
+      <AppLayoutClient>{children}</AppLayoutClient>
+    </body>
+  );
 }
 
