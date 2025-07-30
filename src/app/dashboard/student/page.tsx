@@ -17,7 +17,9 @@ import {
     BookOpen,
     ClipboardList,
     Building,
-    ExternalLink
+    ExternalLink,
+    ShieldCheck,
+    HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -109,6 +111,20 @@ const dashboardFeatures = [
         },
         action: "View All Alerts"
     },
+    {
+        id: 'safety',
+        title: "Safety & Support",
+        description: "Access emergency contacts and report issues.",
+        icon: ShieldCheck,
+        action: "Get Help"
+    },
+    {
+        id: 'faq',
+        title: "Help & FAQ",
+        description: "Find answers to common questions about the platform.",
+        icon: HelpCircle,
+        action: "Visit Help Center"
+    },
 ];
 
 const demoMenu = {
@@ -121,11 +137,11 @@ const demoMenu = {
     Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
 }
 
-function PaymentDialog({ title }: { title: string }) {
+function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="w-full"><CreditCard className="mr-2"/>Pay with QR</Button>
+                <Button className="w-full"><CreditCard className="mr-2"/>Pay ₹{amount}</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
@@ -147,7 +163,7 @@ function MenuDialog() {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full">View Menu</Button>
+                <Button variant="secondary" className="w-full">View Weekly Menu</Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
@@ -323,6 +339,40 @@ function CommunityDialog() {
     )
 }
 
+function SafetyDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild><Button className="w-full">Get Help</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><ShieldCheck className="text-primary"/> Safety & Support</DialogTitle>
+                    <DialogDescription>Quick access to emergency contacts and support channels.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-3 pt-4">
+                    <Button variant="destructive" className="w-full">Emergency SOS</Button>
+                    <Button variant="outline" className="w-full">Contact Hostel Warden</Button>
+                    <Button variant="outline" className="w-full">Report a Maintenance Issue</Button>
+                </div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+function FaqDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild><Button className="w-full">Visit Help Center</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><HelpCircle className="text-primary"/> Help & FAQ</DialogTitle>
+                    <DialogDescription>Find answers to common questions.</DialogDescription>
+                </DialogHeader>
+                 <div className="py-4 text-muted-foreground">This is a placeholder for the Help & FAQ feature.</div>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+
 function getFeatureComponent(feature: any) {
     const actionButton = <Button className="w-full">{feature.action}</Button>;
     switch (feature.id) {
@@ -332,6 +382,10 @@ function getFeatureComponent(feature: any) {
             return <AnalyticsDialog />;
         case 'community':
             return <CommunityDialog />;
+        case 'safety':
+            return <SafetyDialog />;
+        case 'faq':
+            return <FaqDialog />;
         default:
             return <FeatureDialog feature={feature} actionButton={actionButton} />;
     }
@@ -341,8 +395,10 @@ function getFeatureComponent(feature: any) {
 export default function StudentDashboardPage() {
     return (
         <div className="p-6 md:p-8">
-            <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary mb-2">Student Dashboard</h1>
-            <p className="text-muted-foreground mb-8">Welcome back! Here's everything you need for a seamless student life.</p>
+            <header className="mb-8">
+                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Student Dashboard</h1>
+                <p className="text-muted-foreground mt-2">Welcome back! Here's everything you need for a seamless student life.</p>
+            </header>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                  {/* My Accommodation Card */}
@@ -352,18 +408,23 @@ export default function StudentDashboardPage() {
                             <Home className="text-primary h-6 w-6"/> 
                             <span className="font-headline">My Accommodation</span>
                         </CardTitle>
-                        <CardDescription>View your booking, rent details, and contact your host.</CardDescription>
+                        <CardDescription>Your booking, rent details, and host contact.</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Current hostel: Shanti Niketan</span></p>
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Booking: 01 Aug 2024 - 31 May 2025</span></p>
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Roommate: Priya Sharma</span></p>
-                        <p className="flex items-start font-medium text-foreground"><span><span className="mr-2 mt-1">•</span>Next Rent: ₹8,500 (Due: 01 Sep 2024)</span></p>
-                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
+                    <CardContent className="flex-grow space-y-4">
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                            <p><b>Hostel:</b> Shanti Niketan</p>
+                            <p><b>Booking:</b> 01 Aug 2024 - 31 May 2025</p>
+                            <p><b>Roommate:</b> Priya Sharma</p>
+                        </div>
+                        <Separator/>
+                        <div>
+                             <p className="text-sm text-muted-foreground">Next Rent Due: 01 Sep 2024</p>
+                             <p className="text-2xl font-bold font-headline">₹8,500</p>
+                        </div>
                     </CardContent>
                     <CardFooter className="flex flex-col gap-2">
-                        <PaymentDialog title="Pay Hostel Fee: ₹8,500" />
-                        <Button variant="secondary" className="w-full">Contact Host</Button>
+                        <PaymentDialog title="Pay Hostel Fee" amount={8500} />
+                        <Button variant="secondary" className="w-full">Download Invoice</Button>
                     </CardFooter>
                 </Card>
 
@@ -372,19 +433,24 @@ export default function StudentDashboardPage() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3">
                             <Utensils className="text-primary h-6 w-6"/> 
-                            <span className="font-headline">My Mess Subscription</span>
+                            <span className="font-headline">My Mess Plan</span>
                         </CardTitle>
-                        <CardDescription>Manage your meal plan, view menus, and pay your bill.</CardDescription>
+                        <CardDescription>Manage your meal plan and view menus.</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Current Plan: Standard Veg (Nagpur Tiffins)</span></p>
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Next week's menu is available.</span></p>
-                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Switch mess option unlocks in 20 days.</span></p>
-                        <p className="flex items-start font-medium text-foreground"><span><span className="mr-2 mt-1">•</span>Next Bill: ₹3,500 (Due: 01 Sep 2024)</span></p>
-                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
+                    <CardContent className="flex-grow space-y-4">
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                             <p><b>Provider:</b> Nagpur Tiffins</p>
+                             <p><b>Plan:</b> Standard Veg Thali</p>
+                             <p><b>Valid Until:</b> 31 Aug 2024</p>
+                        </div>
+                         <Separator/>
+                        <div>
+                             <p className="text-sm text-muted-foreground">Next Bill Due: 01 Sep 2024</p>
+                             <p className="text-2xl font-bold font-headline">₹3,500</p>
+                        </div>
                     </CardContent>
                     <CardFooter className="flex flex-col gap-2">
-                        <PaymentDialog title="Pay Mess Fee: ₹3,500" />
+                        <PaymentDialog title="Pay Mess Fee" amount={3500} />
                         <MenuDialog />
                     </CardFooter>
                 </Card>
@@ -402,7 +468,7 @@ export default function StudentDashboardPage() {
                             {('dialogContent' in feature && feature.dialogContent.details ? feature.dialogContent.details : [
                                 "Detailed view available.",
                                 "Click below to explore."
-                            ]).slice(0, 3).map((detail: string, i: number) => (
+                            ]).slice(0, 2).map((detail: string, i: number) => (
                                 <p key={i} className="flex items-start">
                                     <span className="mr-2 mt-1">•</span>
                                     <span>{detail.split(':')[0]}</span>
@@ -418,5 +484,3 @@ export default function StudentDashboardPage() {
         </div>
     );
 }
-
-    
