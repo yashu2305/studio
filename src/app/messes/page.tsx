@@ -146,8 +146,8 @@ function MessCard({ mess }: { mess: Mess }) {
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={mess.rating} />
           <p className="text-lg font-semibold font-headline text-primary">
-            ${mess.price}
-            <span className="text-xs font-body text-muted-foreground font-normal">/meal</span>
+            ₹{mess.price}
+            <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
           </p>
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">

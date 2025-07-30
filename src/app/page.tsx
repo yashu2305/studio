@@ -143,7 +143,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={hostel.rating} />
           <p className="text-lg font-semibold font-headline text-primary">
-            ${hostel.price}
+            ₹{hostel.price}
             <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
           </p>
         </div>
@@ -167,7 +167,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 export default function HostelSearchPage() {
-  const [priceRange, setPriceRange] = React.useState([500])
+  const [priceRange, setPriceRange] = React.useState([10000])
   const [hostels, setHostels] = React.useState(allHostels);
 
   return (
@@ -179,16 +179,16 @@ export default function HostelSearchPage() {
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div className="relative">
             <Label htmlFor="city-search">City or College</Label>
-            <Input id="city-search" type="text" placeholder="e.g., 'Pune' or 'MIT'" className="pl-10" />
+            <Input id="city-search" type="text" placeholder="e.g., 'Nagpur' or 'VNIT'" className="pl-10" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/4 h-5 w-5 text-muted-foreground" />
           </div>
           
           <div>
-            <Label>Price Range: <span className="font-bold text-primary">${priceRange[0]}</span></Label>
+            <Label>Price Range: <span className="font-bold text-primary">₹{priceRange[0]}</span></Label>
             <Slider
               defaultValue={priceRange}
-              max={1500}
-              step={50}
+              max={20000}
+              step={1000}
               onValueChange={setPriceRange}
             />
           </div>

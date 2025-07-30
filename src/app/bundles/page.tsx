@@ -17,16 +17,16 @@ import { BedDouble, Utensils, Box } from "lucide-react"
 
 const BUNDLE_OPTIONS = {
     hostel: [
-        { id: 'h1', name: 'Sunrise Hostel', price: 850 },
-        { id: 'h2', name: 'Happy Stays PG', price: 1200 },
+        { id: 'h1', name: 'Shanti Niketan Hostel', price: 8500 },
+        { id: 'h2', name: 'Vidarbha PG', price: 12000 },
     ],
     mess: [
-        { id: 'm1', name: "Mom's Kitchen", price: 150 },
-        { id: 'm2', name: 'Tandoori Times', price: 220 },
+        { id: 'm1', name: "Nagpur Tiffins", price: 3500 },
+        { id: 'm2', name: 'Saoji Express', price: 4200 },
     ],
     addons: [
-        { id: 'a1', name: 'Basic Needs Kit (Bedding, Toiletries)', price: 100 },
-        { id: 'a2', name: 'Local Transport Pass', price: 50 },
+        { id: 'a1', name: 'Basic Needs Kit (Bedding, Toiletries)', price: 1000 },
+        { id: 'a2', name: 'Local Transport Pass', price: 500 },
     ],
 }
 
@@ -81,7 +81,7 @@ export default function RelocationBundlesPage() {
                                 <div key={hostel.id} className="flex items-center justify-between p-4 border rounded-lg">
                                     <div>
                                         <Label htmlFor={hostel.id} className="font-semibold">{hostel.name}</Label>
-                                        <p className="text-sm text-muted-foreground">${hostel.price}/month</p>
+                                        <p className="text-sm text-muted-foreground">₹{hostel.price}/month</p>
                                     </div>
                                     <Checkbox id={hostel.id} checked={selectedHostel === hostel.id} onCheckedChange={() => setSelectedHostel(hostel.id)} />
                                 </div>
@@ -99,7 +99,7 @@ export default function RelocationBundlesPage() {
                                 <div key={mess.id} className="flex items-center justify-between p-4 border rounded-lg">
                                     <div>
                                         <Label htmlFor={mess.id} className="font-semibold">{mess.name}</Label>
-                                        <p className="text-sm text-muted-foreground">${mess.price}/month</p>
+                                        <p className="text-sm text-muted-foreground">₹{mess.price}/month</p>
                                     </div>
                                     <Checkbox id={mess.id} checked={selectedMess === mess.id} onCheckedChange={() => setSelectedMess(mess.id)} />
                                 </div>
@@ -117,7 +117,7 @@ export default function RelocationBundlesPage() {
                                 <div key={addon.id} className="flex items-center justify-between p-4 border rounded-lg">
                                     <div>
                                         <Label htmlFor={addon.id} className="font-semibold">{addon.name}</Label>
-                                        <p className="text-sm text-muted-foreground">+${addon.price}</p>
+                                        <p className="text-sm text-muted-foreground">+₹{addon.price}</p>
                                     </div>
                                     <Checkbox id={addon.id} checked={selectedAddons.has(addon.id)} onCheckedChange={() => handleAddonToggle(addon.id)} />
                                 </div>
@@ -146,7 +146,7 @@ export default function RelocationBundlesPage() {
                             <Separator />
                             <div className="flex justify-between items-center">
                                 <span className="text-lg font-semibold">Total Monthly Cost:</span>
-                                <span className="text-2xl font-bold font-headline text-primary">${totalPrice}</span>
+                                <span className="text-2xl font-bold font-headline text-primary">₹{totalPrice}</span>
                             </div>
                         </CardContent>
                         <CardFooter>

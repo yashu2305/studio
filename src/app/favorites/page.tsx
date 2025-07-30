@@ -69,7 +69,7 @@ function FavoriteHostelCard({ hostel }: { hostel: Hostel }) {
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={hostel.rating} />
           <p className="text-lg font-semibold font-headline text-primary">
-            ${hostel.price}
+            ₹{hostel.price}
             <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
           </p>
         </div>
@@ -103,7 +103,7 @@ function FavoriteMessCard({ mess }: { mess: Mess }) {
                 <CardDescription className="text-sm mb-2">{mess.distance}km away</CardDescription>
                 <div className="flex justify-between items-center mb-4">
                     <StarRating rating={mess.rating} />
-                    <p className="text-lg font-semibold font-headline text-primary">${mess.price}<span className="text-xs font-body text-muted-foreground font-normal">/meal</span></p>
+                    <p className="text-lg font-semibold font-headline text-primary">₹{mess.price}<span className="text-xs font-body text-muted-foreground font-normal">/month</span></p>
                 </div>
                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <MessTypeIcon type={mess.type} />
