@@ -33,49 +33,33 @@ export default function LoginPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
+            // First, try to register a demo user in case they don't exist. This is for demo purposes.
+            // In a real app, you would remove this part.
+            await fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: `${role.charAt(0).toUpperCase() + role.slice(1)} User`, email, password, role }),
+            });
+            
+            // Now, attempt to log in.
             const res = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password }),
             });
 
+            const data = await res.json();
+
             if (res.ok) {
-                const data = await res.json();
                 toast({ title: "Login Successful!", description: "Redirecting to your dashboard..." });
                 router.push(`/dashboard/${data.role}`);
-                return;
+            } else {
+                 toast({
+                    variant: "destructive",
+                    title: "Login Failed",
+                    description: data.error || "An unknown error occurred.",
+                })
             }
-            
-            const errorData = await res.json();
-            // If login fails because of invalid credentials, let's see if we can register them as a demo user
-            if (res.status === 400 && errorData.error === "Invalid credentials") {
-                 const registerRes = await fetch("/api/auth/register", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name: role.charAt(0).toUpperCase() + role.slice(1) + " User", email, password, role }),
-                });
-
-                if(registerRes.ok) {
-                    // Now try to log in again after successful registration
-                     const finalLoginRes = await fetch("/api/auth/login", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email, password }),
-                    });
-                     if (finalLoginRes.ok) {
-                        const data = await finalLoginRes.json();
-                        toast({ title: "Demo Account Created!", description: "Redirecting to your dashboard..." });
-                        router.push(`/dashboard/${data.role}`);
-                        return;
-                    }
-                }
-            }
-            
-            toast({
-              variant: "destructive",
-              title: "Login Failed",
-              description: errorData.error || "An unknown error occurred.",
-            })
 
         } catch (error) {
              toast({
