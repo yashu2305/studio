@@ -28,7 +28,6 @@ import { Slider } from "@/components/ui/slider"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
 import {
   Dialog,
   DialogContent,
@@ -170,24 +169,28 @@ export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [priceRange, setPriceRange] = React.useState([20000]);
   const [gender, setGender] = React.useState("any");
-  const [hostels, setHostels] = React.useState(allHostels);
+  const [filteredHostels, setFilteredHostels] = React.useState(allHostels);
 
-  const handleSearch = () => {
-    const filteredHostels = allHostels.filter(hostel => {
-        const searchTermLower = searchTerm.toLowerCase();
-        const matchesSearchTerm = searchTermLower === '' || 
-            hostel.name.toLowerCase().includes(searchTermLower) ||
-            hostel.city.toLowerCase().includes(searchTermLower) ||
-            hostel.area.toLowerCase().includes(searchTermLower);
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const hostels = allHostels.filter(hostel => {
+          const searchTermLower = searchTerm.toLowerCase();
+          const matchesSearchTerm = searchTermLower === '' || 
+              hostel.name.toLowerCase().includes(searchTermLower) ||
+              hostel.city.toLowerCase().includes(searchTermLower) ||
+              hostel.area.toLowerCase().includes(searchTermLower);
 
-        const matchesPrice = hostel.price <= priceRange[0];
+          const matchesPrice = hostel.price <= priceRange[0];
 
-        const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
+          const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
 
-        return matchesSearchTerm && matchesPrice && matchesGender;
-    });
-    setHostels(filteredHostels);
-  };
+          return matchesSearchTerm && matchesPrice && matchesGender;
+      });
+      setFilteredHostels(hostels);
+    }, 300); // Debounce search
+    
+    return () => clearTimeout(timer);
+  }, [searchTerm, priceRange, gender]);
 
   return (
     <div className="w-full">
@@ -195,18 +198,18 @@ export default function HostelSearchPage() {
         <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
         <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
         
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-          <div className="relative">
-            <Label htmlFor="city-search">City or Area</Label>
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+          <div className="relative col-span-1 md:col-span-2 lg:col-span-1">
+            <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
             <Input 
               id="city-search" 
               type="text" 
-              placeholder="e.g., 'Nagpur' or 'Dharampeth'" 
+              placeholder="e.g., 'Nagpur' or 'Shanti Niketan'" 
               className="pl-10" 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/4 h-5 w-5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
           </div>
           
           <div>
@@ -236,24 +239,31 @@ export default function HostelSearchPage() {
               </div>
             </RadioGroup>
           </div>
-          
-          <Button className="w-full" onClick={handleSearch}>
-            <Search className="mr-2 h-4 w-4" />
-            Search Hostels
-          </Button>
         </div>
       </header>
       
       <main className="p-6 md:p-8">
         <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {hostels.length} Results
+          Showing {filteredHostels.length} Results
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {hostels.map((hostel) => (
-            <HostelCard key={hostel.id} hostel={hostel} />
-          ))}
-        </div>
+        {filteredHostels.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredHostels.map((hostel) => (
+              <HostelCard key={hostel.id} hostel={hostel} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+            <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Try adjusting your search filters to find what you're looking for.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   )
 }
+
+    
