@@ -7,10 +7,8 @@ import {
     Users, 
     FileText,
     Bell,
-    Banknote,
     MessageCircle,
     BarChart2,
-    Shield,
     Sparkles,
     CreditCard,
     Download,
@@ -28,29 +26,6 @@ import Image from "next/image";
   
 
 const dashboardFeatures = [
-    {
-        title: "My Accommodation",
-        description: "View your current booking, rent details, and roommate info.",
-        icon: Home,
-        details: [
-            "Current hostel: Shanti Niketan",
-            "Booking: 01 Aug 2024 - 31 May 2025",
-            "Package: Mess & Wi-Fi included",
-            "Next Rent Due: 01 Sep 2024"
-        ],
-        action: "Contact Host"
-    },
-    {
-        title: "My Mess Subscription",
-        description: "Manage your meal plan, view menus, and rate your food.",
-        icon: Utensils,
-        details: [
-            "Plan: Standard Veg",
-            "Next week's menu available",
-            "Switch mess option unlocks in 20 days"
-        ],
-        action: "View Menu"
-    },
     {
         title: "Smart Recommendations",
         description: "AI-powered suggestions to improve your stay.",
@@ -119,7 +94,7 @@ const dashboardFeatures = [
     },
 ];
 
-function PaymentDialog() {
+function PaymentDialog({ title }: { title: string }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -127,7 +102,7 @@ function PaymentDialog() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                <DialogTitle>Scan to Pay</DialogTitle>
+                <DialogTitle>{title}</DialogTitle>
                 <DialogDescription>
                     Use your favorite payment app to scan the QR code and complete the payment.
                 </DialogDescription>
@@ -147,6 +122,51 @@ export default function StudentDashboardPage() {
             <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary mb-2">Student Dashboard</h1>
             <p className="text-muted-foreground mb-8">Welcome back! Here's everything you need for a seamless student life.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                 {/* My Accommodation Card */}
+                 <Card className="flex flex-col">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3">
+                            <Home className="text-primary h-6 w-6"/> 
+                            <span className="font-headline">My Accommodation</span>
+                        </CardTitle>
+                        <CardDescription>View your booking, rent details, and contact your host.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Current hostel: Shanti Niketan</span></p>
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Booking: 01 Aug 2024 - 31 May 2025</span></p>
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Roommate: Priya Sharma</span></p>
+                        <p className="flex items-start font-medium text-foreground"><span><span className="mr-2 mt-1">•</span>Next Rent: ₹8,500 (Due: 01 Sep 2024)</span></p>
+                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-2">
+                        <PaymentDialog title="Pay Hostel Fee: ₹8,500" />
+                        <Button variant="secondary" className="w-full">Contact Host</Button>
+                    </CardFooter>
+                </Card>
+
+                 {/* My Mess Subscription Card */}
+                 <Card className="flex flex-col">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-3">
+                            <Utensils className="text-primary h-6 w-6"/> 
+                            <span className="font-headline">My Mess Subscription</span>
+                        </CardTitle>
+                        <CardDescription>Manage your meal plan, view menus, and pay your bill.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Current Plan: Standard Veg (Nagpur Tiffins)</span></p>
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Next week's menu is available.</span></p>
+                        <p className="flex items-start"><span><span className="mr-2 mt-1">•</span>Switch mess option unlocks in 20 days.</span></p>
+                        <p className="flex items-start font-medium text-foreground"><span><span className="mr-2 mt-1">•</span>Next Bill: ₹3,500 (Due: 01 Sep 2024)</span></p>
+                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-2">
+                        <PaymentDialog title="Pay Mess Fee: ₹3,500" />
+                        <Button variant="secondary" className="w-full">View Menu</Button>
+                    </CardFooter>
+                </Card>
+
                 {dashboardFeatures.map((feature, index) => (
                     <Card key={index} className="flex flex-col">
                         <CardHeader>
@@ -169,30 +189,6 @@ export default function StudentDashboardPage() {
                         </CardFooter>
                     </Card>
                 ))}
-                {/* Financial Summary Card */}
-                <Card className="flex flex-col">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-3">
-                            <Banknote className="text-primary h-6 w-6"/> 
-                            <span className="font-headline">Financial Summary</span>
-                        </CardTitle>
-                        <CardDescription>Track your monthly spending on accommodation and food.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-grow space-y-3 text-sm text-muted-foreground">
-                        <p className="flex items-start">
-                            <span className="mr-2 mt-1">•</span>
-                            <span>August Spending: ₹12,000</span>
-                        </p>
-                         <p className="flex items-start">
-                            <span className="mr-2 mt-1">•</span>
-                            <span>Hostel: ₹8,500 | Mess: ₹3,500</span>
-                        </p>
-                        <Button variant="outline" size="sm" className="w-full"><Download className="mr-2" /> Download August Invoice</Button>
-                    </CardContent>
-                    <CardFooter>
-                       <PaymentDialog />
-                    </CardFooter>
-                </Card>
             </div>
         </div>
     );
