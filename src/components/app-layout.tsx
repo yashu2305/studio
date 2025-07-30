@@ -11,6 +11,7 @@ import {
   Heart,
   PanelLeft,
   Bird,
+  LogIn,
 } from "lucide-react"
 
 import {
@@ -39,6 +40,10 @@ const menuItems = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
+  if (pathname === '/login') {
+    return <>{children}</>
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -56,7 +61,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
@@ -70,7 +75,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          {/* Footer content if any */}
+          <SidebarMenu>
+             <SidebarMenuItem>
+                <Link href="/login">
+                  <SidebarMenuButton tooltip="Login">
+                    <LogIn/>
+                    <span>Login</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
