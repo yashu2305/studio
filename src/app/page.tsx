@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, Bird, Home, Utensils, Users, Package, Heart } from "lucide-react"
+import { ArrowRight, Bird, Home, Utensils, Users, Package, Heart, Download } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -38,7 +38,11 @@ export default function WelcomePage() {
             <Bird className="h-6 w-6 text-primary" />
             <h1 className="text-xl font-bold font-headline">Student Nest</h1>
         </div>
-        <nav>
+        <nav className="flex items-center gap-2">
+          <Button variant="ghost">
+            <Download className="mr-2 h-4 w-4" />
+            Download Source Code
+          </Button>
           <Link href="/login">
             <Button variant="outline">Login</Button>
           </Link>
