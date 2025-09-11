@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -9,7 +10,6 @@ import {
   Users,
   Package,
   Heart,
-  PanelLeft,
   Bird,
   LayoutDashboard,
   LogOut,
@@ -32,7 +32,6 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 import { auth } from "@/lib/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
@@ -134,9 +133,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
+        <div className="absolute top-3 left-3 z-40 md:hidden">
+            <SidebarTrigger/>
+        </div>
         <SidebarInset>
           <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-              <SidebarTrigger className="md:hidden"/>
+              <div className="hidden md:block">
+                <SidebarTrigger/>
+              </div>
               <div className="w-full flex-1">
                 {/* Header content can go here */}
               </div>

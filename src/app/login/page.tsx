@@ -34,22 +34,9 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
 
-    const getDashboardUrlForRole = (selectedRole: string): string => {
-        switch (selectedRole) {
-            case 'owner':
-                return "/dashboard/owner";
-            case 'admin':
-                return "/dashboard/admin";
-            case 'student':
-            default:
-                return "/dashboard/student";
-        }
-    }
-
     const handleLoginSuccess = (user: User | null) => {
-        const redirectUrl = getDashboardUrlForRole(role);
-        toast({ title: "Login Successful!", description: `Redirecting to your ${role} dashboard...` });
-        router.push(redirectUrl);
+        toast({ title: "Login Successful!", description: `Redirecting...` });
+        router.push("/hostel-search");
     }
 
     const handleLogin = async (e: React.FormEvent) => {
