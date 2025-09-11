@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -94,55 +93,57 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
   
   return (
-      <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="shrink-0">
-              <Bird className="h-5 w-5 text-primary" />
-            </Button>
-            <div className="flex flex-col">
-              <h2 className="text-lg font-semibold font-headline">Student Nest</h2>
+    <SidebarProvider>
+      <div className="relative">
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="shrink-0">
+                <Bird className="h-5 w-5 text-primary" />
+              </Button>
+              <div className="flex flex-col">
+                <h2 className="text-lg font-semibold font-headline">Student Nest</h2>
+              </div>
             </div>
-          </div>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {menuItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
-                   <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <Link href={item.href} passHref>
+                    <SidebarMenuButton
+                      isActive={pathname === item.href}
+                      tooltip={item.label}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                  <SidebarMenuButton onClick={handleLogout} tooltip="Logout" className="w-full">
+                    <LogOut/>
+                    <span>Logout</span>
                   </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-             <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} tooltip="Logout" className="w-full">
-                  <LogOut/>
-                  <span>Logout</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-            <SidebarTrigger className="md:hidden"/>
-            <div className="w-full flex-1">
-              {/* Header content can go here, like a search bar or user menu */}
-            </div>
-        </header>
-        {children}
-      </SidebarInset>
+                </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
+              <SidebarTrigger className="md:hidden"/>
+              <div className="w-full flex-1">
+                {/* Header content can go here */}
+              </div>
+          </header>
+          <div className="p-0">{children}</div>
+        </SidebarInset>
+      </div>
     </SidebarProvider>
-  )
+  );
 }
