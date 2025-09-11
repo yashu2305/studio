@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -19,8 +20,9 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    allowedDevOrigins: ["**/*.cloudworkstations.dev"],
+    // allowedDevOrigins is now a stable feature
   },
+  allowedDevOrigins: ["**/*.cloudworkstations.dev"],
 };
 
 export default nextConfig;
