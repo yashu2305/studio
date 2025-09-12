@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, Bird, Home, Utensils, Users, Package, Heart } from "lucide-react"
+import { ArrowRight, Bird, Home, Utensils, Users, Package, ShieldCheck, MessageCircle, Search, UserCheck, Bed } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -29,7 +29,35 @@ const features = [
     title: "Relocation Bundles",
     description: "Simplify your move with our one-click relocation bundles that include accommodation and essential services.",
   },
+   {
+    icon: ShieldCheck,
+    title: "Verified Listings & Safety",
+    description: "Browse with confidence. We offer verified properties and safety scores for localities to ensure your peace of mind.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Peer Community & Support",
+    description: "Connect with fellow students, join forums, and get local tips and support from our community.",
+  },
 ]
+
+const howItWorks = [
+  {
+    icon: Search,
+    title: "1. Search & Discover",
+    description: "Use our powerful filters to find the perfect hostel, mess, and potential roommates in your new city."
+  },
+  {
+    icon: UserCheck,
+    title: "2. Match & Connect",
+    description: "Leverage our AI to find compatible roommates and connect with property owners directly through the platform."
+  },
+  {
+    icon: Bed,
+    title: "3. Book & Settle In",
+    description: "Secure your accommodation and services with our easy booking process. Welcome to your new nest!"
+  }
+];
 
 export default function WelcomePage() {
   return (
@@ -65,12 +93,12 @@ export default function WelcomePage() {
                 </Link>
               </div>
               <Image
-                src="https://placehold.co/600x400.png"
+                src="https://picsum.photos/seed/1/600/400"
                 width="600"
                 height="400"
-                alt="Hero"
+                alt="Happy students moving into a new city"
                 className="mx-auto aspect-video overflow-hidden rounded-xl object-cover"
-                data-ai-hint="happy students"
+                data-ai-hint="happy students relocating"
               />
             </div>
           </div>
@@ -86,7 +114,7 @@ export default function WelcomePage() {
                 </p>
               </div>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 mt-12">
+            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 mt-12">
               {features.map((feature, index) => (
                 <div key={index} className="grid gap-1 p-4 rounded-lg border hover:bg-muted/50 transition-colors">
                   <div className="flex items-center gap-3 mb-2">
@@ -98,6 +126,50 @@ export default function WelcomePage() {
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-card">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h3 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">How It Works</h3>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  Getting started is as easy as one, two, three.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3 lg:gap-12">
+              <Image
+                  src="https://picsum.photos/seed/2/600/800"
+                  width="600"
+                  height="800"
+                  alt="A student searching on a laptop"
+                  className="mx-auto aspect-[3/4] overflow-hidden rounded-xl object-cover"
+                  data-ai-hint="student searching laptop"
+                />
+              <div className="flex flex-col justify-center space-y-8">
+                {howItWorks.map((step, index) => (
+                  <div key={index} className="grid gap-1">
+                     <div className="flex items-center gap-3 mb-2">
+                      <div className="p-3 bg-primary/10 rounded-full text-primary">
+                          <step.icon className="w-6 h-6" />
+                      </div>
+                      <h4 className="text-xl font-bold font-headline">{step.title}</h4>
+                    </div>
+                    <p className="text-muted-foreground">{step.description}</p>
+                  </div>
+                ))}
+              </div>
+               <Image
+                  src="https://picsum.photos/seed/3/600/800"
+                  width="600"
+                  height="800"
+                  alt="Student moving into a room"
+                  className="mx-auto aspect-[3/4] overflow-hidden rounded-xl object-cover lg:order-last"
+                  data-ai-hint="student moving room"
+                />
             </div>
           </div>
         </section>
