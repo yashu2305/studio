@@ -27,9 +27,26 @@ export default function RegisterPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
-            // In a real app, you would also save the user's name and role to your database (e.g., Firestore)
-            // associated with their Firebase UID.
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Save user to our database
+            const response = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firebaseUid: user.uid,
+                    name: name,
+                    email: user.email,
+                    role: role,
+                }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Failed to save user details.');
+            }
+
             toast({
                 title: "Registration Successful!",
                 description: "You can now log in with your credentials.",

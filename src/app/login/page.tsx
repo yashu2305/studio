@@ -34,9 +34,42 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
 
-    const handleLoginSuccess = (user: User | null) => {
+    const getDashboardUrlForRole = (selectedRole: string): string => {
+        switch (selectedRole) {
+            case 'owner':
+                return "/dashboard/owner";
+            case 'admin':
+                return "/dashboard/admin";
+            case 'student':
+            default:
+                return "/hostel-search";
+        }
+    }
+
+    const handleLoginSuccess = (user: User | null, selectedRole: string) => {
+        const redirectUrl = getDashboardUrlForRole(selectedRole);
         toast({ title: "Login Successful!", description: `Redirecting...` });
-        router.push("/hostel-search");
+        router.push(redirectUrl);
+    }
+
+    const verifyRoleAndLogin = async (user: User, selectedRole: string) => {
+        const response = await fetch(`/api/users/${user.uid}`);
+        if (!response.ok) {
+            if (response.status === 404) {
+                 // This can happen if a user was created in Firebase but not in the DB (e.g. Google Sign-In first time)
+                 // Or if there was an error during registration. For now, we'll deny access.
+                 // A more robust solution might attempt to create the user record here.
+                 throw new Error("Your user role is not configured. Please contact support.");
+            }
+            throw new Error("Failed to verify user role.");
+        }
+
+        const userData = await response.json();
+        if (userData.role !== selectedRole) {
+            throw new Error(`Login failed. You are registered as a ${userData.role}, not a ${selectedRole}.`);
+        }
+
+        handleLoginSuccess(user, selectedRole);
     }
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -44,8 +77,7 @@ export default function LoginPage() {
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            handleLoginSuccess(userCredential.user);
-
+            await verifyRoleAndLogin(userCredential.user, role);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -62,12 +94,14 @@ export default function LoginPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            handleLoginSuccess(userCredential.user);
+            // For Google Sign-In, we might need a more complex flow to set the role on first login.
+            // For now, we'll try to verify them against the selected role.
+            await verifyRoleAndLogin(userCredential.user, role);
         } catch (error: any) {
              toast({
                 variant: "destructive",
                 title: "Google Login Failed",
-                description: error.code || "An unknown error occurred.",
+                description: error.code || error.message || "An unknown error occurred.",
             })
         } finally {
             setIsGoogleLoading(false);
