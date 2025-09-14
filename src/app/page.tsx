@@ -2,14 +2,38 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, ArrowRight, Star } from "lucide-react"
+import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles } from "lucide-react"
 import { Logo } from "@/components/logo"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const stats = [
     { value: "500+", label: "Verified Hostels" },
     { value: "200+", label: "Mess Options" },
     { value: "50+", label: "Cities" },
     { value: "4.8", label: "Average Rating", icon: Star },
+]
+
+const features = [
+    {
+        icon: Shield,
+        title: "Verified & Safe",
+        description: "Every property is manually verified by our team to ensure your safety and comfort.",
+    },
+    {
+        icon: MapPin,
+        title: "Prime Locations",
+        description: "Our accommodations are situated in prime locations, close to major colleges and universities.",
+    },
+    {
+        icon: DollarSign,
+        title: "Transparent Pricing",
+        description: "No hidden costs. What you see is what you pay. We believe in complete transparency.",
+    },
+    {
+        icon: Sparkles,
+        title: "AI-Powered Matching",
+        description: "Find the perfect roommate with our advanced AI algorithm that matches you based on lifestyle.",
+    },
 ]
 
 export default function WelcomePage() {
@@ -91,7 +115,52 @@ export default function WelcomePage() {
             </div>
           </div>
         </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <div className="space-y-2">
+                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">
+                            Why Students Choose <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">StudentStay</span>
+                        </h2>
+                        <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                            We understand the challenges of finding the perfect accommodation in a new city.
+                        </p>
+                    </div>
+                </div>
+                <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 mt-12">
+                    {features.map((feature, index) => (
+                        <Card key={index} className="bg-background shadow-md hover:shadow-lg transition-shadow">
+                            <CardHeader className="flex-row items-center gap-4">
+                                <div className="p-3 bg-gradient-to-r from-green-100 to-teal-100 rounded-lg">
+                                    <feature.icon className="w-6 h-6 text-green-600"/>
+                                </div>
+                                <CardTitle className="text-xl">{feature.title}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">{feature.description}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </section>
+
       </main>
+
+       <footer className="py-6 w-full border-t">
+        <div className="container px-4 md:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+             <p className="text-sm text-muted-foreground">&copy; 2024 StudentStay. All rights reserved.</p>
+             <nav className="flex gap-4 sm:gap-6">
+                <Link href="#" className="text-sm hover:underline underline-offset-4" prefetch={false}>
+                    Terms of Service
+                </Link>
+                <Link href="#" className="text-sm hover:underline underline-offset-4" prefetch={false}>
+                    Privacy
+                </Link>
+             </nav>
+        </div>
+      </footer>
     </div>
   )
 }
