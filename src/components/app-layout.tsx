@@ -9,13 +9,12 @@ import {
   Users,
   Package,
   Heart,
-  Bird,
   LayoutDashboard,
   LogOut,
   Building,
   BarChart2,
-  Settings,
   Shield,
+  Menu,
 } from "lucide-react"
 
 import {
@@ -35,6 +34,13 @@ import { auth } from "@/lib/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 import { Logo } from "./logo"
+import { cn } from "@/lib/utils"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 const studentMenuItems = [
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
@@ -45,9 +51,9 @@ const studentMenuItems = [
 ]
 
 const ownerMenuItems = [
-    { href: "/dashboard/owner", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/owner/listings", label: "My Listings", icon: Building },
-    { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
+    { href: "/dashboard/owner", label: "Overview" },
+    { href: "/dashboard/owner/listings", label: "My Listings" },
+    { href: "/dashboard/owner/analytics", label: "Analytics" },
 ]
 
 const adminMenuItems = [
@@ -63,18 +69,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { toast } = useToast()
 
-  const getMenuItems = () => {
-    if (pathname.startsWith('/dashboard/owner')) {
-        return ownerMenuItems;
-    } else if (pathname.startsWith('/dashboard/admin')) {
-        return adminMenuItems;
-    } else {
-        return studentMenuItems;
-    }
-  }
-
-  const menuItems = getMenuItems();
-
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -88,6 +82,61 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (pathname === '/login' || pathname === '/') {
     return <>{children}</>
   }
+  
+  if (pathname.startsWith('/dashboard/owner')) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <header className="sticky top-0 z-40 w-full border-b bg-background">
+            <div className="container flex h-16 items-center justify-between">
+                <div className="flex items-center gap-6">
+                    <Link href="/" className="flex items-center gap-2">
+                        <Logo />
+                    </Link>
+                    <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+                        {ownerMenuItems.map((item) => (
+                           <Link
+                            key={item.href}
+                            href={item.href}
+                            className={cn(
+                                'transition-colors hover:text-foreground',
+                                pathname === item.href ? 'text-foreground' : 'text-muted-foreground'
+                            )}
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </nav>
+                </div>
+
+                <div className="flex items-center gap-4">
+                    <Button onClick={handleLogout} variant="outline" size="sm" className="hidden md:flex">
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Logout
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild className="md:hidden">
+                            <Button variant="ghost" size="icon">
+                                <Menu />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                           {ownerMenuItems.map((item) => (
+                                <DropdownMenuItem key={item.href} asChild>
+                                     <Link href={item.href}>{item.label}</Link>
+                                </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+        </header>
+        <main className="flex-1">{children}</main>
+      </div>
+    )
+  }
+
+  const menuItems = pathname.startsWith('/dashboard/admin') ? adminMenuItems : studentMenuItems;
   
   return (
     <SidebarProvider>
