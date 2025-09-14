@@ -151,7 +151,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
+                    <Image src="https://picsum.photos/seed/qr1/250/250" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>
@@ -484,3 +484,5 @@ export default function StudentDashboardPage() {
         </div>
     );
 }
+
+    

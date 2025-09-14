@@ -198,7 +198,7 @@ export default function WelcomePage() {
             <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div className="bg-hostel-card p-8 rounded-xl">
                     <h3 className="text-2xl font-bold">Student Hostels</h3>
-                    <p className="mt-4 text-muted-foreground">From single rooms to shared spaces, find what fits your budget and lifestyle.</p>
+                    <p className="mt-4 text-muted-foreground">Comfortable, secure, and affordable hostel accommodations with all essential amenities.</p>
                     <ul className="mt-6 space-y-3">
                         {hostelFeatures.map((feature) => (
                             <li key={feature} className="flex items-center gap-3">
@@ -210,7 +210,7 @@ export default function WelcomePage() {
                 </div>
                 <div className="bg-mess-card p-8 rounded-xl">
                     <h3 className="text-2xl font-bold">Mess Services</h3>
-                    <p className="mt-4 text-muted-foreground">Choose from various mess options with different cuisines and meal plans to suit your taste and budget.</p>
+                    <p className="mt-4 text-muted-foreground">Nutritious, home-style meals that remind you of home.</p>
                      <ul className="mt-6 space-y-3">
                         {messFeatures.map((feature) => (
                             <li key={feature} className="flex items-center gap-3">
@@ -284,3 +284,5 @@ export default function WelcomePage() {
     </div>
   )
 }
+
+    
