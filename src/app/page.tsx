@@ -116,6 +116,36 @@ export default function WelcomePage() {
           </div>
         </section>
 
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <div className="space-y-2">
+                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">
+                            Why Students Choose <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">StudentStay</span>
+                        </h2>
+                        <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                            We understand the challenges of finding the perfect accommodation in a new city.
+                        </p>
+                    </div>
+                </div>
+                <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 mt-12">
+                    {features.map((feature, index) => (
+                        <Card key={index} className="bg-background shadow-md hover:shadow-lg transition-shadow">
+                            <CardHeader className="flex-row items-center gap-4">
+                                <div className="p-3 bg-gradient-to-r from-green-100 to-teal-100 rounded-lg">
+                                    <feature.icon className="w-6 h-6 text-green-600"/>
+                                </div>
+                                <CardTitle className="text-xl">{feature.title}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">{feature.description}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </section>
+
         <section className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6 text-center">
             <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Everything You Need</h2>
@@ -151,36 +181,6 @@ export default function WelcomePage() {
               </Link>
             </div>
           </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
-            <div className="container px-4 md:px-6">
-                <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                    <div className="space-y-2">
-                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">
-                            Why Students Choose <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">StudentStay</span>
-                        </h2>
-                        <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            We understand the challenges of finding the perfect accommodation in a new city.
-                        </p>
-                    </div>
-                </div>
-                <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-2 mt-12">
-                    {features.map((feature, index) => (
-                        <Card key={index} className="bg-background shadow-md hover:shadow-lg transition-shadow">
-                            <CardHeader className="flex-row items-center gap-4">
-                                <div className="p-3 bg-gradient-to-r from-green-100 to-teal-100 rounded-lg">
-                                    <feature.icon className="w-6 h-6 text-green-600"/>
-                                </div>
-                                <CardTitle className="text-xl">{feature.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-muted-foreground">{feature.description}</p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            </div>
         </section>
       </main>
 
