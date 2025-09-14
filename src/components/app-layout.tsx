@@ -97,7 +97,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-sm">
             <div className="container flex h-16 items-center justify-between">
                 <div className="flex items-center gap-6">
-                    <Link href="/" className="flex items-center gap-2">
+                    <Link href={currentDashboardHome} className="flex items-center gap-2">
                         <Logo />
                     </Link>
                     <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
@@ -159,5 +159,3 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
-
-    
