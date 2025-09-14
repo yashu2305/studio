@@ -172,7 +172,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
   )
 }
 
-export default function AccommodationSearchPage() {
+export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [priceRange, setPriceRange] = React.useState([20000]);
   const [gender, setGender] = React.useState("any");
@@ -267,7 +267,7 @@ export default function AccommodationSearchPage() {
         ) : (
           <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
             <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Accommodation Found</h3>
+            <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Try adjusting your search filters to find what you're looking for.
             </p>

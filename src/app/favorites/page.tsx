@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { Heart, Star, Shield, MapPin, BedDouble, Users } from "lucide-react"
+import { Heart, Star, Shield, MapPin, BedDouble, Users, Utensils, Vegan, Drumstick, MessageCircle } from "lucide-react"
 
 import {
   Card,
@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { hostels as allHostels } from "@/lib/data"
-import type { Hostel } from "@/lib/types"
+import { hostels as allHostels, messes as allMesses } from "@/lib/data"
+import type { Hostel, Mess } from "@/lib/types"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -80,12 +81,52 @@ function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (i
   )
 }
 
+function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: number) => void }) {
+    const MessTypeIcon = ({ type }: { type: Mess["type"] }) => {
+        switch (type) {
+            case "Veg": return <Vegan className="w-4 h-4 text-green-600" />;
+            case "Non-Veg": return <Drumstick className="w-4 h-4 text-red-600" />;
+            case "Both": return <Utensils className="w-4 h-4 text-orange-600" />;
+            default: return null;
+        }
+    };
+    return (
+        <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
+            <CardHeader className="p-0 relative">
+                <Image src={mess.imageUrl} alt={mess.name} width={400} height={250} className="w-full h-48 object-cover" data-ai-hint="delicious meal"/>
+                <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm" onClick={() => onRemove(mess.id)}>
+                    <Heart className="w-4 h-4 text-red-500 fill-red-500" />
+                </Button>
+            </CardHeader>
+            <CardContent className="p-4 flex-grow">
+                <CardTitle className="text-lg font-headline mb-1">{mess.name}</CardTitle>
+                <CardDescription className="text-sm mb-2">{mess.distance}km away</CardDescription>
+                <div className="flex justify-between items-center mb-4">
+                    <StarRating rating={mess.rating} />
+                    <p className="text-lg font-semibold font-headline text-primary">₹{mess.price}<span className="text-xs font-body text-muted-foreground font-normal">/month</span></p>
+                </div>
+                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <MessTypeIcon type={mess.type} />
+                    <span>{mess.type}</span>
+                </div>
+            </CardContent>
+            <CardFooter className="p-4 pt-0">
+                <Button size="sm" className="w-full">Subscribe</Button>
+            </CardFooter>
+        </Card>
+    );
+}
 
 export default function FavoritesPage() {
   const [favoriteHostels, setFavoriteHostels] = React.useState(allHostels.filter(h => h.isFavorited));
+  const [favoriteMesses, setFavoriteMesses] = React.useState(allMesses.filter(m => m.isFavorited));
 
   const handleRemoveHostel = (id: number) => {
     setFavoriteHostels(prev => prev.filter(h => h.id !== id));
+  }
+
+  const handleRemoveMess = (id: number) => {
+    setFavoriteMesses(prev => prev.filter(m => m.id !== id));
   }
 
   return (
@@ -96,19 +137,46 @@ export default function FavoritesPage() {
       </header>
 
       <main className="p-6 md:p-8">
-        {favoriteHostels.length > 0 ? (
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {favoriteHostels.map(hostel => <FavoriteHostelCard key={hostel.id} hostel={hostel} onRemove={handleRemoveHostel} />)}
-          </div>
-        ) : (
-          <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-            <Heart className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Favorite Accommodations Yet</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Start searching and click the heart icon to save your favorites.
-            </p>
-          </div>
-        )}
+        <Tabs defaultValue="hostels" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="hostels">
+              <BedDouble className="mr-2 h-4 w-4" /> Hostels ({favoriteHostels.length})
+            </TabsTrigger>
+            <TabsTrigger value="messes">
+              <Utensils className="mr-2 h-4 w-4" /> Messes ({favoriteMesses.length})
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="hostels">
+            {favoriteHostels.length > 0 ? (
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {favoriteHostels.map(hostel => <FavoriteHostelCard key={hostel.id} hostel={hostel} onRemove={handleRemoveHostel} />)}
+              </div>
+            ) : (
+              <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                <Heart className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">No Favorite Hostels Yet</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Start searching and click the heart icon to save your favorites.
+                </p>
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="messes">
+             {favoriteMesses.length > 0 ? (
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {favoriteMesses.map(mess => <FavoriteMessCard key={mess.id} mess={mess} onRemove={handleRemoveMess} />)}
+              </div>
+            ) : (
+                <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                    <Heart className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <h3 className="mt-4 text-lg font-semibold">No Favorite Messes Yet</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                    Browse mess options and save the ones you like.
+                    </p>
+                </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   )
