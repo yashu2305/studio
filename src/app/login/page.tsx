@@ -13,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { mockDb } from "@/lib/data";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -29,14 +28,13 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export default function LoginPage() {
     const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
-    const [role, setRole] = React.useState("student");
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
-    const getDashboardUrlForRole = (selectedRole: string): string => {
-        switch (selectedRole) {
+    const getDashboardUrlForRole = (role: string): string => {
+        switch (role) {
             case 'owner':
                 return "/dashboard/owner";
             case 'admin':
@@ -47,29 +45,20 @@ export default function LoginPage() {
         }
     }
 
-    const handleLoginSuccess = (user: User | null, selectedRole: string) => {
-        const redirectUrl = getDashboardUrlForRole(selectedRole);
-        toast({ title: "Login Successful!", description: `Redirecting...` });
+    const handleLoginSuccess = (user: User | null, role: string) => {
+        const redirectUrl = getDashboardUrlForRole(role);
+        toast({ title: "Login Successful!", description: `Redirecting to ${role} dashboard...` });
         router.push(redirectUrl);
     }
-
-    const verifyRoleAndLogin = async (user: User, selectedRole: string) => {
-        // In a real app, this would be an API call.
-        // Here, we check against our mock database.
+    
+    const verifyRoleAndLogin = async (user: User) => {
         const userData = mockDb.users.find(u => u.email === user.email);
 
         if (!userData) {
-            // This can happen if a user was created in Firebase Auth but not in our DB
-            // (e.g., Google Sign-In for the first time or a failed registration).
-            // For this demo, we'll treat it as a role mismatch. A real app might create the user record here.
-            throw new Error("Your user role is not configured. Please sign up first or contact support.");
+            throw new Error("This account does not exist. Please sign up.");
         }
 
-        if (userData.role !== selectedRole) {
-            throw new Error(`Login failed. You are registered as a ${userData.role}, not a ${selectedRole}.`);
-        }
-
-        handleLoginSuccess(user, selectedRole);
+        handleLoginSuccess(user, userData.role);
     }
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -77,7 +66,7 @@ export default function LoginPage() {
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            await verifyRoleAndLogin(userCredential.user, role);
+            await verifyRoleAndLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -94,8 +83,7 @@ export default function LoginPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            // For Google Sign-In, we'll try to verify them against the selected role.
-            await verifyRoleAndLogin(userCredential.user, role);
+            await verifyRoleAndLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -112,7 +100,7 @@ export default function LoginPage() {
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Login</CardTitle>
-                    <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+                    <CardDescription>Enter your credentials to access your account.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
@@ -123,19 +111,6 @@ export default function LoginPage() {
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
                             <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="role">Login as</Label>
-                            <Select value={role} onValueChange={setRole}>
-                                <SelectTrigger id="role">
-                                    <SelectValue placeholder="Select your role" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="student">Student</SelectItem>
-                                    <SelectItem value="owner">Hostel Owner</SelectItem>
-                                    <SelectItem value="admin">Admin</SelectItem>
-                                </SelectContent>
-                            </Select>
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-4">
@@ -172,3 +147,5 @@ export default function LoginPage() {
         </div>
     );
 }
+
+    
