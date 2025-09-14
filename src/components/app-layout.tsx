@@ -103,7 +103,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarMenuItem key={item.href}>
                   <Link href={item.href} passHref>
                     <SidebarMenuButton
-                      isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard/owner' || pathname === '/dashboard/owner')}
+                      isActive={pathname === item.href}
                       tooltip={item.label}
                     >
                       <item.icon />
