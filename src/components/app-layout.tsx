@@ -91,7 +91,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   
   return (
     <SidebarProvider>
-      <div className="relative">
         <Sidebar>
           <SidebarHeader>
             <div className="flex items-center gap-2">
@@ -131,21 +130,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-        <div className="absolute top-3 left-3 z-40 md:hidden">
-            <SidebarTrigger/>
-        </div>
         <SidebarInset>
           <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6 sticky top-0 z-30">
-              <div className="hidden md:block">
-                <SidebarTrigger/>
-              </div>
+              <SidebarTrigger/>
               <div className="w-full flex-1">
                 {/* Header content can go here */}
               </div>
           </header>
           <div className="p-0">{children}</div>
         </SidebarInset>
-      </div>
     </SidebarProvider>
   );
 }
