@@ -188,43 +188,6 @@ export default function WelcomePage() {
                 </div>
             </div>
         </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6 text-center">
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Everything You Need</h2>
-            <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl/relaxed mt-4">
-              From comfortable hostels to delicious mess food - we've got your student life covered
-            </p>
-            <div className="mx-auto mt-12 grid max-w-4xl gap-8 sm:grid-cols-2">
-              <Link href="/hostel-search">
-                <Card className="h-full transform transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl">
-                  <CardContent className="flex flex-col items-center justify-center p-8 text-center">
-                    <div className="mb-4 rounded-lg bg-teal-100 p-4">
-                      <Home className="h-8 w-8 text-teal-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold">Student Hostels</h3>
-                    <p className="mt-2 text-muted-foreground">
-                      Comfortable, secure, and affordable hostels.
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
-              <Link href="/messes">
-                <Card className="h-full transform transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl">
-                  <CardContent className="flex flex-col items-center justify-center p-8 text-center">
-                    <div className="mb-4 rounded-lg bg-green-100 p-4">
-                      <UtensilsCrossed className="h-8 w-8 text-green-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold">Mess Services</h3>
-                    <p className="mt-2 text-muted-foreground">
-                      Nutritious, home-style meals that remind you of home.
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
        <footer className="py-6 w-full border-t">
