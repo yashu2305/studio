@@ -129,7 +129,7 @@ export default function WelcomePage() {
                 Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
               </p>
                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/hostel-search">
+                  <Link href="/login">
                     <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">
                         Start Your Journey <ArrowRight className="ml-2 h-4 w-4"/>
                     </Button>
