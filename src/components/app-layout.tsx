@@ -82,13 +82,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     try {
       await signOut(auth);
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
-      router.push('/login');
+      router.push('/auth');
     } catch (error) {
       toast({ variant: "destructive", title: "Logout Failed", description: "An error occurred while logging out." });
     }
   }
 
-  if (pathname === '/login' || pathname === '/') {
+  if (pathname === '/auth' || pathname === '/' || pathname === '/login') {
     return <>{children}</>
   }
   
@@ -159,3 +159,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
+
+    

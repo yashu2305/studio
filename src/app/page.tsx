@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2, Home, Users } from "lucide-react"
+import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -90,17 +90,17 @@ export default function WelcomePage() {
             <Link href="#how-it-works" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               How it Works
             </Link>
-            <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <Link href="/auth" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               Login
             </Link>
-            <Link href="/login">
+            <Link href="/auth">
                 <Button className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-6">
                     Get Started
                 </Button>
             </Link>
           </nav>
           <div className="md:hidden">
-            <Link href="/login">
+            <Link href="/auth">
                 <Button variant="outline">
                     Get Started
                 </Button>
@@ -129,7 +129,7 @@ export default function WelcomePage() {
                 Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
               </p>
                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/login">
+                  <Link href="/auth">
                     <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">
                         Start Your Journey <ArrowRight className="ml-2 h-4 w-4"/>
                     </Button>
