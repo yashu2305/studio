@@ -13,6 +13,7 @@ export const hostels: Hostel[] = [
     isFavorited: true,
     safetyScore: 8.5,
     type: 'Shared Room',
+    mess: true,
   },
   {
     id: 2,
@@ -26,6 +27,7 @@ export const hostels: Hostel[] = [
     isFavorited: false,
     safetyScore: 9.2,
     type: 'Single Room',
+    mess: false,
   },
   {
     id: 3,
@@ -39,6 +41,7 @@ export const hostels: Hostel[] = [
     isFavorited: false,
     safetyScore: 7.8,
     type: 'Apartment',
+    mess: true,
   },
   {
     id: 4,
@@ -52,6 +55,7 @@ export const hostels: Hostel[] = [
     isFavorited: true,
     safetyScore: 8.1,
     type: 'Shared Room',
+    mess: true,
   },
   {
     id: 5,
@@ -65,6 +69,7 @@ export const hostels: Hostel[] = [
     isFavorited: false,
     safetyScore: 8.8,
     type: 'Shared Room',
+    mess: false,
   },
   {
     id: 6,
@@ -78,6 +83,7 @@ export const hostels: Hostel[] = [
     isFavorited: true,
     safetyScore: 9.5,
     type: 'Single Room',
+    mess: true,
   },
   {
     id: 7,
@@ -91,6 +97,7 @@ export const hostels: Hostel[] = [
     isFavorited: false,
     safetyScore: 7.5,
     type: 'Shared Room',
+    mess: false,
   },
 ];
 

@@ -36,8 +36,7 @@ import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
 const studentMenuItems = [
-  { href: "/hostel-search", label: "Hostel Search", icon: Home },
-  { href: "/messes", label: "Mess Search", icon: Utensils },
+  { href: "/hostel-search", label: "Find Accommodation", icon: Home },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
   { href: "/bundles", label: "Relocation Bundles", icon: Package },
   { href: "/favorites", label: "My Favorites", icon: Heart },
@@ -137,7 +136,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 {/* Header content can go here */}
               </div>
           </header>
-          <div className="p-0">{children}</div>
+          {children}
         </SidebarInset>
     </SidebarProvider>
   );

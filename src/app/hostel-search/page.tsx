@@ -8,10 +8,10 @@ import {
   Heart,
   MessageCircle,
   Shield,
-  DollarSign,
   MapPin,
   BedDouble,
   Users,
+  Utensils,
 } from "lucide-react"
 
 import {
@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -127,6 +128,12 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
             }`}
           />
         </Button>
+        {hostel.mess && (
+            <Badge className="absolute bottom-3 left-3 flex items-center gap-1 bg-black/50 text-white">
+                <Utensils className="h-3 w-3"/>
+                Mess Available
+            </Badge>
+        )}
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start">
@@ -165,10 +172,11 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
   )
 }
 
-export default function HostelSearchPage() {
+export default function AccommodationSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [priceRange, setPriceRange] = React.useState([20000]);
   const [gender, setGender] = React.useState("any");
+  const [messIncluded, setMessIncluded] = React.useState(false);
   const [filteredHostels, setFilteredHostels] = React.useState(allHostels);
 
   React.useEffect(() => {
@@ -181,16 +189,16 @@ export default function HostelSearchPage() {
               hostel.area.toLowerCase().includes(searchTermLower);
 
           const matchesPrice = hostel.price <= priceRange[0];
-
           const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
+          const matchesMess = !messIncluded || hostel.mess;
 
-          return matchesSearchTerm && matchesPrice && matchesGender;
+          return matchesSearchTerm && matchesPrice && matchesGender && matchesMess;
       });
       setFilteredHostels(hostels);
     }, 300); // Debounce search
     
     return () => clearTimeout(timer);
-  }, [searchTerm, priceRange, gender]);
+  }, [searchTerm, priceRange, gender, messIncluded]);
 
   return (
     <div className="w-full">
@@ -198,7 +206,7 @@ export default function HostelSearchPage() {
         <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
         <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
         
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div className="relative col-span-1 md:col-span-2 lg:col-span-1">
             <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
             <Input 
@@ -239,6 +247,10 @@ export default function HostelSearchPage() {
               </div>
             </RadioGroup>
           </div>
+          <div className="flex items-center space-x-2">
+            <Checkbox id="mess" checked={messIncluded} onCheckedChange={(checked) => setMessIncluded(Boolean(checked))} />
+            <Label htmlFor="mess" className="font-medium">Mess Included</Label>
+          </div>
         </div>
       </header>
       
@@ -255,7 +267,7 @@ export default function HostelSearchPage() {
         ) : (
           <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
             <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
+            <h3 className="mt-4 text-lg font-semibold">No Accommodation Found</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Try adjusting your search filters to find what you're looking for.
             </p>

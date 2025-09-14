@@ -10,6 +10,7 @@ export interface Hostel {
   isFavorited: boolean;
   safetyScore: number;
   type: string;
+  mess: boolean;
 }
 
 export interface Mess {
