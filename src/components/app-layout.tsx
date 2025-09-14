@@ -37,7 +37,6 @@ import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
 const studentMenuItems = [
-  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: Utensils },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },

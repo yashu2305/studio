@@ -45,19 +45,9 @@ export default function AuthPage() {
     const router = useRouter();
     const { toast } = useToast();
 
-    const getDashboardUrlForRole = (role: string): string => {
-        switch (role) {
-            case 'owner': return "/dashboard/owner";
-            case 'admin': return "/dashboard/admin";
-            case 'student':
-            default: return "/dashboard/student";
-        }
-    }
-
-    const handleLoginSuccess = (user: FirebaseUser, role: string) => {
-        const redirectUrl = getDashboardUrlForRole(role);
+    const handleLoginSuccess = () => {
         toast({ title: "Login Successful!", description: `Redirecting...` });
-        router.push(redirectUrl);
+        router.push("/hostel-search");
     }
     
     const verifyRoleAndLogin = async (user: FirebaseUser) => {
@@ -66,7 +56,7 @@ export default function AuthPage() {
             await auth.signOut();
             throw new Error("This account does not exist or has no role assigned. Please sign up.");
         }
-        handleLoginSuccess(user, userData.role);
+        handleLoginSuccess();
     }
 
     const handleEmailLogin = async (e: React.FormEvent) => {
@@ -109,9 +99,7 @@ export default function AuthPage() {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             
-            // In a real app, you would add the user to your database here.
-            // For this demo, we'll just log it and assume they can log in if they exist in the mockDb.
-             if (userCredential.user.email) {
+            if (userCredential.user.email) {
                 const newUser = { email: userCredential.user.email, role: signupRole as 'student' | 'owner' | 'admin' };
                 mockDb.users.push(newUser);
                 console.log("Simulating user registration in mock database:", newUser);
@@ -122,15 +110,13 @@ export default function AuthPage() {
                 description: "You can now sign in with your new account.",
             });
             
-            // This is a client-side solution for demo purposes.
-            // A better approach would be to have a dedicated endpoint to switch tabs or use state management.
             const signInTab = document.querySelector('[data-radix-collection-item][value="signin"]');
             if (signInTab instanceof HTMLElement) {
                 signInTab.click();
             }
 
         } catch (error: any) {
-            toast({
+             toast({
                 variant: "destructive",
                 title: "Registration Failed",
                 description: error.message || "An unknown error occurred.",
