@@ -37,7 +37,6 @@ import {
 } from "@/components/ui/avatar"
 
 const studentMenuItems = [
-  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: Utensils },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
@@ -46,13 +45,11 @@ const studentMenuItems = [
 ]
 
 const ownerMenuItems = [
-    { href: "/dashboard/owner", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/owner/listings", label: "My Listings", icon: Building },
     { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
 ]
 
 const adminMenuItems = [
-    { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/admin/users", label: "Users", icon: Users },
     { href: "/dashboard/admin/listings", label: "Listings", icon: Building },
     { href: "/dashboard/admin/reports", label: "Reports", icon: Shield },
@@ -70,8 +67,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return studentMenuItems;
   }
 
+  const getDashboardHome = () => {
+    if (pathname.startsWith('/dashboard/owner')) return "/dashboard/owner";
+    if (pathname.startsWith('/dashboard/admin')) return "/dashboard/admin";
+    return "/dashboard/student";
+  }
+
   const menuItems = getMenuItems();
-  const currentDashboardHome = menuItems.find(item => item.icon === LayoutDashboard)?.href || '/';
+  const currentDashboardHome = getDashboardHome();
 
 
   const handleLogout = async () => {
@@ -123,10 +126,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-56" align="end" forceMount>
-                            <DropdownMenuItem asChild className="md:hidden">
-                                <Link href={currentDashboardHome}>Dashboard</Link>
+                            <DropdownMenuItem asChild>
+                                <Link href={currentDashboardHome}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator className="md:hidden"/>
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={handleLogout}>
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Log out</span>
