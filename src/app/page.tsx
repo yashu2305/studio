@@ -2,8 +2,15 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap } from "lucide-react"
+import { GraduationCap, ArrowRight, Star } from "lucide-react"
 import { Logo } from "@/components/logo"
+
+const stats = [
+    { value: "500+", label: "Verified Hostels" },
+    { value: "200+", label: "Mess Options" },
+    { value: "50+", label: "Cities" },
+    { value: "4.8", label: "Average Rating", icon: Star },
+]
 
 export default function WelcomePage() {
   return (
@@ -55,16 +62,31 @@ export default function WelcomePage() {
                   Student Home
                 </span>
               </h1>
-              <p className="max-w-[600px] text-muted-foreground md:text-lg">
-                The easiest way to find and book your student accommodation. Search, compare, and connect with thousands of verified properties.
+              <p className="max-w-[700px] text-muted-foreground md:text-lg">
+                Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
               </p>
                <div className="flex flex-col sm:flex-row gap-4">
                   <Link href="/hostel-search">
-                    <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">Find a Room</Button>
+                    <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">
+                        Start Your Journey <ArrowRight className="ml-2 h-4 w-4"/>
+                    </Button>
                   </Link>
                   <Link href="#">
-                    <Button size="lg" variant="outline" className="rounded-full px-8">List your Property</Button>
+                    <Button size="lg" variant="outline" className="rounded-full px-8">List Your Property</Button>
                   </Link>
+              </div>
+              <div className="w-full pt-16">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    {stats.map((stat) => (
+                        <div key={stat.label} className="flex flex-col items-center">
+                            <div className="flex items-center">
+                                <h3 className="text-4xl font-bold">{stat.value}</h3>
+                                {stat.icon && <stat.icon className="h-6 w-6 ml-1 text-yellow-400 fill-yellow-400"/>}
+                            </div>
+                            <p className="text-muted-foreground">{stat.label}</p>
+                        </div>
+                    ))}
+                </div>
               </div>
             </div>
           </div>
