@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, Home, UtensilsCrossed } from "lucide-react"
+import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, Home, UtensilsCrossed, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -34,6 +34,20 @@ const features = [
         title: "AI-Powered Matching",
         description: "Find the perfect roommate with our advanced AI algorithm that matches you based on lifestyle.",
     },
+]
+
+const hostelFeatures = [
+    "24/7 Security",
+    "High-Speed WiFi",
+    "Laundry Facilities",
+    "Study Areas"
+]
+
+const messFeatures = [
+    "Hygienic Preparation",
+    "Multiple Cuisines",
+    "Flexible Meal Plans",
+    "Affordable Pricing"
 ]
 
 export default function WelcomePage() {
@@ -142,6 +156,35 @@ export default function WelcomePage() {
                             </CardContent>
                         </Card>
                     ))}
+                </div>
+            </div>
+        </section>
+        
+        <section className="w-full py-12 md:py-24 lg:py-32">
+            <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4 md:px-6">
+                <div className="bg-hostel-card p-8 rounded-xl">
+                    <h3 className="text-2xl font-bold">Comfortable, secure, and affordable hostel accommodations with all essential amenities.</h3>
+                    <p className="mt-4 text-muted-foreground">From single rooms to shared spaces, find what fits your budget and lifestyle.</p>
+                    <ul className="mt-6 space-y-3">
+                        {hostelFeatures.map((feature) => (
+                            <li key={feature} className="flex items-center gap-3">
+                                <CheckCircle2 className="h-5 w-5 text-blue-500"/>
+                                <span>{feature}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div className="bg-mess-card p-8 rounded-xl">
+                    <h3 className="text-2xl font-bold">Nutritious, home-style meals that remind you of home.</h3>
+                    <p className="mt-4 text-muted-foreground">Choose from various mess options with different cuisines and meal plans to suit your taste and budget.</p>
+                     <ul className="mt-6 space-y-3">
+                        {messFeatures.map((feature) => (
+                            <li key={feature} className="flex items-center gap-3">
+                                <CheckCircle2 className="h-5 w-5 text-lime-600"/>
+                                <span>{feature}</span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </section>
