@@ -161,7 +161,16 @@ export default function WelcomePage() {
         </section>
         
         <section className="w-full py-12 md:py-24 lg:py-32">
-            <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4 md:px-6">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                <div className="space-y-2">
+                    <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Everything you need</h2>
+                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                        From comfortable hostels to delicious mess food - we've got your student life covered.
+                    </p>
+                </div>
+            </div>
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="bg-hostel-card p-8 rounded-xl">
                     <h3 className="text-2xl font-bold">Student Hostels</h3>
                     <p className="mt-4 text-muted-foreground">From single rooms to shared spaces, find what fits your budget and lifestyle.</p>
@@ -187,6 +196,7 @@ export default function WelcomePage() {
                     </ul>
                 </div>
             </div>
+          </div>
         </section>
       </main>
 
