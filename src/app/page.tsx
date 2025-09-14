@@ -57,6 +57,24 @@ const roommateFeatures = [
     "Safe & Verified Profiles"
 ]
 
+const steps = [
+    {
+        step: "1",
+        title: "Search & Filter",
+        description: "Use our intelligent search to find accommodations by location, price, and amenities.",
+    },
+    {
+        step: "2",
+        title: "Review & Compare",
+        description: "Browse detailed photos, read authentic student reviews, and compare your top choices.",
+    },
+    {
+        step: "3",
+        title: "Book & Move In",
+        description: "Secure your booking with our safe payment system and get ready for your new home.",
+    },
+]
+
 export default function WelcomePage() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -66,10 +84,10 @@ export default function WelcomePage() {
             <Logo />
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
-            <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <Link href="#features" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               Features
             </Link>
-            <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <Link href="#how-it-works" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
               How it Works
             </Link>
             <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
@@ -137,7 +155,7 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <div className="space-y-2">
@@ -217,6 +235,37 @@ export default function WelcomePage() {
             </div>
           </div>
         </section>
+
+        <section id="how-it-works" className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                    <div className="space-y-2">
+                        <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Simple Steps to Your New Home</h2>
+                        <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                            Getting started is easy - just follow these three simple steps
+                        </p>
+                    </div>
+                </div>
+                <div className="relative mt-20">
+                    <div className="absolute top-8 left-0 right-0 h-0.5 bg-gray-200 hidden md:block"></div>
+                    <div className="relative grid grid-cols-1 md:grid-cols-3 gap-16">
+                        {steps.map((step, index) => (
+                            <div key={step.title} className="flex flex-col items-center text-center">
+                                <div className="relative mb-4">
+                                     <div className="absolute -top-12 flex h-16 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-green-400 to-teal-500 text-white shadow-lg">
+                                        <span className="text-3xl font-bold">{step.step}</span>
+                                    </div>
+                                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-background hidden md:block"></div>
+                                </div>
+                                <h3 className="mt-12 text-2xl font-bold">{step.title}</h3>
+                                <p className="mt-2 text-muted-foreground">{step.description}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </section>
+
       </main>
 
        <footer className="py-6 w-full border-t">
