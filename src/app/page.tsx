@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
+import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2, Home, Users } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -48,6 +48,13 @@ const messFeatures = [
     "Multiple Cuisines",
     "Flexible Meal Plans",
     "Affordable Pricing"
+]
+
+const roommateFeatures = [
+    "AI-Powered Algorithm",
+    "Lifestyle & Habit Matching",
+    "Personality & Interest Alignment",
+    "Safe & Verified Profiles"
 ]
 
 export default function WelcomePage() {
@@ -166,11 +173,11 @@ export default function WelcomePage() {
                 <div className="space-y-2">
                     <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">Everything you need</h2>
                     <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                        From comfortable hostels to delicious mess food - we've got your student life covered.
+                        From comfortable hostels to delicious mess food and the perfect roommate - we've got your student life covered.
                     </p>
                 </div>
             </div>
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div className="bg-hostel-card p-8 rounded-xl">
                     <h3 className="text-2xl font-bold">Student Hostels</h3>
                     <p className="mt-4 text-muted-foreground">From single rooms to shared spaces, find what fits your budget and lifestyle.</p>
@@ -190,6 +197,18 @@ export default function WelcomePage() {
                         {messFeatures.map((feature) => (
                             <li key={feature} className="flex items-center gap-3">
                                 <CheckCircle2 className="h-5 w-5 text-lime-600"/>
+                                <span>{feature}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                 <div className="bg-roommate-card p-8 rounded-xl md:col-span-2 lg:col-span-1">
+                    <h3 className="text-2xl font-bold">Roommate Matching</h3>
+                    <p className="mt-4 text-muted-foreground">Our AI-powered tool helps you find compatible roommates based on your lifestyle and preferences.</p>
+                     <ul className="mt-6 space-y-3">
+                        {roommateFeatures.map((feature) => (
+                            <li key={feature} className="flex items-center gap-3">
+                                <CheckCircle2 className="h-5 w-5 text-purple-500"/>
                                 <span>{feature}</span>
                             </li>
                         ))}

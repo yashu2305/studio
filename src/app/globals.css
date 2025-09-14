@@ -97,10 +97,16 @@ body {
     .bg-mess-card {
         background-color: #f7fee7;
     }
+    .bg-roommate-card {
+        background-color: #f5f3ff;
+    }
     .dark .bg-hostel-card {
         background-color: rgba(5, 46, 73, 0.3);
     }
     .dark .bg-mess-card {
         background-color: rgba(56, 82, 6, 0.2);
+    }
+    .dark .bg-roommate-card {
+        background-color: rgba(67, 56, 202, 0.15);
     }
 }
