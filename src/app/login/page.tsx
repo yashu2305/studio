@@ -21,6 +21,7 @@ import { mockDb } from "@/lib/data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import type { User } from "@/lib/types";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -47,18 +48,31 @@ export default function AuthPage() {
     const router = useRouter();
     const { toast } = useToast();
 
-    const handleLoginSuccess = () => {
-        toast({ title: "Login Successful!", description: `Redirecting...` });
-        router.push("/hostel-search");
+    const getDashboardUrlForRole = (role: User['role']): string => {
+        switch (role) {
+            case 'owner':
+                return "/dashboard/owner";
+            case 'admin':
+                return "/dashboard/admin";
+            case 'student':
+            default:
+                return "/dashboard/student";
+        }
+    }
+
+    const handleLoginSuccess = (role: User['role']) => {
+        const redirectUrl = getDashboardUrlForRole(role);
+        toast({ title: "Login Successful!", description: `Redirecting to your ${role} dashboard...` });
+        router.push(redirectUrl);
     }
     
-    const verifyRoleAndLogin = async (user: FirebaseUser) => {
-        const userData = mockDb.users.find(u => u.email === user.email);
+    const verifyRoleAndLogin = async (firebaseUser: FirebaseUser) => {
+        const userData = mockDb.users.find(u => u.email === firebaseUser.email);
         if (!userData) {
             await auth.signOut();
             throw new Error("This account does not exist or has no role assigned. Please sign up.");
         }
-        handleLoginSuccess();
+        handleLoginSuccess(userData.role);
     }
 
     const handleEmailLogin = async (e: React.FormEvent) => {
@@ -231,3 +245,4 @@ export default function AuthPage() {
         </div>
     );
 }
+    
