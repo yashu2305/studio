@@ -175,7 +175,7 @@ export default function WelcomePage() {
                     </ul>
                 </div>
                 <div className="bg-mess-card p-8 rounded-xl">
-                    <h3 className="text-2xl font-bold">Nutritious, home-style meals that remind you of home.</h3>
+                    <h3 className="text-2xl font-bold">Mess Services</h3>
                     <p className="mt-4 text-muted-foreground">Choose from various mess options with different cuisines and meal plans to suit your taste and budget.</p>
                      <ul className="mt-6 space-y-3">
                         {messFeatures.map((feature) => (
