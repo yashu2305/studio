@@ -15,8 +15,8 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   createUserWithEmailAndPassword,
-  User,
 } from "firebase/auth";
+import type { User as FirebaseUser } from "firebase/auth";
 import { mockDb } from "@/lib/data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -49,17 +49,18 @@ export default function AuthPage() {
         switch (role) {
             case 'owner': return "/dashboard/owner";
             case 'admin': return "/dashboard/admin";
-            default: return "/hostel-search";
+            case 'student':
+            default: return "/dashboard/student";
         }
     }
 
-    const handleLoginSuccess = (user: User, role: string) => {
+    const handleLoginSuccess = (user: FirebaseUser, role: string) => {
         const redirectUrl = getDashboardUrlForRole(role);
         toast({ title: "Login Successful!", description: `Redirecting...` });
         router.push(redirectUrl);
     }
     
-    const verifyRoleAndLogin = async (user: User) => {
+    const verifyRoleAndLogin = async (user: FirebaseUser) => {
         const userData = mockDb.users.find(u => u.email === user.email);
         if (!userData) {
             await auth.signOut();
@@ -107,21 +108,27 @@ export default function AuthPage() {
         setIsLoading(true);
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
-            console.log("Simulating user registration in database:", {
-                firebaseUid: userCredential.user.uid,
-                name: signupName,
-                email: userCredential.user.email,
-                role: signupRole,
-            });
+            
             // In a real app, you would add the user to your database here.
-            // For this demo, we assume they can log in if they exist in the mockDb.
+            // For this demo, we'll just log it and assume they can log in if they exist in the mockDb.
+             if (userCredential.user.email) {
+                const newUser = { email: userCredential.user.email, role: signupRole as 'student' | 'owner' | 'admin' };
+                mockDb.users.push(newUser);
+                console.log("Simulating user registration in mock database:", newUser);
+            }
+
             toast({
                 title: "Registration Successful!",
                 description: "You can now sign in with your new account.",
             });
-            // Switch to the sign-in tab
-            router.push('/login');
             
+            // This is a client-side solution for demo purposes.
+            // A better approach would be to have a dedicated endpoint to switch tabs or use state management.
+            const signInTab = document.querySelector('[data-radix-collection-item][value="signin"]');
+            if (signInTab instanceof HTMLElement) {
+                signInTab.click();
+            }
+
         } catch (error: any) {
             toast({
                 variant: "destructive",
