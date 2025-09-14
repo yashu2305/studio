@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, Home, UtensilsCrossed, CheckCircle2 } from "lucide-react"
+import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -188,6 +188,7 @@ export default function WelcomePage() {
                 </div>
             </div>
         </section>
+
       </main>
 
        <footer className="py-6 w-full border-t">
