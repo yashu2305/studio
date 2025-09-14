@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button"
 import { auth } from "@/lib/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
+import { Logo } from "./logo"
 
 const studentMenuItems = [
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
@@ -47,7 +48,6 @@ const ownerMenuItems = [
     { href: "/dashboard/owner", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/owner/listings", label: "My Listings", icon: Building },
     { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
-    { href: "/dashboard/owner/settings", label: "Settings", icon: Settings },
 ]
 
 const adminMenuItems = [
@@ -85,7 +85,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (pathname === '/login' || pathname === '/' || pathname === '/register') {
+  if (pathname === '/login' || pathname === '/') {
     return <>{children}</>
   }
   
@@ -93,14 +93,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="shrink-0">
-                <Bird className="h-5 w-5 text-primary" />
-              </Button>
-              <div className="flex flex-col">
-                <h2 className="text-lg font-semibold font-headline">Student Nest</h2>
-              </div>
-            </div>
+            <Link href="/" className="flex items-center gap-2">
+                <Logo />
+            </Link>
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
@@ -108,7 +103,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarMenuItem key={item.href}>
                   <Link href={item.href} passHref>
                     <SidebarMenuButton
-                      isActive={pathname === item.href}
+                      isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard/owner' || pathname === '/dashboard/owner')}
                       tooltip={item.label}
                     >
                       <item.icon />

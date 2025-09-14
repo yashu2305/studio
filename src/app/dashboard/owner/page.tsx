@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,7 +64,6 @@ const features = [
     { id: "reviews", title: "Reviews & Reputation", icon: Star, description: "Reply to reviews and track your score." },
     { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
     { id: "suggestions", title: "Suggestions & Tips", icon: Lightbulb, description: "Get AI-powered tips to improve." },
-    { id: "settings", title: "Settings", icon: Settings, description: "Update your profile and payment info." },
 ];
 
 function EditListingDialog({ listing }: { listing: typeof listings[0]}) {
@@ -320,19 +318,6 @@ function SuggestionsDialog() {
         </Dialog>
     )
 }
-function SettingsDialog() {
-     return (
-        <Dialog>
-            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><Settings className="text-primary"/>Settings</DialogTitle>
-                </DialogHeader>
-                <div className="py-4 text-muted-foreground">This is a placeholder for the Settings feature.</div>
-            </DialogContent>
-        </Dialog>
-    )
-}
 
 function getFeatureComponent(feature: any) {
     switch (feature.id) {
@@ -341,7 +326,6 @@ function getFeatureComponent(feature: any) {
         case 'reviews': return <ReviewsDialog />;
         case 'verification': return <VerificationDialog />;
         case 'suggestions': return <SuggestionsDialog />;
-        case 'settings': return <SettingsDialog />;
         default: return <Button variant="secondary" className="w-full">Manage</Button>;
     }
 }
@@ -481,7 +465,7 @@ export default function OwnerDashboardPage() {
                             {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
-                                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student photo"/>
+                                        <AvatarImage src={`https://picsum.photos/seed/s${i}/100/100`} data-ai-hint="student photo"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
