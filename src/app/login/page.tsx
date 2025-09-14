@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -56,13 +57,13 @@ export default function AuthPage() {
                 return "/dashboard/admin";
             case 'student':
             default:
-                return "/dashboard/student";
+                return "/hostel-search";
         }
     }
 
     const handleLoginSuccess = (role: User['role']) => {
         const redirectUrl = getDashboardUrlForRole(role);
-        toast({ title: "Login Successful!", description: `Redirecting to your ${role} dashboard...` });
+        toast({ title: "Login Successful!", description: `Redirecting to your dashboard...` });
         router.push(redirectUrl);
     }
     
@@ -245,4 +246,5 @@ export default function AuthPage() {
         </div>
     );
 }
+    
     

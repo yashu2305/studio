@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -70,7 +71,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const getDashboardHome = () => {
     if (pathname.startsWith('/dashboard/owner')) return "/dashboard/owner";
     if (pathname.startsWith('/dashboard/admin')) return "/dashboard/admin";
-    return "/dashboard/student";
+    return "/hostel-search";
   }
 
   const menuItems = getMenuItems();
@@ -158,3 +159,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
+
+    
