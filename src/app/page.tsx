@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -69,7 +68,7 @@ export default function WelcomePage() {
         </div>
         <nav className="flex items-center gap-2">
           <Link href="/login">
-            <Button variant="outline">Login</Button>
+            <Button variant="outline">Login / Sign Up</Button>
           </Link>
         </nav>
       </header>
