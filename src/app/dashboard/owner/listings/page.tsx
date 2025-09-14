@@ -1,8 +1,23 @@
+"use client"
+
+import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Building, PlusCircle, Edit, Eye } from "lucide-react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+    DialogClose,
+  } from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const listings = [
     { name: "Vidarbha PG", occupancy: "92%", revenue: 92000, issues: 0, status: "Active" },
@@ -11,6 +26,79 @@ const listings = [
     { name: "Lakeview Student Accommodations", occupancy: "75%", revenue: 75000, issues: 5, status: "Active" },
     { name: "Downtown Dorms", occupancy: "0%", revenue: 0, issues: 0, status: "Inactive" },
 ];
+
+type Listing = typeof listings[0];
+
+function EditListingDialog({ listing }: { listing: Listing }) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState(listing.name);
+    const [price, setPrice] = React.useState(listing.revenue);
+
+    const handleSaveChanges = () => {
+        console.log("Saving changes:", { name, price });
+        setOpen(false);
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8">
+                    <Edit className="h-4 w-4" />
+                    <span className="sr-only">Edit</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit {listing.name}</DialogTitle>
+                    <DialogDescription>Update the details for your listing. Click save when you're done.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="name" className="text-right">Name</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3"/>
+                    </div>
+                     <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="price" className="text-right">Price/Month</Label>
+                        <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3"/>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleSaveChanges}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function ViewListingDialog({ listing }: { listing: Listing }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8">
+                    <Eye className="h-4 w-4" />
+                    <span className="sr-only">View</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{listing.name} - Details</DialogTitle>
+                </DialogHeader>
+                 <div className="text-sm text-muted-foreground space-y-2 py-4">
+                    <p><strong>Occupancy:</strong> {listing.occupancy}</p>
+                    <p><strong>Monthly Revenue:</strong> ₹{listing.revenue.toLocaleString()}</p>
+                    <p><strong>Status:</strong> {listing.status}</p>
+                    <p><strong>Open Issues:</strong> {listing.issues}</p>
+                 </div>
+                 <DialogFooter>
+                    <DialogClose asChild><Button>Close</Button></DialogClose>
+                 </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export default function OwnerListingsPage() {
     return (
@@ -64,14 +152,8 @@ export default function OwnerListingsPage() {
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">
-                                            <Button variant="outline" size="icon" className="h-8 w-8">
-                                                <Edit className="h-4 w-4" />
-                                                <span className="sr-only">Edit</span>
-                                            </Button>
-                                            <Button variant="outline" size="icon" className="h-8 w-8">
-                                                <Eye className="h-4 w-4" />
-                                                <span className="sr-only">View</span>
-                                            </Button>
+                                            <EditListingDialog listing={listing} />
+                                            <ViewListingDialog listing={listing} />
                                         </div>
                                     </TableCell>
                                 </TableRow>

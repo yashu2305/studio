@@ -1,10 +1,9 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Download, Users, Star, Lightbulb, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
     ChartContainer,
     ChartTooltip,
@@ -30,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
+import Link from "next/link";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -65,70 +65,6 @@ const features = [
     { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
     { id: "suggestions", title: "Suggestions & Tips", icon: Lightbulb, description: "Get AI-powered tips to improve." },
 ];
-
-function EditListingDialog({ listing }: { listing: typeof listings[0]}) {
-    const [open, setOpen] = React.useState(false);
-    const [name, setName] = React.useState(listing.name);
-    const [price, setPrice] = React.useState(listing.revenue);
-
-    const handleSaveChanges = () => {
-        // Here you would typically make an API call to save the changes.
-        // For this demo, we'll just log to the console.
-        console.log("Saving changes:", { name, price });
-        setOpen(false); // Close the dialog
-    }
-
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button variant="outline" size="sm"><Pencil className="mr-2"/>Edit</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Edit {listing.name}</DialogTitle>
-                    <DialogDescription>Update the details for your listing. Click save when you're done.</DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid items-center grid-cols-4 gap-4">
-                        <Label htmlFor="name" className="text-right">Name</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3"/>
-                    </div>
-                     <div className="grid items-center grid-cols-4 gap-4">
-                        <Label htmlFor="price" className="text-right">Price/Month</Label>
-                        <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3"/>
-                    </div>
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                         <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                    </DialogClose>
-                    <Button onClick={handleSaveChanges}>Save Changes</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
-function ViewListingDialog({ listingName }: { listingName: string}) {
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="secondary" size="sm"><Eye className="mr-2"/>View Details</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{listingName} - Details</DialogTitle>
-                </DialogHeader>
-                 <div className="text-sm text-muted-foreground">
-                    <p><strong>Occupancy:</strong> 92%</p>
-                    <p><strong>Monthly Revenue:</strong> ₹92,000</p>
-                    <p><strong>Status:</strong> Active</p>
-                    <p><strong>Open Issues:</strong> 0</p>
-                 </div>
-            </DialogContent>
-        </Dialog>
-    )
-}
 
 function TransferDialog() {
     return (
@@ -349,10 +285,12 @@ export default function OwnerDashboardPage() {
                                 <CardTitle className="flex items-center gap-2 font-headline"><BedDouble className="text-primary"/> My Listings</CardTitle>
                                 <CardDescription>Manage your hostel properties and view their performance.</CardDescription>
                             </div>
-                            <Button size="sm"><PlusCircle className="mr-2"/>Add New Listing</Button>
+                            <Link href="/dashboard/owner/listings">
+                                <Button size="sm"><PlusCircle className="mr-2"/>Manage Listings</Button>
+                            </Link>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {listings.map(listing => (
+                            {listings.slice(0,2).map(listing => (
                                 <div key={listing.name} className="p-4 border rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                     <div>
                                         <div className="flex items-center gap-3">
@@ -364,10 +302,6 @@ export default function OwnerDashboardPage() {
                                             <span>Revenue: <span className="font-medium text-foreground">₹{listing.revenue}/mo</span></span>
                                             <span>Open Issues: <span className="font-medium text-foreground">{listing.issues}</span></span>
                                         </div>
-                                    </div>
-                                    <div className="flex gap-2 self-end sm:self-center">
-                                        <EditListingDialog listing={listing} />
-                                        <ViewListingDialog listingName={listing.name} />
                                     </div>
                                 </div>
                             ))}
