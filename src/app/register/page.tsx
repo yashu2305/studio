@@ -13,6 +13,7 @@ import { UserPlus, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { mockDb } from "@/lib/data";
 
 export default function RegisterPage() {
     const [name, setName] = React.useState("");
@@ -27,26 +28,22 @@ export default function RegisterPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
+            // Step 1: Create user in Firebase Auth
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            // Save user to our database
-            const response = await fetch('/api/users', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    firebaseUid: user.uid,
-                    name: name,
-                    email: user.email,
-                    role: role,
-                }),
+            // Step 2: Simulate saving user to our database
+            // In a real app, this would be an API call. Here, we just log it.
+            console.log("Simulating user registration in database:", {
+                firebaseUid: user.uid,
+                name: name,
+                email: user.email,
+                role: role,
             });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to save user details.');
-            }
-
+            // You can add the new user to the mockDb in memory if you want to test login immediately,
+            // but this won't persist across page reloads without a real backend.
+            // For this demo, we'll rely on the default users in `data.ts`.
+            
             toast({
                 title: "Registration Successful!",
                 description: "You can now log in with your credentials.",

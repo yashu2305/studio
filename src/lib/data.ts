@@ -1,4 +1,4 @@
-import type { Hostel, Mess } from './types';
+import type { Hostel, Mess, User } from './types';
 
 export const hostels: Hostel[] = [
   {
@@ -136,3 +136,14 @@ export const messes: Mess[] = [
         price: 3000,
     }
 ];
+
+// Mock user data for demonstration
+export const users: User[] = [
+    { email: 'student@example.com', role: 'student' },
+    { email: 'owner@example.com', role: 'owner' },
+    { email: 'admin@example.com', role: 'admin' },
+];
+
+export const mockDb = {
+    users: users
+};

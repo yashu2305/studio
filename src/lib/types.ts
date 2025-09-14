@@ -22,3 +22,8 @@ export interface Mess {
   isFavorited: boolean;
   price: number;
 }
+
+export interface User {
+  email: string;
+  role: 'student' | 'owner' | 'admin';
+}

@@ -14,6 +14,7 @@ import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { mockDb } from "@/lib/data";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -53,18 +54,17 @@ export default function LoginPage() {
     }
 
     const verifyRoleAndLogin = async (user: User, selectedRole: string) => {
-        const response = await fetch(`/api/users/${user.uid}`);
-        if (!response.ok) {
-            if (response.status === 404) {
-                 // This can happen if a user was created in Firebase but not in the DB (e.g. Google Sign-In first time)
-                 // Or if there was an error during registration. For now, we'll deny access.
-                 // A more robust solution might attempt to create the user record here.
-                 throw new Error("Your user role is not configured. Please contact support.");
-            }
-            throw new Error("Failed to verify user role.");
+        // In a real app, this would be an API call.
+        // Here, we check against our mock database.
+        const userData = mockDb.users.find(u => u.email === user.email);
+
+        if (!userData) {
+            // This can happen if a user was created in Firebase Auth but not in our DB
+            // (e.g., Google Sign-In for the first time or a failed registration).
+            // For this demo, we'll treat it as a role mismatch. A real app might create the user record here.
+            throw new Error("Your user role is not configured. Please sign up first or contact support.");
         }
 
-        const userData = await response.json();
         if (userData.role !== selectedRole) {
             throw new Error(`Login failed. You are registered as a ${userData.role}, not a ${selectedRole}.`);
         }
@@ -94,8 +94,7 @@ export default function LoginPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            // For Google Sign-In, we might need a more complex flow to set the role on first login.
-            // For now, we'll try to verify them against the selected role.
+            // For Google Sign-In, we'll try to verify them against the selected role.
             await verifyRoleAndLogin(userCredential.user, role);
         } catch (error: any) {
              toast({
