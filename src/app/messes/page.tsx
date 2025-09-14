@@ -248,11 +248,21 @@ export default function MessSearchPage() {
         <h2 className="text-2xl font-headline font-semibold mb-4">
           Showing {messes.length} Results
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {messes.map((mess) => (
-            <MessCard key={mess.id} mess={mess} />
-          ))}
-        </div>
+        {messes.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {messes.map((mess) => (
+              <MessCard key={mess.id} mess={mess} />
+            ))}
+          </div>
+        ) : (
+            <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    Try adjusting your search filters to find what you're looking for.
+                </p>
+            </div>
+        )}
       </main>
     </div>
   )

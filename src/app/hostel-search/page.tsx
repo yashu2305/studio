@@ -203,7 +203,7 @@ export default function HostelSearchPage() {
   return (
     <div className="w-full">
       <header className="bg-card border-b p-6 md:p-8">
-        <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
+        <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Hostel Search</h1>
         <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
         
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
