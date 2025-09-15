@@ -70,7 +70,7 @@ export default function AuthPage() {
         const userData = mockDb.users.find(u => u.email === firebaseUser.email);
         if (!userData) {
             await auth.signOut();
-            throw new Error("This account does not exist or has no role assigned. Please sign up.");
+            throw new Error("This account does not exist in our user database. Please sign up first.");
         }
         handleLoginSuccess(userData.role);
     }
@@ -115,20 +115,14 @@ export default function AuthPage() {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             
+            // This is the fix: Add user to mock DB and log them in
             if (userCredential.user.email) {
-                const newUser = { email: userCredential.user.email, role: signupRole as 'student' | 'owner' | 'admin' };
+                const newUser = { email: userCredential.user.email, role: signupRole as User['role'] };
                 mockDb.users.push(newUser);
                 console.log("Simulating user registration in mock database:", newUser);
-            }
-
-            toast({
-                title: "Registration Successful!",
-                description: "You can now sign in with your new account.",
-            });
-            
-            const signInTab = document.querySelector('[data-radix-collection-item][value="signin"]');
-            if (signInTab instanceof HTMLElement) {
-                signInTab.click();
+                handleLoginSuccess(newUser.role); // Log in and redirect immediately
+            } else {
+                 throw new Error("Registration succeeded but no email was returned.");
             }
 
         } catch (error: any) {
@@ -245,5 +239,3 @@ export default function AuthPage() {
         </div>
     );
 }
-    
-    
