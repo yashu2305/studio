@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'PT Sans', sans-serif;
-}
-
 @layer base {
   :root {
     --background: 240 10% 98%;
@@ -77,14 +73,13 @@ body {
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 142.4 71.8% 29.2%;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'PT Sans', sans-serif;
     background-image: radial-gradient(circle at top left, hsla(142, 76%, 41%, 0.1), transparent 30%),
                       radial-gradient(circle at bottom right, hsla(166, 67%, 53%, 0.1), transparent 30%);
   }
