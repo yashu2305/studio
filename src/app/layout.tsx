@@ -4,7 +4,7 @@ import { AppLayout } from '@/components/app-layout';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Student Nest',
+  title: 'NestEase',
   description: 'Your one-stop solution for student relocation.',
 };
 
