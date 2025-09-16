@@ -18,7 +18,7 @@ import {
   createUserWithEmailAndPassword,
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
-import { mockDb } from "@/lib/data";
+import { mockDb, addUserToDb } from "@/lib/data";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -41,7 +41,7 @@ export default function AuthPage() {
     const [signupName, setSignupName] = React.useState("");
     const [signupEmail, setSignupEmail] = React.useState("");
     const [signupPassword, setSignupPassword] = React.useState("");
-    const [signupRole, setSignupRole] = React.useState("student");
+    const [signupRole, setSignupRole] = React.useState<User["role"]>("student");
 
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
@@ -71,7 +71,7 @@ export default function AuthPage() {
     const handleLogin = async (firebaseUser: FirebaseUser) => {
         // Find user in our mock DB.
         const userData = mockDb.users.find(u => u.email === firebaseUser.email);
-        // Default to 'student' role if not found (for new signups).
+        // Default to 'student' role if not found (for new signups via Google).
         const role = userData ? userData.role : 'student';
         handleLoginSuccess(role);
     }
@@ -114,8 +114,14 @@ export default function AuthPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
+            const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             
+            // Add the new user to our mock database so we can retrieve their role on login
+            addUserToDb({
+                email: userCredential.user.email!,
+                role: signupRole,
+            });
+
             toast({
                 title: "Registration Successful!",
                 description: "Please sign in with your new account.",
@@ -123,6 +129,8 @@ export default function AuthPage() {
             
             // Switch to sign in tab and clear signup form
             setActiveTab("signin");
+            setLoginEmail(signupEmail); // Pre-fill login email
+            setLoginPassword("");
             setSignupName("");
             setSignupEmail("");
             setSignupPassword("");
@@ -220,7 +228,7 @@ export default function AuthPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="role">I am a...</Label>
-                                        <Select value={signupRole} onValueChange={setSignupRole}>
+                                        <Select value={signupRole} onValueChange={(value) => setSignupRole(value as User["role"])}>
                                             <SelectTrigger id="role">
                                                 <SelectValue placeholder="Select your role" />
                                             </SelectTrigger>
