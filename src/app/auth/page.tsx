@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -67,13 +68,12 @@ export default function AuthPage() {
         router.push(redirectUrl);
     }
     
-    const verifyRoleAndLogin = async (firebaseUser: FirebaseUser) => {
+    const handleLogin = async (firebaseUser: FirebaseUser) => {
+        // Find user in our mock DB.
         const userData = mockDb.users.find(u => u.email === firebaseUser.email);
-        if (!userData) {
-            await auth.signOut();
-            throw new Error("This account does not exist in our user database. Please sign up first.");
-        }
-        handleLoginSuccess(userData.role);
+        // Default to 'student' role if not found (for new signups).
+        const role = userData ? userData.role : 'student';
+        handleLoginSuccess(role);
     }
 
     const handleEmailLogin = async (e: React.FormEvent) => {
@@ -81,12 +81,12 @@ export default function AuthPage() {
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-            await verifyRoleAndLogin(userCredential.user);
+            await handleLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
                 title: "Login Failed",
-                description: error.message || "An unknown error occurred.",
+                description: "Invalid email or password. Please try again.",
             })
         } finally {
             setIsLoading(false);
@@ -98,7 +98,7 @@ export default function AuthPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            await verifyRoleAndLogin(userCredential.user);
+            await handleLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -114,24 +114,19 @@ export default function AuthPage() {
         e.preventDefault();
         setIsLoading(true);
         try {
-            const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
+            await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             
-            if (userCredential.user.email) {
-                const newUser = { email: userCredential.user.email, role: signupRole as User['role'] };
-                mockDb.users.push(newUser);
-                console.log("Simulating user registration in mock database:", newUser);
-                
-                toast({
-                    title: "Registration Successful!",
-                    description: "Please sign in with your new account.",
-                });
-                
-                // Switch to sign in tab
-                setActiveTab("signin");
-                
-            } else {
-                 throw new Error("Registration succeeded but no email was returned.");
-            }
+            toast({
+                title: "Registration Successful!",
+                description: "Please sign in with your new account.",
+            });
+            
+            // Switch to sign in tab and clear signup form
+            setActiveTab("signin");
+            setSignupName("");
+            setSignupEmail("");
+            setSignupPassword("");
+            setSignupRole("student");
 
         } catch (error: any) {
              toast({
