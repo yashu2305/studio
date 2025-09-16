@@ -44,6 +44,7 @@ export default function AuthPage() {
 
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
+    const [activeTab, setActiveTab] = React.useState("signin");
     
     const router = useRouter();
     const { toast } = useToast();
@@ -115,12 +116,19 @@ export default function AuthPage() {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             
-            // This is the fix: Add user to mock DB and log them in
             if (userCredential.user.email) {
                 const newUser = { email: userCredential.user.email, role: signupRole as User['role'] };
                 mockDb.users.push(newUser);
                 console.log("Simulating user registration in mock database:", newUser);
-                handleLoginSuccess(newUser.role); // Log in and redirect immediately
+                
+                toast({
+                    title: "Registration Successful!",
+                    description: "Please sign in with your new account.",
+                });
+                
+                // Switch to sign in tab
+                setActiveTab("signin");
+                
             } else {
                  throw new Error("Registration succeeded but no email was returned.");
             }
@@ -144,7 +152,7 @@ export default function AuthPage() {
                 </Link>
             </header>
             <main className="flex-1 flex flex-col items-center justify-center p-4">
-                <Tabs defaultValue="signin" className="w-full max-w-md">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-md">
                     <Card>
                         <CardContent className="p-6">
                             <TabsList className="grid w-full grid-cols-2">
