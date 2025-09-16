@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -160,7 +161,7 @@ export default function WelcomePage() {
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <div className="space-y-2">
                         <h2 className="text-4xl md:text-5xl font-bold tracking-tighter">
-                            Why Students Choose <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">StudentStay</span>
+                            Why Students Choose <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">NestEase</span>
                         </h2>
                         <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                             We understand the challenges of finding the perfect accommodation in a new city.
@@ -270,7 +271,7 @@ export default function WelcomePage() {
 
        <footer className="py-6 w-full border-t">
         <div className="container px-4 md:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-             <p className="text-sm text-muted-foreground">&copy; 2024 StudentStay. All rights reserved.</p>
+             <p className="text-sm text-muted-foreground">&copy; 2024 NestEase. All rights reserved.</p>
              <nav className="flex gap-4 sm:gap-6">
                 <Link href="#" className="text-sm hover:underline underline-offset-4" prefetch={false}>
                     Terms of Service
@@ -284,5 +285,3 @@ export default function WelcomePage() {
     </div>
   )
 }
-
-    

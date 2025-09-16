@@ -1,3 +1,4 @@
+
 import { cn } from "@/lib/utils"
 
 export function Logo({ className }: { className?: string }) {
@@ -29,7 +30,7 @@ export function Logo({ className }: { className?: string }) {
           </linearGradient>
         </defs>
       </svg>
-      <span className="text-xl font-semibold">StudentStay</span>
+      <span className="text-xl font-semibold">NestEase</span>
     </div>
   )
 }

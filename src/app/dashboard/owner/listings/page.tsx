@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react";
@@ -116,7 +117,7 @@ export default function OwnerListingsPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><Building /> All Properties</CardTitle>
                     <CardDescription>
-                        An overview of all your registered properties on StudentStay.
+                        An overview of all your registered properties on NestEase.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
