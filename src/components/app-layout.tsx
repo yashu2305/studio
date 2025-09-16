@@ -71,7 +71,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const getDashboardHome = () => {
     if (pathname.startsWith('/dashboard/owner')) return "/dashboard/owner";
     if (pathname.startsWith('/dashboard/admin')) return "/dashboard/admin";
-    return "/hostel-search";
+    // Default to student dashboard for all other authenticated routes
+    return "/dashboard/student";
   }
 
   const menuItems = getMenuItems();
@@ -159,5 +160,3 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
-
-    
