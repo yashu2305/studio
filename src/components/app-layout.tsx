@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -43,6 +42,7 @@ const studentMenuItems = [
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
   { href: "/bundles", label: "Relocation Bundles", icon: Package },
   { href: "/favorites", label: "My Favorites", icon: Heart },
+  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
 ]
 
 const ownerMenuItems = [
@@ -128,10 +128,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-56" align="end" forceMount>
-                            <DropdownMenuItem asChild>
-                                <Link href={currentDashboardHome}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={handleLogout}>
                                 <LogOut className="mr-2 h-4 w-4" />
                                 <span>Log out</span>
