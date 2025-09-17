@@ -1,3 +1,4 @@
+
 export interface Hostel {
   id: number;
   name: string;
