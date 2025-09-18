@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import type { User } from "@/lib/types";
+import placeholderImages from '@/lib/placeholder-images.json';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -71,9 +73,14 @@ export default function AuthPage() {
     const handleLogin = async (firebaseUser: FirebaseUser) => {
         // Find user in our mock DB.
         const userData = mockDb.users.find(u => u.email === firebaseUser.email);
-        // Default to 'student' role if not found (for new signups via Google).
-        const role = userData ? userData.role : 'student';
-        handleLoginSuccess(role);
+        
+        if (userData) {
+            handleLoginSuccess(userData.role);
+        } else {
+            // If user is not in DB (e.g., first-time Google sign-in), add them as a student
+            addUserToDb({ email: firebaseUser.email!, role: 'student' });
+            handleLoginSuccess('student');
+        }
     }
 
     const handleEmailLogin = async (e: React.FormEvent) => {
@@ -148,105 +155,123 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-background">
-             <header className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-                <Link href="/" className="flex items-center gap-2">
-                    <Logo />
-                </Link>
-            </header>
-            <main className="flex-1 flex flex-col items-center justify-center p-4">
-                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-md">
-                    <Card>
-                        <CardContent className="p-6">
-                            <TabsList className="grid w-full grid-cols-2">
-                                <TabsTrigger value="signin">Sign In</TabsTrigger>
-                                <TabsTrigger value="signup">Sign Up</TabsTrigger>
-                            </TabsList>
-                            <div className="mt-6 text-center">
-                                <h2 className="text-2xl font-bold font-headline">Welcome</h2>
-                                <p className="text-muted-foreground">Sign in to your account or create a new one</p>
-                            </div>
-                            
-                            <TabsContent value="signin">
-                                <form onSubmit={handleEmailLogin} className="space-y-4 mt-6">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="login-email">Email</Label>
-                                        <div className="relative">
-                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                            <Input id="login-email" type="email" placeholder="Enter your email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} required className="pl-10"/>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="login-password">Password</Label>
-                                        <div className="relative">
-                                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                            <Input id="login-password" type="password" placeholder="Enter your password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} required className="pl-10"/>
-                                        </div>
-                                    </div>
-                                    <Button type="submit" className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white" disabled={isLoading || isGoogleLoading}>
-                                        {isLoading ? <Loader2 className="animate-spin" /> : "Sign In"}
-                                    </Button>
-                                </form>
-                                
-                                <div className="relative my-6">
-                                    <div className="absolute inset-0 flex items-center">
-                                        <span className="w-full border-t" />
-                                    </div>
-                                    <div className="relative flex justify-center text-xs uppercase">
-                                        <span className="bg-card px-2 text-muted-foreground">OR CONTINUE WITH</span>
-                                    </div>
+        <div className="flex flex-col lg:flex-row min-h-screen bg-background">
+            <div className="lg:w-1/2 flex flex-col items-center justify-center p-8">
+                 <div className="absolute top-8 left-8">
+                    <Link href="/" className="flex items-center gap-2">
+                        <Logo />
+                    </Link>
+                </div>
+                <div className="w-full max-w-md">
+                    <Tabs value={activeTab} onValueChange={setActiveTab}>
+                        <Card className="shadow-none border-none bg-transparent">
+                            <CardContent className="p-0">
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="signin">Sign In</TabsTrigger>
+                                    <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                                </TabsList>
+                                <div className="mt-6 text-center">
+                                    <h2 className="text-2xl font-bold font-headline">Welcome</h2>
+                                    <p className="text-muted-foreground">Sign in to your account or create a new one</p>
                                 </div>
                                 
-                                <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button" disabled={isLoading || isGoogleLoading}>
-                                    {isGoogleLoading ? (
-                                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</>
-                                    ) : (
-                                        <><GoogleIcon className="mr-2" /> Sign in with Google</>
-                                    )}
-                                </Button>
-                            </TabsContent>
-                            
-                            <TabsContent value="signup">
-                                <form onSubmit={handleRegister} className="space-y-4 mt-6">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="signup-name">Full Name</Label>
-                                        <Input id="signup-name" type="text" placeholder="Enter your full name" value={signupName} onChange={e => setSignupName(e.target.value)} required />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="signup-email">Email</Label>
-                                        <div className="relative">
-                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                            <Input id="signup-email" type="email" placeholder="Enter your email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required className="pl-10"/>
+                                <TabsContent value="signin">
+                                    <form onSubmit={handleEmailLogin} className="space-y-4 mt-6">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="login-email">Email</Label>
+                                            <div className="relative">
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                <Input id="login-email" type="email" placeholder="Enter your email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} required className="pl-10"/>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="login-password">Password</Label>
+                                            <div className="relative">
+                                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                <Input id="login-password" type="password" placeholder="Enter your password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} required className="pl-10"/>
+                                            </div>
+                                        </div>
+                                        <Button type="submit" className="w-full bg-gradient-to-r from-green-500 to-teal-400 text-white" disabled={isLoading || isGoogleLoading}>
+                                            {isLoading ? <Loader2 className="animate-spin" /> : "Sign In"}
+                                        </Button>
+                                    </form>
+                                    
+                                    <div className="relative my-6">
+                                        <div className="absolute inset-0 flex items-center">
+                                            <span className="w-full border-t" />
+                                        </div>
+                                        <div className="relative flex justify-center text-xs uppercase">
+                                            <span className="bg-background px-2 text-muted-foreground">OR CONTINUE WITH</span>
                                         </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="signup-password">Password</Label>
-                                        <div className="relative">
-                                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                            <Input id="signup-password" type="password" placeholder="Create a password" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required className="pl-10"/>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="role">I am a...</Label>
-                                        <Select value={signupRole} onValueChange={(value) => setSignupRole(value as User["role"])}>
-                                            <SelectTrigger id="role">
-                                                <SelectValue placeholder="Select your role" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="student">Student</SelectItem>
-                                                <SelectItem value="owner">Hostel Owner</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <Button type="submit" className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white" disabled={isLoading}>
-                                        {isLoading ? <Loader2 className="animate-spin" /> : "Sign Up"}
+                                    
+                                    <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button" disabled={isLoading || isGoogleLoading}>
+                                        {isGoogleLoading ? (
+                                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</>
+                                        ) : (
+                                            <><GoogleIcon className="mr-2" /> Sign in with Google</>
+                                        )}
                                     </Button>
-                                </form>
-                            </TabsContent>
-                        </CardContent>
-                    </Card>
-                </Tabs>
-            </main>
+                                </TabsContent>
+                                
+                                <TabsContent value="signup">
+                                    <form onSubmit={handleRegister} className="space-y-4 mt-6">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="signup-name">Full Name</Label>
+                                            <Input id="signup-name" type="text" placeholder="Enter your full name" value={signupName} onChange={e => setSignupName(e.target.value)} required />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="signup-email">Email</Label>
+                                            <div className="relative">
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                <Input id="signup-email" type="email" placeholder="Enter your email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required className="pl-10"/>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="signup-password">Password</Label>
+                                            <div className="relative">
+                                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                <Input id="signup-password" type="password" placeholder="Create a password" value={signupPassword} onChange={e => setSignupPassword(e.target.value)} required className="pl-10"/>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="role">I am a...</Label>
+                                            <Select value={signupRole} onValueChange={(value) => setSignupRole(value as User["role"])}>
+                                                <SelectTrigger id="role">
+                                                    <SelectValue placeholder="Select your role" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="student">Student</SelectItem>
+                                                    <SelectItem value="owner">Hostel Owner</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <Button type="submit" className="w-full bg-gradient-to-r from-green-500 to-teal-400 text-white" disabled={isLoading}>
+                                            {isLoading ? <Loader2 className="animate-spin" /> : "Sign Up"}
+                                        </Button>
+                                    </form>
+                                </TabsContent>
+                            </CardContent>
+                        </Card>
+                    </Tabs>
+                </div>
+            </div>
+            <div className="hidden lg:block lg:w-1/2 relative">
+                <Image 
+                    src={placeholderImages.auth.background}
+                    alt="Students studying"
+                    fill
+                    className="object-cover"
+                    data-ai-hint="students studying"
+                />
+                <div className="absolute inset-0 bg-black/40"></div>
+                <div className="absolute bottom-10 left-10 text-white">
+                    <h3 className="text-3xl font-bold">"A home away from home."</h3>
+                    <p className="mt-2 text-lg">Find your community and focus on what matters most - your studies.</p>
+                </div>
+            </div>
         </div>
     );
 }
+
+    

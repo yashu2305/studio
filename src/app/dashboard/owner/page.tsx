@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import Link from "next/link";
+import placeholderImages from '@/lib/placeholder-images.json';
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -399,7 +401,7 @@ export default function OwnerDashboardPage() {
                             {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
-                                        <AvatarImage src={`https://picsum.photos/seed/s${i}/100/100`} data-ai-hint="student photo"/>
+                                        <AvatarImage src={placeholderImages.avatars[i]} data-ai-hint="student photo"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">

@@ -2,10 +2,13 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import placeholderImages from '@/lib/placeholder-images.json';
+
 
 const stats = [
     { value: "500+", label: "Verified Hostels" },
@@ -111,49 +114,64 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="flex items-center justify-center min-h-screen pt-16">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center text-center space-y-6">
-              <div className="inline-block rounded-full bg-secondary px-4 py-2 text-sm">
-                <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-green-600" />
-                    <span className="font-medium">Trusted by 10,000+ Students</span>
-                </div>
-              </div>
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tighter">
-                Find Your Perfect <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">
-                  Student Home
-                </span>
-              </h1>
-              <p className="max-w-[700px] text-muted-foreground md:text-lg">
-                Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
-              </p>
-               <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/auth">
-                    <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">
-                        Start Your Journey <ArrowRight className="ml-2 h-4 w-4"/>
-                    </Button>
-                  </Link>
-                  <Link href="#">
-                    <Button size="lg" variant="outline" className="rounded-full px-8">List Your Property</Button>
-                  </Link>
-              </div>
-              <div className="w-full pt-16">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                    {stats.map((stat) => (
-                        <div key={stat.label} className="flex flex-col items-center">
-                            <div className="flex items-center">
-                                <h3 className="text-4xl font-bold">{stat.value}</h3>
-                                {stat.icon && <stat.icon className="h-6 w-6 ml-1 text-yellow-400 fill-yellow-400"/>}
-                            </div>
-                            <p className="text-muted-foreground">{stat.label}</p>
-                        </div>
-                    ))}
-                </div>
-              </div>
+        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28">
+            <div className="absolute inset-0 z-0">
+                <Image 
+                    src={placeholderImages.welcome.hero}
+                    alt="Happy students in a new city"
+                    fill
+                    className="object-cover"
+                    data-ai-hint="happy students"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
             </div>
-          </div>
+            <div className="container relative z-10 px-4 md:px-6">
+                <div className="flex flex-col items-center text-center space-y-6">
+                    <div className="inline-block rounded-full bg-secondary px-4 py-2 text-sm">
+                        <div className="flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4 text-green-600" />
+                            <span className="font-medium">Trusted by 10,000+ Students</span>
+                        </div>
+                    </div>
+                    <h1 className="text-5xl md:text-7xl font-bold tracking-tighter">
+                        Find Your Perfect <br />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">
+                        Student Home
+                        </span>
+                    </h1>
+                    <p className="max-w-[700px] text-muted-foreground md:text-lg">
+                        Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-4">
+                        <Link href="/auth">
+                            <Button size="lg" className="bg-gradient-to-r from-green-500 to-teal-400 text-white rounded-full px-8">
+                                Start Your Journey <ArrowRight className="ml-2 h-4 w-4"/>
+                            </Button>
+                        </Link>
+                        <Link href="#">
+                            <Button size="lg" variant="outline" className="rounded-full px-8">List Your Property</Button>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section className="w-full pb-12 md:pb-24 lg:pb-32">
+            <div className="container px-4 md:px-6">
+                <div className="w-full pt-16">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        {stats.map((stat) => (
+                            <div key={stat.label} className="flex flex-col items-center">
+                                <div className="flex items-center">
+                                    <h3 className="text-4xl font-bold">{stat.value}</h3>
+                                    {stat.icon && <stat.icon className="h-6 w-6 ml-1 text-yellow-400 fill-yellow-400"/>}
+                                </div>
+                                <p className="text-muted-foreground">{stat.label}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-secondary/50">
@@ -256,7 +274,6 @@ export default function WelcomePage() {
                                      <div className="absolute -top-12 flex h-16 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-green-400 to-teal-500 text-white shadow-lg">
                                         <span className="text-3xl font-bold">{step.step}</span>
                                     </div>
-                                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-background hidden md:block"></div>
                                 </div>
                                 <h3 className="mt-12 text-2xl font-bold">{step.title}</h3>
                                 <p className="mt-2 text-muted-foreground">{step.description}</p>
@@ -285,3 +302,5 @@ export default function WelcomePage() {
     </div>
   )
 }
+
+    

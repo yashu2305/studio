@@ -1,0 +1,39 @@
+
+{
+    "welcome": {
+        "hero": "https://picsum.photos/seed/welcomeHero/1920/1080"
+    },
+    "hostels": [
+        "https://picsum.photos/seed/h1/400/250",
+        "https://picsum.photos/seed/h2/400/250",
+        "https://picsum.photos/seed/h3/400/250",
+        "https://picsum.photos/seed/h4/400/250",
+        "https://picsum.photos/seed/h5/400/250",
+        "https://picsum.photos/seed/h6/400/250",
+        "https://picsum.photos/seed/h7/400/250"
+    ],
+    "messes": [
+        "https://picsum.photos/seed/m1/400/250",
+        "https://picsum.photos/seed/m2/400/250",
+        "https://picsum.photos/seed/m3/400/250",
+        "https://picsum.photos/seed/m4/400/250"
+    ],
+    "auth": {
+        "background": "https://picsum.photos/seed/authBg/1200/800"
+    },
+    "avatars": [
+        "https://picsum.photos/seed/avatar1/100/100",
+        "https://picsum.photos/seed/avatar2/100/100",
+        "https://picsum.photos/seed/avatar3/100/100",
+        "https://picsum.photos/seed/avatar4/100/100",
+        "https://picsum.photos/seed/avatar5/100/100",
+        "https://picsum.photos/seed/avatar6/100/100",
+        "https://picsum.photos/seed/avatar7/100/100",
+        "https://picsum.photos/seed/avatar8/100/100"
+    ],
+    "qrcodes": {
+        "payment": "https://picsum.photos/seed/qr1/250/250"
+    }
+}
+
+    

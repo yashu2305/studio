@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -35,6 +36,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar"
+import placeholderImages from '@/lib/placeholder-images.json';
 
 const studentMenuItems = [
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
@@ -46,11 +48,13 @@ const studentMenuItems = [
 ]
 
 const ownerMenuItems = [
+    { href: "/dashboard/owner", label: "Dashboard", icon: LayoutDashboard },
     { href: "/dashboard/owner/listings", label: "My Listings", icon: Building },
     { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
 ]
 
 const adminMenuItems = [
+    { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/dashboard/admin/users", label: "Users", icon: Users },
     { href: "/dashboard/admin/listings", label: "Listings", icon: Building },
     { href: "/dashboard/admin/reports", label: "Reports", icon: Shield },
@@ -108,7 +112,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             href={item.href}
                             className={cn(
                                 'transition-colors hover:text-foreground',
-                                pathname === item.href ? 'text-foreground' : 'text-muted-foreground'
+                                pathname.startsWith(item.href) ? 'text-foreground' : 'text-muted-foreground'
                             )}
                             >
                                 {item.label}
@@ -122,7 +126,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                                 <Avatar className="h-9 w-9">
-                                <AvatarImage src="https://picsum.photos/seed/avatar/100/100" alt="Avatar" />
+                                <AvatarImage src={placeholderImages.avatars[7]} alt="Avatar" />
                                 <AvatarFallback>U</AvatarFallback>
                                 </Avatar>
                             </Button>
@@ -156,3 +160,5 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
+
+    
