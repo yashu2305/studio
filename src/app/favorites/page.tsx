@@ -37,15 +37,10 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
 function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (id: number) => void }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
-      <CardHeader className="p-0 relative">
-        <Image
-          src={hostel.imageUrl}
-          alt={hostel.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-          data-ai-hint="hostel exterior"
-        />
+       <CardHeader className="p-0 relative">
+        <div className="aspect-[16/10] bg-muted flex items-center justify-center">
+            {/* Blank space where image used to be */}
+        </div>
         <Button
           size="icon"
           variant="secondary"
