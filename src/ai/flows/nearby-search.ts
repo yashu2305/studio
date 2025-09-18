@@ -24,6 +24,7 @@ const searchPlaces = ai.defineTool(
               address: z.string(),
               rating: z.number().min(1).max(5),
               price: z.number().optional(),
+              amenities: z.array(z.string()),
           }))
       }),
     },
@@ -34,17 +35,17 @@ const searchPlaces = ai.defineTool(
       if (input.placeType === 'hostel') {
         return {
           results: [
-            { name: 'Shanti Niketan Hostel', address: 'Dharampeth, Nagpur', rating: 4.5, price: 8500 },
-            { name: 'Vidarbha PG', address: 'Sitabuldi, Nagpur', rating: 4.8, price: 12000 },
-            { name: 'Sadar Scholars Den', address: 'Sadar, Nagpur', rating: 3.9, price: 9500 },
+            { name: 'Shanti Niketan Hostel', address: 'Dharampeth, Nagpur', rating: 4.5, price: 8500, amenities: ["Wifi", "Washing Machine", "Dedicated Workspace", "Lift"] },
+            { name: 'Vidarbha PG', address: 'Sitabuldi, Nagpur', rating: 4.8, price: 12000, amenities: ["Wifi", "AC", "Exterior security cameras", "Lift"] },
+            { name: 'Sadar Scholars Den', address: 'Sadar, Nagpur', rating: 3.9, price: 9500, amenities: ["Wifi", "Parking", "Kitchen", "Washing Machine"] },
           ],
         };
       } else {
          return {
           results: [
-            { name: 'Nagpur Tiffins', address: 'Near VNIT, Nagpur', rating: 4.8, price: 3500 },
-            { name: 'Saoji Express', address: 'Pratap Nagar, Nagpur', rating: 4.2, price: 4200 },
-            { name: 'Ghar Ka Khana', address: 'Bajaj Nagar, Nagpur', rating: 4.5, price: 3800 },
+            { name: 'Nagpur Tiffins', address: 'Near VNIT, Nagpur', rating: 4.8, price: 3500, amenities: ["Hygienic Kitchen", "Daily Menu", "Pure Veg"] },
+            { name: 'Saoji Express', address: 'Pratap Nagar, Nagpur', rating: 4.2, price: 4200, amenities: ["Authentic Spices", "Non-Veg", "Tiffin Service"] },
+            { name: 'Ghar Ka Khana', address: 'Bajaj Nagar, Nagpur', rating: 4.5, price: 3800, amenities: ["Homely food", "Veg and Non-Veg", "Subscription available"] },
           ],
         };
       }

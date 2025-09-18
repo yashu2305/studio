@@ -12,6 +12,7 @@ import {
   Vegan,
   Drumstick,
   Loader2,
+  Sparkles,
 } from "lucide-react"
 
 import {
@@ -37,7 +38,20 @@ import {
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { searchNearby } from "@/ai/flows/nearby-search"
+import { Separator } from "@/components/ui/separator"
 
+const amenityIcons: { [key: string]: React.ElementType } = {
+    default: Sparkles,
+    'hygienic kitchen': Utensils,
+    'daily menu': Utensils,
+    'pure veg': Vegan,
+    'authentic spices': Sparkles,
+    'non-veg': Drumstick,
+    'tiffin service': Utensils,
+    'homely food': Utensils,
+    'veg and non-veg': Utensils,
+    'subscription available': Utensils,
+};
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -104,21 +118,36 @@ function MessDetailsDialog({ mess }: { mess: any }) {
             <DialogTrigger asChild>
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{mess.name}</DialogTitle>
                     <DialogDescription>{mess.address}</DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4 py-4 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Price</span>
-                        <span className="font-medium">₹{mess.price}/month</span>
-                    </div>
-                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Rating</span>
-                        <div className="flex items-center">
-                            <StarRating rating={mess.rating} />
-                            <span className="ml-2">{mess.rating.toFixed(1)}</span>
+                <div className="space-y-4 py-4">
+                    <h3 className="font-semibold text-lg">What this place offers</h3>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                         {mess.amenities?.map((amenity: string) => {
+                             const Icon = amenityIcons[amenity.toLowerCase()] || amenityIcons.default;
+                             return (
+                                <div key={amenity} className="flex items-center gap-3">
+                                    <Icon className="h-5 w-5 text-muted-foreground" />
+                                    <span>{amenity}</span>
+                                </div>
+                             )
+                         })}
+                     </div>
+                     <Separator />
+                     <div className="space-y-2">
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Price</span>
+                            <span className="font-medium">₹{mess.price}/month</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="text-muted-foreground">Rating</span>
+                            <div className="flex items-center">
+                                <StarRating rating={mess.rating} />
+                                <span className="ml-2">{mess.rating.toFixed(1)}</span>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -14,6 +14,13 @@ import {
   Users,
   Utensils,
   Loader2,
+  Wifi,
+  Wind,
+  Car,
+  Elevator,
+  Tv,
+  WashingMachine,
+  Sparkles,
 } from "lucide-react"
 
 import {
@@ -27,8 +34,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -41,8 +46,20 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
-import type { Hostel } from "@/lib/types"
 import { searchNearby } from "@/ai/flows/nearby-search"
+import { Separator } from "@/components/ui/separator"
+
+const amenityIcons: { [key: string]: React.ElementType } = {
+  default: Sparkles,
+  wifi: Wifi,
+  'washing machine': WashingMachine,
+  'dedicated workspace': Tv,
+  lift: Elevator,
+  ac: Wind,
+  parking: Car,
+  'exterior security cameras': Shield,
+  kitchen: Utensils,
+};
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -109,27 +126,38 @@ function HostelDetailsDialog({ hostel }: { hostel: any }) {
             <DialogTrigger asChild>
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>{hostel.name}</DialogTitle>
                     <DialogDescription>{hostel.address}</DialogDescription>
                 </DialogHeader>
-                 <div className="space-y-4 py-4 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Price</span>
-                        <span className="font-medium">₹{hostel.price}/month</span>
-                    </div>
-                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Rating</span>
-                        <div className="flex items-center">
-                            <StarRating rating={hostel.rating} />
-                            <span className="ml-2">{hostel.rating.toFixed(1)}</span>
+                 <div className="space-y-4 py-4">
+                    <h3 className="font-semibold text-lg">What this place offers</h3>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                         {hostel.amenities?.map((amenity: string) => {
+                             const Icon = amenityIcons[amenity.toLowerCase()] || amenityIcons.default;
+                             return (
+                                <div key={amenity} className="flex items-center gap-3">
+                                    <Icon className="h-5 w-5 text-muted-foreground" />
+                                    <span>{amenity}</span>
+                                </div>
+                             )
+                         })}
+                     </div>
+                     <Separator />
+                     <div className="space-y-2">
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Price</span>
+                            <span className="font-medium">₹{hostel.price}/month</span>
                         </div>
-                    </div>
-                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">Safety Score</span>
-                        <span className="font-medium">{(hostel.rating * 2).toFixed(1)}/10</span>
-                    </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Rating</span>
+                            <div className="flex items-center">
+                                <StarRating rating={hostel.rating} />
+                                <span className="ml-2">{hostel.rating.toFixed(1)}</span>
+                            </div>
+                        </div>
+                     </div>
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
@@ -176,8 +204,6 @@ function HostelCard({ hostel }: { hostel: any }) {
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("hostels in Nagpur");
   const [priceRange, setPriceRange] = React.useState([20000]);
-  const [gender, setGender] = React.useState("any");
-  const [messIncluded, setMessIncluded] = React.useState(false);
   const [filteredHostels, setFilteredHostels] = React.useState<any[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);

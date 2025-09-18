@@ -18,6 +18,7 @@ export const PlaceSchema = z.object({
     rating: z.number().min(1).max(5).describe("The rating of the place, from 1 to 5."),
     price: z.number().optional().describe("The monthly price in the local currency."),
     type: z.enum(['hostel', 'mess']).describe("The type of the place."),
+    amenities: z.array(z.string()).optional().describe("A list of amenities offered by the place."),
 });
 
 export const SearchNearbyOutputSchema = z.object({
