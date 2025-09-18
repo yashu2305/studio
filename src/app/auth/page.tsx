@@ -36,7 +36,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function AuthPage() {
-    const [loginEmail, setLoginEmail] = React.useState("student@example.com");
+    const [loginEmail, setLoginEmail] = React.useState("owner@example.com");
     const [loginPassword, setLoginPassword] = React.useState("password");
     
     const [signupName, setSignupName] = React.useState("");
@@ -59,7 +59,7 @@ export default function AuthPage() {
                 return "/dashboard/admin";
             case 'student':
             default:
-                return "/hostel-search";
+                return "/dashboard/student";
         }
     }
 
@@ -69,7 +69,7 @@ export default function AuthPage() {
         router.push(redirectUrl);
     }
     
-    const handleLogin = async (firebaseUser: FirebaseUser) => {
+    const handleLogin = (firebaseUser: FirebaseUser) => {
         // Find user in our mock DB.
         const userData = mockDb.users.find(u => u.email === firebaseUser.email);
         
@@ -77,8 +77,9 @@ export default function AuthPage() {
             handleLoginSuccess(userData.role);
         } else {
             // If user is not in DB (e.g., first-time Google sign-in), add them as a student
-            addUserToDb({ email: firebaseUser.email!, role: 'student' });
-            handleLoginSuccess('student');
+            const newUser: User = { email: firebaseUser.email!, role: 'student' };
+            addUserToDb(newUser);
+            handleLoginSuccess(newUser.role);
         }
     }
 
@@ -87,7 +88,7 @@ export default function AuthPage() {
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-            await handleLogin(userCredential.user);
+            handleLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -104,7 +105,7 @@ export default function AuthPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            await handleLogin(userCredential.user);
+            handleLogin(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",

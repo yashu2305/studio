@@ -29,7 +29,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import {
   Avatar,
@@ -38,12 +37,12 @@ import {
 } from "@/components/ui/avatar"
 
 const studentMenuItems = [
+  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: Utensils },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
   { href: "/bundles", label: "Relocation Bundles", icon: Package },
   { href: "/favorites", label: "My Favorites", icon: Heart },
-  { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
 ]
 
 const ownerMenuItems = [
@@ -68,13 +67,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const getMenuItems = () => {
     if (pathname.startsWith('/dashboard/owner')) return ownerMenuItems;
     if (pathname.startsWith('/dashboard/admin')) return adminMenuItems;
+    // Default to student menu for all other authenticated routes
     return studentMenuItems;
   }
 
   const getDashboardHome = () => {
     if (pathname.startsWith('/dashboard/owner')) return "/dashboard/owner";
     if (pathname.startsWith('/dashboard/admin')) return "/dashboard/admin";
-    // Default to student dashboard for all other authenticated routes
     return "/dashboard/student";
   }
 
@@ -92,7 +91,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (pathname === '/auth' || pathname === '/' || pathname === '/login') {
+  if (pathname === '/auth' || pathname === '/' || pathname === '/login' || pathname === '/register') {
     return <>{children}</>
   }
   
