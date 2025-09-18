@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-
+import Image from "next/image"
 
 const stats = [
     { value: "500+", label: "Verified Hostels" },
@@ -112,7 +112,14 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28 bg-[url('https://picsum.photos/seed/hero-bg/1800/1000')] bg-cover bg-center">
+        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28">
+             <Image 
+                src="https://picsum.photos/seed/hero-bg/1800/1000"
+                alt="Happy students studying together"
+                fill
+                className="object-cover"
+                data-ai-hint="happy students studying"
+             />
             <div className="absolute inset-0 z-0 bg-black/50">
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
             </div>
@@ -293,3 +300,5 @@ export default function WelcomePage() {
     </div>
   )
 }
+
+    

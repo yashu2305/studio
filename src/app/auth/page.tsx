@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import type { User } from "@/lib/types";
+import Image from "next/image";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -254,7 +255,14 @@ export default function AuthPage() {
                     </Tabs>
                 </div>
             </div>
-            <div className="hidden lg:block lg:w-1/2 relative bg-[url('https://picsum.photos/seed/auth-bg/1200/1000')] bg-cover bg-center">
+            <div className="hidden lg:block lg:w-1/2 relative bg-cover bg-center">
+                <Image 
+                  src="https://picsum.photos/seed/auth-bg/1200/1000"
+                  alt="Students in a common area"
+                  fill
+                  style={{ objectFit: 'cover' }}
+                  data-ai-hint="happy students"
+                />
                 <div className="absolute inset-0 bg-black/40"></div>
                 <div className="absolute bottom-10 left-10 text-white">
                     <h3 className="text-3xl font-bold">"A home away from home."</h3>
@@ -264,3 +272,5 @@ export default function AuthPage() {
         </div>
     );
 }
+
+    

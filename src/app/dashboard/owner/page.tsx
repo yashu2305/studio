@@ -401,7 +401,7 @@ export default function OwnerDashboardPage() {
                             {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
-                                        <AvatarImage src={`https://picsum.photos/seed/inquiry${i}/100/100`} data-ai-hint="student photo"/>
+                                        <AvatarImage src={`https://picsum.photos/seed/inquiry${i}/100/100`} alt="student photo" data-ai-hint="student photo"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
@@ -430,3 +430,5 @@ export default function OwnerDashboardPage() {
         </div>
     );
 }
+
+    
