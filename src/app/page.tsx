@@ -2,12 +2,10 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { GraduationCap, ArrowRight, Star, Shield, MapPin, DollarSign, Sparkles, CheckCircle2 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import placeholderImages from '@/lib/placeholder-images.json';
 
 
 const stats = [
@@ -116,13 +114,6 @@ export default function WelcomePage() {
       <main className="flex-1">
         <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28">
             <div className="absolute inset-0 z-0">
-                <Image 
-                    src={placeholderImages.welcome.hero}
-                    alt="Happy students in a new city"
-                    fill
-                    className="object-cover"
-                    data-ai-hint="happy students"
-                />
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
             </div>
             <div className="container relative z-10 px-4 md:px-6">
@@ -302,5 +293,3 @@ export default function WelcomePage() {
     </div>
   )
 }
-
-    

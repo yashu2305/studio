@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import type { User } from "@/lib/types";
-import placeholderImages from '@/lib/placeholder-images.json';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -257,13 +255,6 @@ export default function AuthPage() {
                 </div>
             </div>
             <div className="hidden lg:block lg:w-1/2 relative">
-                <Image 
-                    src={placeholderImages.auth.background}
-                    alt="Students studying"
-                    fill
-                    className="object-cover"
-                    data-ai-hint="students studying"
-                />
                 <div className="absolute inset-0 bg-black/40"></div>
                 <div className="absolute bottom-10 left-10 text-white">
                     <h3 className="text-3xl font-bold">"A home away from home."</h3>
@@ -273,5 +264,3 @@ export default function AuthPage() {
         </div>
     );
 }
-
-    

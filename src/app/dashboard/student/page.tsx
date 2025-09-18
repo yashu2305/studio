@@ -30,7 +30,6 @@ import {
     DialogTitle,
     DialogTrigger,
   } from "@/components/ui/dialog"
-import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
 import {
     ChartContainer,
@@ -38,7 +37,6 @@ import {
     ChartTooltipContent,
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import placeholderImages from '@/lib/placeholder-images.json';
   
 
 const dashboardFeatures = [
@@ -152,7 +150,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <Image src={placeholderImages.qrcodes.payment} width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
+                    <div className="h-[250px] w-[250px] bg-muted flex items-center justify-center rounded-lg text-sm text-muted-foreground">QR Code Placeholder</div>
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>

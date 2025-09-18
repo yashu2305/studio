@@ -34,9 +34,7 @@ import {
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
 } from "@/components/ui/avatar"
-import placeholderImages from '@/lib/placeholder-images.json';
 
 const studentMenuItems = [
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
@@ -126,7 +124,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                                 <Avatar className="h-9 w-9">
-                                <AvatarImage src={placeholderImages.avatars[7]} alt="Avatar" />
                                 <AvatarFallback>U</AvatarFallback>
                                 </Avatar>
                             </Button>
@@ -160,5 +157,3 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
   )
 }
-
-    
