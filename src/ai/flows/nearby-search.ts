@@ -3,30 +3,11 @@
  * @fileOverview An AI agent for searching for nearby places like hostels and messes.
  *
  * - searchNearby - A function that handles the search process.
- * - SearchNearbyInput - The input type for the searchNearby function.
- * - SearchNearbyOutput - The return type for the searchNearby function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-
-export const SearchNearbyInputSchema = z.object({
-  query: z.string().describe('The user\'s search query (e.g., "hostels in Nagpur", "messes near VNIT").'),
-});
-export type SearchNearbyInput = z.infer<typeof SearchNearbyInputSchema>;
-
-const PlaceSchema = z.object({
-    name: z.string().describe("The name of the place."),
-    address: z.string().describe("The full address of the place."),
-    rating: z.number().min(1).max(5).describe("The rating of the place, from 1 to 5."),
-    price: z.number().optional().describe("The monthly price in the local currency."),
-    type: z.enum(['hostel', 'mess']).describe("The type of the place."),
-});
-
-export const SearchNearbyOutputSchema = z.object({
-  places: z.array(PlaceSchema).describe('A list of places found matching the query.'),
-});
-export type SearchNearbyOutput = z.infer<typeof SearchNearbyOutputSchema>;
+import { SearchNearbyInputSchema, SearchNearbyOutputSchema, SearchNearbyInput, SearchNearbyOutput, PlaceSchema } from './nearby-search.models';
 
 
 const searchPlaces = ai.defineTool(
