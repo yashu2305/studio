@@ -13,6 +13,7 @@ import {
   BedDouble,
   Users,
   Utensils,
+  Loader2,
 } from "lucide-react"
 
 import {
@@ -41,7 +42,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import type { Hostel } from "@/lib/types"
-import { hostels as allHostels } from "@/lib/data"
+import { searchNearby } from "@/ai/flows/nearby-search"
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -50,7 +51,7 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
         <Star
           key={i}
           className={`w-4 h-4 ${
-            i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
+            i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
           }`}
         />
       ))}
@@ -102,14 +103,14 @@ function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
   )
 }
 
-function HostelCard({ hostel }: { hostel: Hostel }) {
-  const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
+function HostelCard({ hostel }: { hostel: any }) {
+  const [isFavorited, setIsFavorited] = React.useState(false)
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
         <Image
-          src={hostel.imageUrl}
+          src={`https://picsum.photos/seed/${hostel.name}/400/250`}
           alt={hostel.name}
           width={400}
           height={250}
@@ -129,23 +130,17 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
             }`}
           />
         </Button>
-        {hostel.mess && (
-            <Badge className="absolute bottom-3 left-3 flex items-center gap-1 bg-black/50 text-white">
-                <Utensils className="h-3 w-3"/>
-                Mess Available
-            </Badge>
-        )}
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start">
           <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
           <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
             <Shield className="h-3 w-3" />
-            {hostel.safetyScore}/10
+            {(hostel.rating * 2).toFixed(1)}/10
           </Badge>
         </div>
         <CardDescription className="flex items-center text-sm gap-1 mb-2">
-          <MapPin className="w-4 h-4" /> {hostel.area}, {hostel.city}
+          <MapPin className="w-4 h-4" /> {hostel.address}
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={hostel.rating} />
@@ -153,16 +148,6 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
             ₹{hostel.price}
             <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
           </p>
-        </div>
-        <div className="flex items-center text-sm text-muted-foreground gap-4">
-          <div className="flex items-center gap-1">
-            <BedDouble className="w-4 h-4" />
-            <span>{hostel.type}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Users className="w-4 h-4" />
-            <span>For {hostel.gender}</span>
-          </div>
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
@@ -174,32 +159,36 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 export default function HostelSearchPage() {
-  const [searchTerm, setSearchTerm] = React.useState("");
+  const [searchTerm, setSearchTerm] = React.useState("hostels in Nagpur");
   const [priceRange, setPriceRange] = React.useState([20000]);
   const [gender, setGender] = React.useState("any");
   const [messIncluded, setMessIncluded] = React.useState(false);
-  const [filteredHostels, setFilteredHostels] = React.useState(allHostels);
+  const [filteredHostels, setFilteredHostels] = React.useState<any[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
+  const handleSearch = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+        const result = await searchNearby({ query: searchTerm });
+        const hostels = result.places
+            .filter(p => p.type === 'hostel')
+            .filter(p => (p.price || 0) <= priceRange[0]);
+        setFilteredHostels(hostels);
+    } catch (e) {
+        setError("Failed to fetch results. Please try again.");
+        console.error(e);
+    } finally {
+        setIsLoading(false);
+    }
+  }
+
+  // Initial search on component load
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      const hostels = allHostels.filter(hostel => {
-          const searchTermLower = searchTerm.toLowerCase();
-          const matchesSearchTerm = searchTermLower === '' || 
-              hostel.name.toLowerCase().includes(searchTermLower) ||
-              hostel.city.toLowerCase().includes(searchTermLower) ||
-              hostel.area.toLowerCase().includes(searchTermLower);
-
-          const matchesPrice = hostel.price <= priceRange[0];
-          const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
-          const matchesMess = !messIncluded || hostel.mess;
-
-          return matchesSearchTerm && matchesPrice && matchesGender && matchesMess;
-      });
-      setFilteredHostels(hostels);
-    }, 300); // Debounce search
-    
-    return () => clearTimeout(timer);
-  }, [searchTerm, priceRange, gender, messIncluded]);
+    handleSearch();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="w-full">
@@ -208,15 +197,16 @@ export default function HostelSearchPage() {
         <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
         
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-          <div className="relative col-span-1 md:col-span-2 lg:col-span-1">
-            <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
+          <div className="relative col-span-1 md:col-span-2 lg:col-span-2">
+            <Label htmlFor="city-search">Search Query</Label>
             <Input 
               id="city-search" 
               type="text" 
-              placeholder="e.g., 'Nagpur' or 'Shanti Niketan'" 
+              placeholder="e.g., 'hostels in Nagpur'" 
               className="pl-10" 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
             <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
           </div>
@@ -230,49 +220,45 @@ export default function HostelSearchPage() {
               onValueChange={setPriceRange}
             />
           </div>
-
-          <div>
-            <Label>Gender</Label>
-            <RadioGroup value={gender} onValueChange={setGender} className="flex items-center gap-4 mt-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="any" id="r-any" />
-                <Label htmlFor="r-any">Any</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="male" id="r-male" />
-                <Label htmlFor="r-male">Male</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="female" id="r-female" />
-                <Label htmlFor="r-female">Female</Label>
-              </div>
-            </RadioGroup>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox id="mess" checked={messIncluded} onCheckedChange={(checked) => setMessIncluded(Boolean(checked))} />
-            <Label htmlFor="mess" className="font-medium">Mess Included</Label>
-          </div>
+          <Button onClick={handleSearch} disabled={isLoading} className="w-full">
+            {isLoading ? <Loader2 className="animate-spin mr-2"/> : <Search className="mr-2 h-4 w-4" />}
+            Search
+          </Button>
         </div>
       </header>
       
       <main className="p-6 md:p-8">
-        <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {filteredHostels.length} Results
-        </h2>
-        {filteredHostels.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredHostels.map((hostel) => (
-              <HostelCard key={hostel.id} hostel={hostel} />
-            ))}
-          </div>
+        {isLoading ? (
+            <div className="text-center py-16">
+                <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+                <h3 className="mt-4 text-lg font-semibold">Searching...</h3>
+            </div>
+        ) : error ? (
+            <div className="text-center py-16 text-red-500">
+                <h3 className="mt-4 text-lg font-semibold">An Error Occurred</h3>
+                <p className="mt-1 text-sm">{error}</p>
+            </div>
         ) : (
-          <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-            <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try adjusting your search filters to find what you're looking for.
-            </p>
-          </div>
+          <>
+            <h2 className="text-2xl font-headline font-semibold mb-4">
+              Showing {filteredHostels.length} Results
+            </h2>
+            {filteredHostels.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filteredHostels.map((hostel) => (
+                  <HostelCard key={hostel.name} hostel={hostel} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try adjusting your search query to find what you're looking for.
+                </p>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

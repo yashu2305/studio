@@ -11,6 +11,7 @@ import {
   Utensils,
   Vegan,
   Drumstick,
+  Loader2,
 } from "lucide-react"
 
 import {
@@ -22,10 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { messes as allMesses } from "@/lib/data"
-import type { Mess } from "@/lib/types"
 import {
   Dialog,
   DialogContent,
@@ -38,6 +36,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
+import { searchNearby } from "@/ai/flows/nearby-search"
 
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
@@ -47,7 +46,7 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
         <Star
           key={i}
           className={`w-4 h-4 ${
-            i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
+            i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
           }`}
         />
       ))}
@@ -99,27 +98,14 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
     )
   }
 
-function MessCard({ mess }: { mess: Mess }) {
-  const [isFavorited, setIsFavorited] = React.useState(mess.isFavorited)
-
-  const MessTypeIcon = ({ type }: { type: Mess["type"] }) => {
-    switch (type) {
-      case "Veg":
-        return <Vegan className="w-4 h-4 text-green-600" />
-      case "Non-Veg":
-        return <Drumstick className="w-4 h-4 text-red-600" />
-      case "Both":
-        return <Utensils className="w-4 h-4 text-orange-600" />
-      default:
-        return null
-    }
-  }
+function MessCard({ mess }: { mess: any }) {
+  const [isFavorited, setIsFavorited] = React.useState(false)
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
         <Image
-          src={mess.imageUrl}
+          src={`https://picsum.photos/seed/${mess.name}/400/250`}
           alt={mess.name}
           width={400}
           height={250}
@@ -142,7 +128,7 @@ function MessCard({ mess }: { mess: Mess }) {
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-lg font-headline mb-1">{mess.name}</CardTitle>
         <CardDescription className="text-sm mb-2">
-          {mess.distance}km away
+          {mess.address}
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={mess.rating} />
@@ -150,10 +136,6 @@ function MessCard({ mess }: { mess: Mess }) {
             ₹{mess.price}
             <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
           </p>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MessTypeIcon type={mess.type} />
-          <span>{mess.type}</span>
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
@@ -165,30 +147,36 @@ function MessCard({ mess }: { mess: Mess }) {
 }
 
 export default function MessSearchPage() {
-    const [messes, setMesses] = React.useState(allMesses);
-    const [distance, setDistance] = React.useState([10]);
-    const [diet, setDiet] = React.useState({ veg: false, nonVeg: false });
+    const [messes, setMesses] = React.useState<any[]>([]);
+    const [searchTerm, setSearchTerm] = React.useState("messes near VNIT");
+    const [price, setPrice] = React.useState([5000]);
     const [rating, setRating] = React.useState(0);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [error, setError] = React.useState<string | null>(null);
 
-    const handleSearch = () => {
-        const filteredMesses = allMesses.filter(mess => {
-            const matchesDistance = mess.distance <= distance[0];
-            const matchesRating = mess.rating >= rating;
-
-            const selectedDiets: (Mess['type'])[] = [];
-            if(diet.veg) selectedDiets.push('Veg', 'Both');
-            if(diet.nonVeg) selectedDiets.push('Non-Veg', 'Both');
-            
-            const matchesDiet = selectedDiets.length === 0 || selectedDiets.includes(mess.type);
-            
-            return matchesDistance && matchesRating && matchesDiet;
-        });
-        setMesses(filteredMesses);
+    const handleSearch = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+          const result = await searchNearby({ query: searchTerm });
+          const messes = result.places
+              .filter(p => p.type === 'mess')
+              .filter(p => (p.price || 0) <= price[0])
+              .filter(p => p.rating >= rating);
+          setMesses(messes);
+      } catch (e) {
+          setError("Failed to fetch results. Please try again.");
+          console.error(e);
+      } finally {
+          setIsLoading(false);
+      }
     };
 
-    const handleDietChange = (type: 'veg' | 'nonVeg') => {
-        setDiet(prev => ({...prev, [type]: !prev[type]}));
-    }
+    // Initial search on component load
+    React.useEffect(() => {
+        handleSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
   return (
     <div className="w-full">
@@ -197,72 +185,69 @@ export default function MessSearchPage() {
         <p className="text-muted-foreground mt-2">Search for mess and tiffin services near you.</p>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-            <div>
-              <Label>Dietary Preference</Label>
-              <div className="flex items-center gap-4 mt-2">
-                <div className="flex items-center space-x-2">
-                    <Checkbox id="veg" checked={diet.veg} onCheckedChange={() => handleDietChange('veg')} />
-                    <Label htmlFor="veg">Veg</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <Checkbox id="non-veg" checked={diet.nonVeg} onCheckedChange={() => handleDietChange('nonVeg')} />
-                    <Label htmlFor="non-veg">Non-Veg</Label>
-                </div>
-              </div>
+            <div className="relative col-span-1 md:col-span-2">
+              <Label htmlFor="mess-search">Search Query</Label>
+              <Input
+                id="mess-search"
+                type="text"
+                placeholder="e.g., 'messes near VNIT'"
+                className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              />
+              <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
             </div>
 
             <div>
-              <Label>Max Distance: <span className="font-bold text-primary">{distance[0]} km</span></Label>
+              <Label>Max Price: <span className="font-bold text-primary">₹{price[0]}</span></Label>
               <Slider
-                value={distance}
-                max={10}
-                step={0.5}
-                onValueChange={setDistance}
+                value={price}
+                max={10000}
+                step={500}
+                onValueChange={setPrice}
               />
             </div>
             
-            <div>
-              <Label>Minimum Rating</Label>
-              <div className="flex gap-1 mt-2">
-                {[1,2,3,4,5].map(r => 
-                    <Button 
-                        key={r} 
-                        variant={rating === r ? "default" : "outline"} 
-                        size="icon" 
-                        className="h-8 w-8"
-                        onClick={() => setRating(r === rating ? 0 : r)}
-                    >
-                        <Star className="h-4 w-4"/>
-                    </Button>
-                )}
-              </div>
-            </div>
-
-            <Button className="w-full" onClick={handleSearch}>
-                <Search className="mr-2 h-4 w-4" />
+            <Button className="w-full" onClick={handleSearch} disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin mr-2"/> : <Search className="mr-2 h-4 w-4" />}
                 Search Messes
             </Button>
         </div>
       </header>
 
       <main className="p-6 md:p-8">
-        <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {messes.length} Results
-        </h2>
-        {messes.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {messes.map((mess) => (
-              <MessCard key={mess.id} mess={mess} />
-            ))}
-          </div>
-        ) : (
-            <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    Try adjusting your search filters to find what you're looking for.
-                </p>
+        {isLoading ? (
+            <div className="text-center py-16">
+                <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+                <h3 className="mt-4 text-lg font-semibold">Searching...</h3>
             </div>
+        ) : error ? (
+            <div className="text-center py-16 text-red-500">
+                <h3 className="mt-4 text-lg font-semibold">An Error Occurred</h3>
+                <p className="mt-1 text-sm">{error}</p>
+            </div>
+        ) : (
+          <>
+            <h2 className="text-2xl font-headline font-semibold mb-4">
+              Showing {messes.length} Results
+            </h2>
+            {messes.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {messes.map((mess) => (
+                    <MessCard key={mess.name} mess={mess} />
+                ))}
+                </div>
+            ) : (
+                <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                    <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Try adjusting your search query to find what you're looking for.
+                    </p>
+                </div>
+            )}
+          </>
         )}
       </main>
     </div>
