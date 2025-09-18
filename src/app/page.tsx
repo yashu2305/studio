@@ -112,8 +112,8 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28">
-            <div className="absolute inset-0 z-0">
+        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28 bg-[url('https://picsum.photos/seed/hero-bg/1800/1000')] bg-cover bg-center">
+            <div className="absolute inset-0 z-0 bg-black/50">
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
             </div>
             <div className="container relative z-10 px-4 md:px-6">
@@ -124,13 +124,13 @@ export default function WelcomePage() {
                             <span className="font-medium">Trusted by 10,000+ Students</span>
                         </div>
                     </div>
-                    <h1 className="text-5xl md:text-7xl font-bold tracking-tighter">
+                    <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-white">
                         Find Your Perfect <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">
                         Student Home
                         </span>
                     </h1>
-                    <p className="max-w-[700px] text-muted-foreground md:text-lg">
+                    <p className="max-w-[700px] text-gray-200 md:text-lg">
                         Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4">
@@ -140,7 +140,7 @@ export default function WelcomePage() {
                             </Button>
                         </Link>
                         <Link href="#">
-                            <Button size="lg" variant="outline" className="rounded-full px-8">List Your Property</Button>
+                            <Button size="lg" variant="outline" className="rounded-full px-8 text-white border-white hover:bg-white/10 hover:text-white">List Your Property</Button>
                         </Link>
                     </div>
                 </div>

@@ -2,6 +2,7 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import {
   Search,
   Star,
@@ -117,7 +118,14 @@ function MessCard({ mess }: { mess: Mess }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center text-muted-foreground text-sm">Mess Image</div>
+        <Image
+          src={mess.imageUrl}
+          alt={mess.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+          data-ai-hint="indian food"
+        />
         <Button
           size="icon"
           variant="secondary"

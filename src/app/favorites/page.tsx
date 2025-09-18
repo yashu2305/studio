@@ -2,7 +2,8 @@
 "use client"
 
 import * as React from "react"
-import { Heart, Star, Shield, MapPin, Utensils, Vegan, Drumstick, BedDouble } from "lucide-react"
+import Image from "next/image"
+import { Heart, Star, Shield, MapPin, BedDouble, Utensils, Vegan, Drumstick } from "lucide-react"
 
 import {
   Card,
@@ -37,7 +38,14 @@ function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (i
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center text-muted-foreground text-sm">Hostel Image</div>
+        <Image
+          src={hostel.imageUrl}
+          alt={hostel.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+          data-ai-hint="hostel exterior"
+        />
         <Button
           size="icon"
           variant="secondary"
@@ -86,7 +94,7 @@ function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: numbe
     return (
         <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
             <CardHeader className="p-0 relative">
-                <div className="w-full h-48 bg-muted flex items-center justify-center text-muted-foreground text-sm">Mess Image</div>
+                <Image src={mess.imageUrl} alt={mess.name} width={400} height={250} className="w-full h-48 object-cover" data-ai-hint="delicious meal"/>
                 <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm" onClick={() => onRemove(mess.id)}>
                     <Heart className="w-4 h-4 text-red-500 fill-red-500" />
                 </Button>

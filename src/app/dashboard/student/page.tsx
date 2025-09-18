@@ -37,6 +37,7 @@ import {
     ChartTooltipContent,
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import Image from "next/image";
   
 
 const dashboardFeatures = [
@@ -150,7 +151,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <div className="h-[250px] w-[250px] bg-muted flex items-center justify-center rounded-lg text-sm text-muted-foreground">QR Code Placeholder</div>
+                    <Image src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=studentnest@example" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>

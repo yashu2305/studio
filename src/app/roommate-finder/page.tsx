@@ -29,6 +29,7 @@ import { Loader2, Users, Sparkles, Info, School, MessageCircle } from "lucide-re
 import {
     Avatar,
     AvatarFallback,
+    AvatarImage,
   } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge";
 import {
@@ -303,6 +304,7 @@ export default function RoommateFinderPage() {
                 <Card key={index} className="overflow-hidden">
                     <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
                         <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
+                            <AvatarImage src={`https://picsum.photos/seed/roommate${index}/100/100`} data-ai-hint="student portrait" />
                             <AvatarFallback>{match.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>

@@ -254,7 +254,7 @@ export default function AuthPage() {
                     </Tabs>
                 </div>
             </div>
-            <div className="hidden lg:block lg:w-1/2 relative">
+            <div className="hidden lg:block lg:w-1/2 relative bg-[url('https://picsum.photos/seed/auth-bg/1200/1000')] bg-cover bg-center">
                 <div className="absolute inset-0 bg-black/40"></div>
                 <div className="absolute bottom-10 left-10 text-white">
                     <h3 className="text-3xl font-bold">"A home away from home."</h3>

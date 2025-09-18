@@ -2,6 +2,7 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import {
   Search,
   Star,
@@ -107,7 +108,14 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center text-muted-foreground text-sm">Hostel Image</div>
+        <Image
+          src={hostel.imageUrl}
+          alt={hostel.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+          data-ai-hint="hostel room"
+        />
         <Button
           size="icon"
           variant="secondary"

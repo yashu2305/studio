@@ -34,6 +34,7 @@ import {
 import {
   Avatar,
   AvatarFallback,
+  AvatarImage,
 } from "@/components/ui/avatar"
 
 const studentMenuItems = [
@@ -124,6 +125,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                                 <Avatar className="h-9 w-9">
+                                <AvatarImage src="https://picsum.photos/seed/avatar/100/100" alt="Avatar" />
                                 <AvatarFallback>U</AvatarFallback>
                                 </Avatar>
                             </Button>

@@ -14,6 +14,7 @@ import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import {
     Avatar,
     AvatarFallback,
+    AvatarImage,
 } from "@/components/ui/avatar"
 import {
     Dialog,
@@ -30,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -399,6 +401,7 @@ export default function OwnerDashboardPage() {
                             {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
+                                        <AvatarImage src={`https://picsum.photos/seed/inquiry${i}/100/100`} data-ai-hint="student photo"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
@@ -427,5 +430,3 @@ export default function OwnerDashboardPage() {
         </div>
     );
 }
-
-    
