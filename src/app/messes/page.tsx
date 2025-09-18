@@ -98,6 +98,40 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
     )
   }
 
+function MessDetailsDialog({ mess }: { mess: any }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button size="sm">View Details</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>{mess.name}</DialogTitle>
+                    <DialogDescription>{mess.address}</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4 text-sm">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Price</span>
+                        <span className="font-medium">₹{mess.price}/month</span>
+                    </div>
+                     <div className="flex justify-between">
+                        <span className="text-muted-foreground">Rating</span>
+                        <div className="flex items-center">
+                            <StarRating rating={mess.rating} />
+                            <span className="ml-2">{mess.rating.toFixed(1)}</span>
+                        </div>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Close</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 function MessCard({ mess }: { mess: any }) {
   const [isFavorited, setIsFavorited] = React.useState(false)
 
@@ -140,7 +174,7 @@ function MessCard({ mess }: { mess: any }) {
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
         <ContactOwnerDialog messName={mess.name} />
-        <Button size="sm">Subscribe</Button>
+        <MessDetailsDialog mess={mess} />
       </CardFooter>
     </Card>
   )
