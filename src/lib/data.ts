@@ -164,5 +164,3 @@ export const addUserToDb = (user: User) => {
         mockDb.users.push(user);
     }
 };
-
-    
