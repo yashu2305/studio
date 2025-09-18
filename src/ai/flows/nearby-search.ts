@@ -58,28 +58,20 @@ const nearbySearchFlow = ai.defineFlow(
     outputSchema: SearchNearbyOutputSchema,
   },
   async (input) => {
-    const llmResponse = await ai.generate({
-      prompt: `Find places based on the user's query: "${input.query}"`,
-      model: 'googleai/gemini-2.0-flash',
-      tools: [searchPlaces],
-      output: {
-        schema: SearchNearbyOutputSchema
-      }
+    // Determine the place type from the query. Default to 'hostel'.
+    const placeType = input.query.toLowerCase().includes('mess') ? 'mess' : 'hostel';
+
+    const toolOutput = await searchPlaces({
+        query: input.query,
+        placeType: placeType
     });
 
-    const toolCalls = llmResponse.toolCalls();
-
-    if(toolCalls.length > 0) {
-        const toolOutput = await toolCalls[0].run();
-        // Assuming the tool call was successful and we have output
-        if (toolOutput) {
-            const placeType = toolCalls[0].input.placeType;
-            const places = toolOutput.results.map(r => ({ ...r, type: placeType }));
-            return { places };
-        }
+    if (toolOutput && toolOutput.results) {
+        const places = toolOutput.results.map(r => ({ ...r, type: placeType }));
+        return { places };
     }
-    
-    // Fallback if the tool isn't called or fails
+
+    // Fallback if the tool call fails for some reason.
     return { places: [] };
   }
 );
