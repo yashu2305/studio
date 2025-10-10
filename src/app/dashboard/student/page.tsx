@@ -30,6 +30,7 @@ import {
     DialogTitle,
     DialogTrigger,
   } from "@/components/ui/dialog"
+import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
 import {
     ChartContainer,
@@ -37,7 +38,6 @@ import {
     ChartTooltipContent,
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import Image from "next/image";
 import RazorpayButton from "@/components/razorpay-button";
   
 
