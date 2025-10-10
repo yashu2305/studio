@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   experimental: {
     // allowedDevOrigins is now a stable feature
   },
-  allowedDevOrigins: ["**/*.cloudworkstations.dev"],
+  allowedDevOrigins: ["6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev"],
 };
 
 export default nextConfig;
