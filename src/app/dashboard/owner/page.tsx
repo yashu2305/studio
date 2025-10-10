@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useInquiries } from "@/context/inquiry-context";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -53,11 +54,6 @@ const listings = [
     { name: "Vidarbha PG", occupancy: "92%", revenue: 92000, issues: 0, status: "Active" },
     { name: "Sadar Scholars Den", occupancy: "85%", revenue: 64000, issues: 2, status: "Active" },
     { name: "Orange City Living", occupancy: "100%", revenue: 120000, issues: 1, status: "Under Review" },
-]
-
-const inquiries = [
-    { name: "Rahul Singh", message: "Is the single room still available for August?", time: "2 hours ago", hostel: "Vidarbha PG" },
-    { name: "Ananya Desai", message: "Do you provide a discount for a full year booking?", time: "1 day ago", hostel: "Sadar Scholars Den" }
 ]
 
 const features = [
@@ -121,7 +117,7 @@ function StatementsDialog() {
     )
 }
 
-function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
+function InquiryReplyDialog({inquiry}: {inquiry: any}) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -270,6 +266,8 @@ function getFeatureComponent(feature: any) {
 
 
 export default function OwnerDashboardPage() {
+    const { inquiries } = useInquiries();
+    
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8">
@@ -398,7 +396,7 @@ export default function OwnerDashboardPage() {
                              <CardDescription>Respond to the latest messages from potential tenants.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {inquiries.map((inquiry, i) => (
+                            {inquiries.length > 0 ? inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
                                         <AvatarImage src={`https://picsum.photos/seed/inquiry${i}/100/100`} alt="student photo" data-ai-hint="student photo"/>
@@ -419,7 +417,9 @@ export default function OwnerDashboardPage() {
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                            )) : (
+                                <p className="text-sm text-muted-foreground text-center">No new inquiries.</p>
+                            )}
                         </CardContent>
                         <CardFooter>
                             <Button variant="secondary" className="w-full">View All Inquiries</Button>
@@ -430,5 +430,3 @@ export default function OwnerDashboardPage() {
         </div>
     );
 }
-
-    

@@ -39,6 +39,9 @@ import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { searchNearby } from "@/ai/flows/nearby-search"
 import { Separator } from "@/components/ui/separator"
+import { useInquiries } from "@/context/inquiry-context"
+import { useToast } from "@/hooks/use-toast"
+import { Textarea } from "@/components/ui/textarea"
 
 const amenityIcons: { [key: string]: React.ElementType } = {
     default: Sparkles,
@@ -69,6 +72,23 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
 }
 
 function ContactOwnerDialog({ messName }: { messName: string }) {
+    const [message, setMessage] = React.useState(`I'm interested in ${messName}!`);
+    const { addInquiry } = useInquiries();
+    const { toast } = useToast();
+
+    const handleSubmit = () => {
+        addInquiry({
+        name: 'Current Student', // In a real app, this would be the logged-in user's name
+        message: message,
+        time: 'Just now',
+        hostel: messName,
+        });
+        toast({
+        title: "Inquiry Sent!",
+        description: `Your message about ${messName} has been sent to the owner.`,
+        });
+    };
+
     return (
       <Dialog>
         <DialogTrigger asChild>
@@ -85,26 +105,16 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Name
-              </Label>
-              <Input id="name" defaultValue="Your Name" className="col-span-3" />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="message" className="text-right">
-                Message
-              </Label>
-              <Input
-                id="message"
-                defaultValue={`I'm interested in ${messName}!`}
-                className="col-span-3"
-              />
-            </div>
+            <Textarea
+              id="message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="col-span-3 min-h-[100px]"
+            />
           </div>
           <DialogFooter>
             <DialogClose asChild>
-                <Button type="submit">Send Message</Button>
+                <Button type="submit" onClick={handleSubmit}>Send Message</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>
@@ -217,7 +227,7 @@ export default function MessSearchPage() {
     const [isLoading, setIsLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
 
-    const handleSearch = async () => {
+    const handleSearch = React.useCallback(async () => {
       setIsLoading(true);
       setError(null);
       try {
@@ -233,7 +243,7 @@ export default function MessSearchPage() {
       } finally {
           setIsLoading(false);
       }
-    };
+    }, [searchTerm, price, rating]);
 
     // Initial search on component load
     React.useEffect(() => {
