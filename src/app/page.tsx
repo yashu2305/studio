@@ -112,12 +112,17 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28">
+        <section className="relative w-full pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+             <div className="absolute inset-0 z-0 opacity-50">
+                <div className="absolute -top-40 -left-40 w-96 h-96 bg-gradient-to-br from-green-300 to-teal-300 rounded-full mix-blend-multiply filter blur-2xl opacity-20 animate-float"></div>
+                <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-gradient-to-br from-teal-300 to-green-300 rounded-full mix-blend-multiply filter blur-2xl opacity-20 animate-float animation-delay-3000"></div>
+                <div className="absolute -bottom-10 -left-20 w-80 h-80 bg-gradient-to-br from-green-300 to-teal-300 rounded-full mix-blend-multiply filter blur-2xl opacity-10 animate-float animation-delay-6000"></div>
+            </div>
              <Image 
                 src="https://picsum.photos/seed/hero-bg/1800/1000"
                 alt="Happy students studying together"
                 fill
-                className="object-cover"
+                className="object-cover opacity-10"
                 data-ai-hint="happy students studying"
              />
             <div className="absolute inset-0 z-0 bg-black/50">
@@ -131,13 +136,13 @@ export default function WelcomePage() {
                             <span className="font-medium">Trusted by 10,000+ Students</span>
                         </div>
                     </div>
-                    <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-white">
+                    <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-foreground">
                         Find Your Perfect <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-teal-400">
                         Student Home
                         </span>
                     </h1>
-                    <p className="max-w-[700px] text-gray-200 md:text-lg">
+                    <p className="max-w-[700px] text-muted-foreground md:text-lg">
                         Discover verified hostels and delicious mess options in your new city. Safe, affordable, and student-friendly accommodations designed for your success.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4">
@@ -147,7 +152,7 @@ export default function WelcomePage() {
                             </Button>
                         </Link>
                         <Link href="#">
-                            <Button size="lg" variant="outline" className="rounded-full px-8 text-white border-white hover:bg-white/10 hover:text-white">List Your Property</Button>
+                            <Button size="lg" variant="outline" className="rounded-full px-8">List Your Property</Button>
                         </Link>
                     </div>
                 </div>
@@ -300,3 +305,5 @@ export default function WelcomePage() {
     </div>
   )
 }
+
+    
