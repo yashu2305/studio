@@ -174,6 +174,29 @@ function HostelCard({ hostel }: { hostel: any }) {
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
+      <CardHeader className="p-0 relative">
+        <Image
+          src={`https://picsum.photos/seed/${hostel.name}/400/250`}
+          alt={hostel.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+          data-ai-hint="hostel room"
+        />
+        <Button
+          size="icon"
+          variant="secondary"
+          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
+          onClick={() => setIsFavorited(!isFavorited)}
+          aria-label="Save to favorites"
+        >
+          <Heart
+            className={`w-4 h-4 transition-all ${
+              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
+            }`}
+          />
+        </Button>
+      </CardHeader>
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start">
           <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
