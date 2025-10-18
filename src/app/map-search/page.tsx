@@ -7,6 +7,7 @@ import { Loader2, Search, MapPin, Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 
 const containerStyle = {
@@ -23,7 +24,7 @@ const defaultCenter = {
 const libraries: "places"[] = ["places"];
 
 const MapSearchPage = () => {
-  const { isLoaded } = useJsApiLoader({
+  const { isLoaded, loadError } = useJsApiLoader({
     id: 'google-map-script',
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
     libraries,
@@ -126,6 +127,15 @@ const MapSearchPage = () => {
     setMap(null);
   }, []);
 
+  if (loadError) {
+    return (
+        <div className="flex flex-col items-center justify-center h-full w-full text-center p-4">
+            <h2 className="text-xl font-semibold text-destructive mb-2">Could not load the map.</h2>
+            <p className="text-muted-foreground">Please check if the Google Maps API key is configured correctly and has the required APIs (Maps JavaScript API, Places API) enabled.</p>
+        </div>
+    );
+  }
+
   return (
     <div className="relative h-[calc(100vh-4rem)] w-full">
         {isLoaded ? (
@@ -138,7 +148,7 @@ const MapSearchPage = () => {
                 options={{
                     disableDefaultUI: true,
                     zoomControl: true,
-                    styles: [ // Optional: Add a custom map style
+                    styles: [ 
                         {
                             "featureType": "poi",
                             "stylers": [{ "visibility": "off" }]
@@ -164,6 +174,17 @@ const MapSearchPage = () => {
                         onCloseClick={() => setSelectedPlace(null)}
                     >
                         <div className="max-w-xs p-1">
+                            {selectedPlace.photos && selectedPlace.photos.length > 0 && (
+                                <div className="mb-2 rounded-md overflow-hidden">
+                                     <Image 
+                                        src={selectedPlace.photos[0].getUrl({ maxWidth: 400, maxHeight: 300 })}
+                                        alt={selectedPlace.name || 'Place image'}
+                                        width={300}
+                                        height={200}
+                                        className="object-cover"
+                                     />
+                                </div>
+                            )}
                             <h3 className="font-bold text-md mb-1">{selectedPlace.name}</h3>
                             <p className="text-sm text-muted-foreground flex items-start gap-1">
                                 <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
