@@ -185,14 +185,9 @@ function HostelCard({ hostel }: { hostel: any }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <Image
-          src={`https://picsum.photos/seed/${hostel.name}/400/250`}
-          alt={hostel.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-          data-ai-hint="hostel room"
-        />
+        <div className="aspect-[16/10] bg-muted/50 backdrop-blur-sm flex items-center justify-center">
+            {/* Image placeholder */}
+        </div>
         <Button
           size="icon"
           variant="secondary"
