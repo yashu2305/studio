@@ -14,14 +14,15 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
-      {
-        protocol: 'https',
-        hostname: 'api.qrserver.com',
-      },
-      {
+       {
         protocol: 'https',
         hostname: 'maps.googleapis.com',
       }
+    ],
+  },
+   devIndicators: {
+    allowedDevOrigins: [
+      "https://6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev"
     ],
   },
 };
