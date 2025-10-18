@@ -1,11 +1,13 @@
 
 "use client";
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, InfoWindow, Autocomplete } from '@react-google-maps/api';
 import { Loader2, Search, MapPin, Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+
 
 const containerStyle = {
   width: '100%',
@@ -27,6 +29,7 @@ const MapSearchPage = () => {
     libraries,
   });
 
+  const { toast } = useToast();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [center, setCenter] = useState(defaultCenter);
   const [places, setPlaces] = useState<google.maps.places.PlaceResult[]>([]);
@@ -55,9 +58,47 @@ const MapSearchPage = () => {
 
   const onMapLoad = useCallback((mapInstance: google.maps.Map) => {
     setMap(mapInstance);
-    // Perform an initial search around the default center
-    performSearch(mapInstance, defaultCenter);
-  }, [performSearch]);
+  }, []);
+
+  useEffect(() => {
+    if (map) {
+      // Try to get user's current location
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const userLocation = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            };
+            setCenter(userLocation);
+            map.panTo(userLocation);
+            map.setZoom(15);
+            performSearch(map, userLocation);
+            toast({
+              title: "Location Found",
+              description: "Showing places near your current location.",
+            });
+          },
+          () => {
+            // User denied or error occurred, use default location
+            toast({
+              title: "Location Access Denied",
+              description: "Using default location. You can search for a location manually.",
+            });
+            performSearch(map, defaultCenter);
+          }
+        );
+      } else {
+        // Geolocation not supported, use default
+         toast({
+              title: "Geolocation Not Supported",
+              description: "Using default location. You can search for a location manually.",
+            });
+        performSearch(map, defaultCenter);
+      }
+    }
+  }, [map, performSearch, toast]);
+
 
   const onAutocompleteLoad = useCallback((autocomplete: google.maps.places.Autocomplete) => {
     autocompleteRef.current = autocomplete;
