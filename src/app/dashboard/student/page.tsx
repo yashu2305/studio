@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -38,7 +37,6 @@ import {
     ChartTooltipContent,
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import RazorpayButton from "@/components/razorpay-button";
   
 
 const dashboardFeatures = [
@@ -138,6 +136,27 @@ const demoMenu = {
     Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
 }
 
+function PaymentDialog({ title, amount }: { title: string, amount: number }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full"><CreditCard className="mr-2"/>Pay ₹{amount}</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                <DialogTitle>{title}</DialogTitle>
+                <DialogDescription>
+                    Use your favorite payment app to scan the QR code and complete the payment.
+                </DialogDescription>
+                </DialogHeader>
+                <div className="flex items-center justify-center p-4">
+                    <Image src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=studentnest@example" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
+                </div>
+                <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function MenuDialog() {
     return (
@@ -403,7 +422,7 @@ export default function StudentDashboardPage() {
                         </div>
                     </CardContent>
                     <CardFooter className="flex flex-col gap-2">
-                        <RazorpayButton amount={8500} description="Hostel Fee" />
+                        <PaymentDialog title="Pay Hostel Fee" amount={8500} />
                         <Button variant="secondary" className="w-full">Download Invoice</Button>
                     </CardFooter>
                 </Card>
@@ -430,7 +449,7 @@ export default function StudentDashboardPage() {
                         </div>
                     </CardContent>
                     <CardFooter className="flex flex-col gap-2">
-                         <RazorpayButton amount={3500} description="Mess Fee" />
+                        <PaymentDialog title="Pay Mess Fee" amount={3500} />
                         <MenuDialog />
                     </CardFooter>
                 </Card>
@@ -464,5 +483,3 @@ export default function StudentDashboardPage() {
         </div>
     );
 }
-
-    

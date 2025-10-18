@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from "@/components/ui/toaster"
-import { InquiryProvider } from '@/context/inquiry-context';
 
 export const metadata: Metadata = {
-  title: 'NestEase',
+  title: 'Student Nest',
   description: 'Your one-stop solution for student relocation.',
 };
 
@@ -22,11 +21,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <InquiryProvider>
-          <AppLayout>
-            {children}
-          </AppLayout>
-        </InquiryProvider>
+        <AppLayout>
+          {children}
+        </AppLayout>
         <Toaster />
       </body>
     </html>

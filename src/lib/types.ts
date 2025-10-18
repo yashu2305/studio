@@ -1,4 +1,3 @@
-
 export interface Hostel {
   id: number;
   name: string;
@@ -11,7 +10,6 @@ export interface Hostel {
   isFavorited: boolean;
   safetyScore: number;
   type: string;
-  mess: boolean;
 }
 
 export interface Mess {
@@ -23,9 +21,4 @@ export interface Mess {
   imageUrl: string;
   isFavorited: boolean;
   price: number;
-}
-
-export interface User {
-  email: string;
-  role: 'student' | 'owner' | 'admin';
 }

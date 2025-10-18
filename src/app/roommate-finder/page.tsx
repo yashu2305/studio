@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -25,7 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, Users, Sparkles, Info, School, MessageCircle } from "lucide-react";
+import { Loader2, Users, Sparkles, Check, Info, School } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
@@ -37,18 +36,7 @@ import {
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea";
+} from "@/components/ui/tooltip"
 
 const questionnaireSchema = z.object({
   cleanliness: z.string().min(1, "Please select an option"),
@@ -69,38 +57,6 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
     if (levelLower === 'low') colorClasses = "bg-red-100 text-red-800 border-red-300";
 
     return <Badge variant="outline" className={colorClasses}>{level} Compatibility</Badge>
-}
-
-function ContactDialog({ roommateName }: { roommateName: string }) {
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>
-          <MessageCircle className="mr-2 h-4 w-4" /> Contact {roommateName.split(' ')[0]}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Send a message to {roommateName}</DialogTitle>
-          <DialogDescription>
-            Introduce yourself and see if you're a good fit!
-          </DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-            <Textarea
-              id="message"
-              placeholder={`Hi ${roommateName}, I saw your profile on Student Nest...`}
-              className="min-h-[120px]"
-            />
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="submit">Send Message</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
 }
 
 export default function RoommateFinderPage() {
@@ -304,7 +260,7 @@ export default function RoommateFinderPage() {
                 <Card key={index} className="overflow-hidden">
                     <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
                         <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
-                            <AvatarImage src={`https://picsum.photos/seed/roommate${index}/100/100`} data-ai-hint="student portrait" />
+                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student portrait" />
                             <AvatarFallback>{match.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
@@ -342,7 +298,7 @@ export default function RoommateFinderPage() {
                     </p>
                   </CardContent>
                   <CardFooter>
-                    <ContactDialog roommateName={match.name} />
+                    <Button><Check className="mr-2 h-4 w-4" /> Looks like a good match!</Button>
                   </CardFooter>
                 </Card>
               ))}

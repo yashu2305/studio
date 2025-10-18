@@ -1,10 +1,10 @@
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Download, Users, Star, Lightbulb, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, FileText } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
     ChartContainer,
     ChartTooltip,
@@ -30,9 +30,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useInquiries } from "@/context/inquiry-context";
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -56,13 +53,83 @@ const listings = [
     { name: "Orange City Living", occupancy: "100%", revenue: 120000, issues: 1, status: "Under Review" },
 ]
 
+const inquiries = [
+    { name: "Rahul Singh", message: "Is the single room still available for August?", time: "2 hours ago", hostel: "Vidarbha PG" },
+    { name: "Ananya Desai", message: "Do you provide a discount for a full year booking?", time: "1 day ago", hostel: "Sadar Scholars Den" }
+]
+
 const features = [
     { id: "bookings", title: "Booking Requests", icon: FileText, description: "Manage incoming student bookings." },
     { id: "customers", title: "Customer Management", icon: Users, description: "View tenants and send reminders." },
     { id: "reviews", title: "Reviews & Reputation", icon: Star, description: "Reply to reviews and track your score." },
     { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
     { id: "suggestions", title: "Suggestions & Tips", icon: Lightbulb, description: "Get AI-powered tips to improve." },
+    { id: "settings", title: "Settings", icon: Settings, description: "Update your profile and payment info." },
 ];
+
+function EditListingDialog({ listing }: { listing: typeof listings[0]}) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState(listing.name);
+    const [price, setPrice] = React.useState(listing.revenue);
+
+    const handleSaveChanges = () => {
+        // Here you would typically make an API call to save the changes.
+        // For this demo, we'll just log to the console.
+        console.log("Saving changes:", { name, price });
+        setOpen(false); // Close the dialog
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm"><Pencil className="mr-2"/>Edit</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit {listing.name}</DialogTitle>
+                    <DialogDescription>Update the details for your listing. Click save when you're done.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="name" className="text-right">Name</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3"/>
+                    </div>
+                     <div className="grid items-center grid-cols-4 gap-4">
+                        <Label htmlFor="price" className="text-right">Price/Month</Label>
+                        <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="col-span-3"/>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleSaveChanges}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function ViewListingDialog({ listingName }: { listingName: string}) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="secondary" size="sm"><Eye className="mr-2"/>View Details</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{listingName} - Details</DialogTitle>
+                </DialogHeader>
+                 <div className="text-sm text-muted-foreground">
+                    <p><strong>Occupancy:</strong> 92%</p>
+                    <p><strong>Monthly Revenue:</strong> ₹92,000</p>
+                    <p><strong>Status:</strong> Active</p>
+                    <p><strong>Open Issues:</strong> 0</p>
+                 </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function TransferDialog() {
     return (
@@ -117,7 +184,7 @@ function StatementsDialog() {
     )
 }
 
-function InquiryReplyDialog({inquiry}: {inquiry: any}) {
+function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -252,6 +319,19 @@ function SuggestionsDialog() {
         </Dialog>
     )
 }
+function SettingsDialog() {
+     return (
+        <Dialog>
+            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Settings className="text-primary"/>Settings</DialogTitle>
+                </DialogHeader>
+                <div className="py-4 text-muted-foreground">This is a placeholder for the Settings feature.</div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function getFeatureComponent(feature: any) {
     switch (feature.id) {
@@ -260,14 +340,13 @@ function getFeatureComponent(feature: any) {
         case 'reviews': return <ReviewsDialog />;
         case 'verification': return <VerificationDialog />;
         case 'suggestions': return <SuggestionsDialog />;
+        case 'settings': return <SettingsDialog />;
         default: return <Button variant="secondary" className="w-full">Manage</Button>;
     }
 }
 
 
 export default function OwnerDashboardPage() {
-    const { inquiries } = useInquiries();
-    
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8">
@@ -285,12 +364,10 @@ export default function OwnerDashboardPage() {
                                 <CardTitle className="flex items-center gap-2 font-headline"><BedDouble className="text-primary"/> My Listings</CardTitle>
                                 <CardDescription>Manage your hostel properties and view their performance.</CardDescription>
                             </div>
-                            <Link href="/dashboard/owner/listings">
-                                <Button size="sm"><PlusCircle className="mr-2"/>Manage Listings</Button>
-                            </Link>
+                            <Button size="sm"><PlusCircle className="mr-2"/>Add New Listing</Button>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {listings.slice(0,2).map(listing => (
+                            {listings.map(listing => (
                                 <div key={listing.name} className="p-4 border rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                     <div>
                                         <div className="flex items-center gap-3">
@@ -302,6 +379,10 @@ export default function OwnerDashboardPage() {
                                             <span>Revenue: <span className="font-medium text-foreground">₹{listing.revenue}/mo</span></span>
                                             <span>Open Issues: <span className="font-medium text-foreground">{listing.issues}</span></span>
                                         </div>
+                                    </div>
+                                    <div className="flex gap-2 self-end sm:self-center">
+                                        <EditListingDialog listing={listing} />
+                                        <ViewListingDialog listingName={listing.name} />
                                     </div>
                                 </div>
                             ))}
@@ -396,10 +477,10 @@ export default function OwnerDashboardPage() {
                              <CardDescription>Respond to the latest messages from potential tenants.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {inquiries.length > 0 ? inquiries.map((inquiry, i) => (
+                            {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
-                                        <AvatarImage src={`https://picsum.photos/seed/inquiry${i}/100/100`} alt="student photo" data-ai-hint="student photo"/>
+                                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student photo"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
@@ -417,9 +498,7 @@ export default function OwnerDashboardPage() {
                                         </div>
                                     </div>
                                 </div>
-                            )) : (
-                                <p className="text-sm text-muted-foreground text-center">No new inquiries.</p>
-                            )}
+                            ))}
                         </CardContent>
                         <CardFooter>
                             <Button variant="secondary" className="w-full">View All Inquiries</Button>

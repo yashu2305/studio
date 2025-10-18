@@ -1,9 +1,8 @@
-
 "use client"
 
 import * as React from "react"
 import Image from "next/image"
-import { Heart, Star, Shield, MapPin, BedDouble, Utensils, Vegan, Drumstick } from "lucide-react"
+import { Heart, Star, Shield, MapPin, BedDouble, Users, Utensils, Vegan, Drumstick, MessageCircle } from "lucide-react"
 
 import {
   Card,
@@ -15,7 +14,8 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { hostels as allHostels, messes as allMesses } from "@/lib/data"
+import { Separator } from "@/components/ui/separator"
+import { hostels, messes } from "@/lib/data"
 import type { Hostel, Mess } from "@/lib/types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -37,10 +37,15 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
 function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (id: number) => void }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
-       <CardHeader className="p-0 relative">
-        <div className="aspect-[16/10] bg-muted flex items-center justify-center">
-            {/* Blank space where image used to be */}
-        </div>
+      <CardHeader className="p-0 relative">
+        <Image
+          src={hostel.imageUrl}
+          alt={hostel.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+          data-ai-hint="hostel exterior"
+        />
         <Button
           size="icon"
           variant="secondary"
@@ -114,8 +119,8 @@ function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: numbe
 }
 
 export default function FavoritesPage() {
-  const [favoriteHostels, setFavoriteHostels] = React.useState(allHostels.filter(h => h.isFavorited));
-  const [favoriteMesses, setFavoriteMesses] = React.useState(allMesses.filter(m => m.isFavorited));
+  const [favoriteHostels, setFavoriteHostels] = React.useState(hostels.filter(h => h.isFavorited));
+  const [favoriteMesses, setFavoriteMesses] = React.useState(messes.filter(m => m.isFavorited));
 
   const handleRemoveHostel = (id: number) => {
     setFavoriteHostels(prev => prev.filter(h => h.id !== id));
