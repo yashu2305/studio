@@ -16,6 +16,7 @@ import {
   BarChart2,
   Shield,
   Menu,
+  Map,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -40,6 +41,7 @@ const studentMenuItems = [
   { href: "/dashboard/student", label: "Dashboard", icon: LayoutDashboard },
   { href: "/hostel-search", label: "Hostel Search", icon: Home },
   { href: "/messes", label: "Mess Search", icon: Utensils },
+  { href: "/map-search", label: "Map Search", icon: Map },
   { href: "/roommate-finder", label: "Roommate Match", icon: Users },
   { href: "/bundles", label: "Relocation Bundles", icon: Package },
   { href: "/favorites", label: "My Favorites", icon: Heart },
