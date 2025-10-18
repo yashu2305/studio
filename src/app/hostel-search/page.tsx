@@ -8,10 +8,10 @@ import {
   Heart,
   MessageCircle,
   Shield,
-  DollarSign,
   MapPin,
   BedDouble,
   Users,
+  Loader2,
 } from "lucide-react"
 
 import {
@@ -24,8 +24,6 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -38,8 +36,13 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
-import type { Hostel } from "@/lib/types"
-import { hostels as allHostels } from "@/lib/data"
+import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
+
+const mapContainerStyle = {
+  width: '100%',
+  height: '100%',
+  borderRadius: '0.5rem',
+};
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -48,10 +51,11 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
         <Star
           key={i}
           className={`w-4 h-4 ${
-            i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
+            i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
           }`}
         />
       ))}
+      <span className="ml-2 text-xs text-muted-foreground">({rating?.toFixed(1)})</span>
     </div>
   )
 }
@@ -100,20 +104,26 @@ function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
   )
 }
 
-function HostelCard({ hostel }: { hostel: Hostel }) {
-  const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
+function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
+  const [isFavorited, setIsFavorited] = React.useState(false)
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <Image
-          src={hostel.imageUrl}
-          alt={hostel.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-          data-ai-hint="hostel room"
-        />
+        <div className="w-full h-48 bg-muted flex items-center justify-center">
+            {hostel.photos?.[0] ? (
+                <Image
+                    src={hostel.photos[0].getUrl({ maxWidth: 400, maxHeight: 250 })}
+                    alt={hostel.name || "Hostel image"}
+                    width={400}
+                    height={250}
+                    className="w-full h-48 object-cover"
+                    unoptimized // Necessary for Google Photos URLs
+                />
+            ) : (
+                <BedDouble className="w-16 h-16 text-muted-foreground" />
+            )}
+        </div>
         <Button
           size="icon"
           variant="secondary"
@@ -129,139 +139,157 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
         </Button>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <div className="flex justify-between items-start">
-          <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
-          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
-            <Shield className="h-3 w-3" />
-            {hostel.safetyScore}/10
-          </Badge>
-        </div>
+        <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
         <CardDescription className="flex items-center text-sm gap-1 mb-2">
-          <MapPin className="w-4 h-4" /> {hostel.area}, {hostel.city}
+          <MapPin className="w-4 h-4" /> {hostel.vicinity}
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
-          <StarRating rating={hostel.rating} />
-          <p className="text-lg font-semibold font-headline text-primary">
-            ₹{hostel.price}
-            <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
-          </p>
-        </div>
-        <div className="flex items-center text-sm text-muted-foreground gap-4">
-          <div className="flex items-center gap-1">
-            <BedDouble className="w-4 h-4" />
-            <span>{hostel.type}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Users className="w-4 h-4" />
-            <span>For {hostel.gender}</span>
-          </div>
+          {hostel.rating && <StarRating rating={hostel.rating} />}
+          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
+            <Shield className="h-3 w-3" />
+            {hostel.rating?.toFixed(1) || 'N/A'}
+          </Badge>
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog hostelName={hostel.name} />
+        <ContactOwnerDialog hostelName={hostel.name!} />
         <Button size="sm">View Details</Button>
       </CardFooter>
     </Card>
   )
 }
 
+const libraries: "places"[] = ["places"];
+
 export default function HostelSearchPage() {
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [priceRange, setPriceRange] = React.useState([20000]);
-  const [gender, setGender] = React.useState("any");
-  const [filteredHostels, setFilteredHostels] = React.useState(allHostels);
+  const [searchTerm, setSearchTerm] = React.useState("hostels in Nagpur");
+  const [hostels, setHostels] = React.useState<google.maps.places.PlaceResult[]>([]);
+  const [map, setMap] = React.useState<google.maps.Map | null>(null);
+  const [center, setCenter] = React.useState({ lat: 21.1458, lng: 79.0882 });
+  const [loading, setLoading] = React.useState(false);
+  const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
+
+  const onMapLoad = React.useCallback(function callback(map) {
+    setMap(map);
+  }, []);
+
+  const performSearch = React.useCallback(() => {
+    if (!map || !searchTerm) return;
+    setLoading(true);
+    
+    const request = {
+        query: searchTerm,
+        fields: ['name', 'geometry', 'rating', 'vicinity', 'photos', 'place_id'],
+    };
+
+    const service = new google.maps.places.PlacesService(map);
+    service.textSearch(request, (results, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+            setHostels(results);
+            if (results[0]?.geometry?.location) {
+                map.panTo(results[0].geometry.location);
+            }
+        }
+        setLoading(false);
+    });
+  }, [map, searchTerm]);
 
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      const hostels = allHostels.filter(hostel => {
-          const searchTermLower = searchTerm.toLowerCase();
-          const matchesSearchTerm = searchTermLower === '' || 
-              hostel.name.toLowerCase().includes(searchTermLower) ||
-              hostel.city.toLowerCase().includes(searchTermLower) ||
-              hostel.area.toLowerCase().includes(searchTermLower);
+    if(map) {
+        performSearch();
+    }
+  }, [map, performSearch]);
 
-          const matchesPrice = hostel.price <= priceRange[0];
-
-          const matchesGender = gender === 'any' || hostel.gender.toLowerCase() === gender;
-
-          return matchesSearchTerm && matchesPrice && matchesGender;
-      });
-      setFilteredHostels(hostels);
-    }, 300); // Debounce search
-    
-    return () => clearTimeout(timer);
-  }, [searchTerm, priceRange, gender]);
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    performSearch();
+  };
 
   return (
-    <div className="w-full">
-      <header className="bg-card border-b p-6 md:p-8">
-        <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
-        <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
-        
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
-          <div className="relative col-span-1 md:col-span-2 lg:col-span-1">
-            <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
-            <Input 
-              id="city-search" 
-              type="text" 
-              placeholder="e.g., 'Nagpur' or 'Shanti Niketan'" 
-              className="pl-10" 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
-          </div>
+    <LoadScript
+        googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
+        libraries={libraries}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
+        <div className="flex flex-col">
+          <header className="bg-card border-b p-6">
+            <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
+            <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
+            
+            <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
+              <div className="relative flex-grow">
+                <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
+                <Input 
+                  id="city-search" 
+                  type="text" 
+                  placeholder="e.g., 'hostels in Nagpur'" 
+                  className="pl-10" 
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
+              </div>
+              <Button type="submit" disabled={loading}>
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
+              </Button>
+            </form>
+          </header>
           
-          <div>
-            <Label>Max Price: <span className="font-bold text-primary">₹{priceRange[0]}</span></Label>
-            <Slider
-              defaultValue={priceRange}
-              max={20000}
-              step={1000}
-              onValueChange={setPriceRange}
-            />
-          </div>
-
-          <div>
-            <Label>Gender</Label>
-            <RadioGroup value={gender} onValueChange={setGender} className="flex items-center gap-4 mt-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="any" id="r-any" />
-                <Label htmlFor="r-any">Any</Label>
+          <main className="flex-1 overflow-y-auto p-6">
+            <h2 className="text-2xl font-headline font-semibold mb-4">
+              Showing {hostels.length} Results for "{searchTerm}"
+            </h2>
+            {loading ? (
+                <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                </div>
+            ) : hostels.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {hostels.map((hostel) => (
+                  <HostelCard key={hostel.place_id} hostel={hostel} />
+                ))}
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="male" id="r-male" />
-                <Label htmlFor="r-male">Male</Label>
+            ) : (
+              <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try adjusting your search filters to find what you're looking for.
+                </p>
               </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="female" id="r-female" />
-                <Label htmlFor="r-female">Female</Label>
-              </div>
-            </RadioGroup>
-          </div>
+            )}
+          </main>
         </div>
-      </header>
-      
-      <main className="p-6 md:p-8">
-        <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {filteredHostels.length} Results
-        </h2>
-        {filteredHostels.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredHostels.map((hostel) => (
-              <HostelCard key={hostel.id} hostel={hostel} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-            <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try adjusting your search filters to find what you're looking for.
-            </p>
-          </div>
-        )}
-      </main>
-    </div>
+        <div className="hidden lg:block h-full w-full">
+            <GoogleMap
+                mapContainerStyle={mapContainerStyle}
+                center={center}
+                zoom={12}
+                onLoad={onMapLoad}
+            >
+                {hostels.map(place => (
+                    <Marker 
+                        key={place.place_id} 
+                        position={place.geometry!.location!}
+                        onClick={() => setSelectedPlace(place)}
+                    />
+                ))}
+
+                {selectedPlace && (
+                    <InfoWindow
+                        position={selectedPlace.geometry!.location!}
+                        onCloseClick={() => setSelectedPlace(null)}
+                    >
+                        <div className="max-w-xs">
+                            <h4 className="font-bold text-md">{selectedPlace.name}</h4>
+                            <p className="text-sm text-muted-foreground">{selectedPlace.vicinity}</p>
+                            {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
+                        </div>
+                    </InfoWindow>
+                )}
+            </GoogleMap>
+        </div>
+      </div>
+    </LoadScript>
   )
 }

@@ -10,6 +10,8 @@ import {
   Utensils,
   Vegan,
   Drumstick,
+  Loader2,
+  MapPin,
 } from "lucide-react"
 
 import {
@@ -21,10 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { messes as allMesses } from "@/lib/data"
-import type { Mess } from "@/lib/types"
 import {
   Dialog,
   DialogContent,
@@ -36,7 +35,13 @@ import {
   DialogClose
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Slider } from "@/components/ui/slider"
+import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
+
+const mapContainerStyle = {
+  width: '100%',
+  height: '100%',
+  borderRadius: '0.5rem',
+};
 
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
@@ -46,10 +51,11 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
         <Star
           key={i}
           className={`w-4 h-4 ${
-            i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
+            i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
           }`}
         />
       ))}
+      <span className="ml-2 text-xs text-muted-foreground">({rating?.toFixed(1)})</span>
     </div>
   )
 }
@@ -98,33 +104,33 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
     )
   }
 
-function MessCard({ mess }: { mess: Mess }) {
-  const [isFavorited, setIsFavorited] = React.useState(mess.isFavorited)
+function MessCard({ mess }: { mess: google.maps.places.PlaceResult }) {
+  const [isFavorited, setIsFavorited] = React.useState(false)
 
-  const MessTypeIcon = ({ type }: { type: Mess["type"] }) => {
-    switch (type) {
-      case "Veg":
-        return <Vegan className="w-4 h-4 text-green-600" />
-      case "Non-Veg":
-        return <Drumstick className="w-4 h-4 text-red-600" />
-      case "Both":
-        return <Utensils className="w-4 h-4 text-orange-600" />
-      default:
-        return null
+  const MessTypeIcon = ({ types }: { types?: string[] }) => {
+    if (types?.includes('restaurant')) {
+      return <Utensils className="w-4 h-4 text-orange-600" />
     }
+    return <Utensils className="w-4 h-4 text-orange-600" />
   }
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
-        <Image
-          src={mess.imageUrl}
-          alt={mess.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-          data-ai-hint="indian food"
-        />
+        <div className="w-full h-48 bg-muted flex items-center justify-center">
+            {mess.photos?.[0] ? (
+                 <Image
+                    src={mess.photos[0].getUrl({ maxWidth: 400, maxHeight: 250 })}
+                    alt={mess.name || "Mess image"}
+                    width={400}
+                    height={250}
+                    className="w-full h-48 object-cover"
+                    unoptimized // Necessary for Google Photos URLs
+                />
+            ) : (
+                <Utensils className="w-16 h-16 text-muted-foreground" />
+            )}
+        </div>
         <Button
           size="icon"
           variant="secondary"
@@ -140,120 +146,155 @@ function MessCard({ mess }: { mess: Mess }) {
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-lg font-headline mb-1">{mess.name}</CardTitle>
-        <CardDescription className="text-sm mb-2">
-          {mess.distance}km away
+        <CardDescription className="text-sm mb-2 flex items-center gap-1">
+          <MapPin className="h-4 w-4"/> {mess.vicinity}
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
-          <StarRating rating={mess.rating} />
-          <p className="text-lg font-semibold font-headline text-primary">
-            ₹{mess.price}
-            <span className="text-xs font-body text-muted-foreground font-normal">/month</span>
-          </p>
+          {mess.rating && <StarRating rating={mess.rating} />}
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MessTypeIcon type={mess.type} />
-          <span>{mess.type}</span>
+          <MessTypeIcon types={mess.types} />
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog messName={mess.name} />
+        <ContactOwnerDialog messName={mess.name!} />
         <Button size="sm">Subscribe</Button>
       </CardFooter>
     </Card>
   )
 }
 
+const libraries: "places"[] = ["places"];
+
 export default function MessSearchPage() {
-    const [messes, setMesses] = React.useState(allMesses);
-    const [distance, setDistance] = React.useState([10]);
-    const [diet, setDiet] = React.useState({ veg: false, nonVeg: false });
-    const [rating, setRating] = React.useState(0);
-
-    const handleSearch = () => {
-        const filteredMesses = allMesses.filter(mess => {
-            const matchesDistance = mess.distance <= distance[0];
-            const matchesRating = mess.rating >= rating;
-
-            const selectedDiets: (Mess['type'])[] = [];
-            if(diet.veg) selectedDiets.push('Veg', 'Both');
-            if(diet.nonVeg) selectedDiets.push('Non-Veg', 'Both');
-            
-            const matchesDiet = selectedDiets.length === 0 || selectedDiets.includes(mess.type);
-            
-            return matchesDistance && matchesRating && matchesDiet;
-        });
-        setMesses(filteredMesses);
+    const [searchTerm, setSearchTerm] = React.useState("mess services in Nagpur");
+    const [messes, setMesses] = React.useState<google.maps.places.PlaceResult[]>([]);
+    const [map, setMap] = React.useState<google.maps.Map | null>(null);
+    const [center, setCenter] = React.useState({ lat: 21.1458, lng: 79.0882 });
+    const [loading, setLoading] = React.useState(false);
+    const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
+  
+    const onMapLoad = React.useCallback(function callback(map) {
+      setMap(map);
+    }, []);
+  
+    const performSearch = React.useCallback(() => {
+      if (!map || !searchTerm) return;
+      setLoading(true);
+      
+      const request = {
+          query: searchTerm,
+          fields: ['name', 'geometry', 'rating', 'vicinity', 'photos', 'place_id'],
+      };
+  
+      const service = new google.maps.places.PlacesService(map);
+      service.textSearch(request, (results, status) => {
+          if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+              setMesses(results);
+              if (results[0]?.geometry?.location) {
+                  map.panTo(results[0].geometry.location);
+              }
+          }
+          setLoading(false);
+      });
+    }, [map, searchTerm]);
+  
+    React.useEffect(() => {
+      if(map) {
+          performSearch();
+      }
+    }, [map, performSearch]);
+  
+    const handleSearch = (e: React.FormEvent) => {
+      e.preventDefault();
+      performSearch();
     };
 
-    const handleDietChange = (type: 'veg' | 'nonVeg') => {
-        setDiet(prev => ({...prev, [type]: !prev[type]}));
-    }
-
   return (
-    <div className="w-full">
-      <header className="bg-card border-b p-6 md:p-8">
-        <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Daily Meals</h1>
-        <p className="text-muted-foreground mt-2">Search for mess and tiffin services near you.</p>
+     <LoadScript
+        googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
+        libraries={libraries}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
+        <div className="flex flex-col">
+            <header className="bg-card border-b p-6">
+                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Daily Meals</h1>
+                <p className="text-muted-foreground mt-2">Search for mess and tiffin services near you.</p>
 
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-            <div>
-              <Label>Dietary Preference</Label>
-              <div className="flex items-center gap-4 mt-2">
-                <div className="flex items-center space-x-2">
-                    <Checkbox id="veg" checked={diet.veg} onCheckedChange={() => handleDietChange('veg')} />
-                    <Label htmlFor="veg">Veg</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <Checkbox id="non-veg" checked={diet.nonVeg} onCheckedChange={() => handleDietChange('nonVeg')} />
-                    <Label htmlFor="non-veg">Non-Veg</Label>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <Label>Max Distance: <span className="font-bold text-primary">{distance[0]} km</span></Label>
-              <Slider
-                value={distance}
-                max={10}
-                step={0.5}
-                onValueChange={setDistance}
-              />
-            </div>
-            
-            <div>
-              <Label>Minimum Rating</Label>
-              <div className="flex gap-1 mt-2">
-                {[1,2,3,4,5].map(r => 
-                    <Button 
-                        key={r} 
-                        variant={rating === r ? "default" : "outline"} 
-                        size="icon" 
-                        className="h-8 w-8"
-                        onClick={() => setRating(r === rating ? 0 : r)}
-                    >
-                        <Star className="h-4 w-4"/>
+                <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
+                    <div className="relative flex-grow">
+                        <Label htmlFor="mess-search">Location or Mess Name</Label>
+                        <Input 
+                            id="mess-search" 
+                            type="text" 
+                            placeholder="e.g., 'messes near VNIT'" 
+                            className="pl-10" 
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <Button type="submit" disabled={loading}>
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
                     </Button>
+                </form>
+            </header>
+
+            <main className="flex-1 overflow-y-auto p-6">
+                <h2 className="text-2xl font-headline font-semibold mb-4">
+                Showing {messes.length} Results for "{searchTerm}"
+                </h2>
+                {loading ? (
+                    <div className="flex items-center justify-center h-full">
+                        <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                    </div>
+                ) : messes.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {messes.map((mess) => (
+                            <MessCard key={mess.place_id} mess={mess} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                        <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                        <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                        Try a different search query.
+                        </p>
+                    </div>
                 )}
-              </div>
-            </div>
-
-            <Button className="w-full" onClick={handleSearch}>
-                <Search className="mr-2 h-4 w-4" />
-                Search Messes
-            </Button>
+            </main>
         </div>
-      </header>
+        <div className="hidden lg:block h-full w-full">
+            <GoogleMap
+                mapContainerStyle={mapContainerStyle}
+                center={center}
+                zoom={12}
+                onLoad={onMapLoad}
+            >
+                {messes.map(place => (
+                    <Marker 
+                        key={place.place_id} 
+                        position={place.geometry!.location!}
+                        onClick={() => setSelectedPlace(place)}
+                    />
+                ))}
 
-      <main className="p-6 md:p-8">
-        <h2 className="text-2xl font-headline font-semibold mb-4">
-          Showing {messes.length} Results
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {messes.map((mess) => (
-            <MessCard key={mess.id} mess={mess} />
-          ))}
+                {selectedPlace && (
+                    <InfoWindow
+                        position={selectedPlace.geometry!.location!}
+                        onCloseClick={() => setSelectedPlace(null)}
+                    >
+                        <div className="max-w-xs">
+                            <h4 className="font-bold text-md">{selectedPlace.name}</h4>
+                            <p className="text-sm text-muted-foreground">{selectedPlace.vicinity}</p>
+                            {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
+                        </div>
+                    </InfoWindow>
+                )}
+            </GoogleMap>
         </div>
-      </main>
-    </div>
+      </div>
+    </LoadScript>
   )
 }
