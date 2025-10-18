@@ -5,7 +5,6 @@ import React, { useState, useRef, useCallback } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, InfoWindow, Autocomplete } from '@react-google-maps/api';
 import { Loader2, Search, MapPin, Star } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const containerStyle = {
@@ -35,11 +34,30 @@ const MapSearchPage = () => {
   
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
 
+  const performSearch = useCallback((mapInstance: google.maps.Map | null, location: google.maps.LatLng | google.maps.LatLngLiteral) => {
+    if (!mapInstance) return;
+
+    const service = new google.maps.places.PlacesService(mapInstance);
+    const request: google.maps.places.PlaceSearchRequest = {
+      location: location,
+      rankBy: google.maps.places.RankBy.DISTANCE, // Rank by distance from the location
+      keyword: 'hostel OR "student housing" OR pg OR mess OR canteen OR "tiffin service"', // Combine keywords
+    };
+
+    service.nearbySearch(request, (results, status) => {
+      if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+        setPlaces(results);
+      } else {
+        setPlaces([]);
+      }
+    });
+  }, []);
+
   const onMapLoad = useCallback((mapInstance: google.maps.Map) => {
     setMap(mapInstance);
     // Perform an initial search around the default center
     performSearch(mapInstance, defaultCenter);
-  }, []);
+  }, [performSearch]);
 
   const onAutocompleteLoad = useCallback((autocomplete: google.maps.places.Autocomplete) => {
     autocompleteRef.current = autocomplete;
@@ -54,44 +72,13 @@ const MapSearchPage = () => {
           lng: place.geometry.location.lng(),
         };
         setCenter(newCenter);
-        map?.panTo(newCenter);
-        map?.setZoom(14);
-        performSearch(map, newCenter);
+        if (map) {
+          map.panTo(newCenter);
+          map.setZoom(15);
+          performSearch(map, newCenter);
+        }
       }
     }
-  };
-
-  const performSearch = (mapInstance: google.maps.Map | null, location: google.maps.LatLngLiteral) => {
-    if (!mapInstance) return;
-    
-    const service = new google.maps.places.PlacesService(mapInstance);
-    const keywords = ["hostel", "student housing", "pg", "mess", "canteen", "tiffin service"];
-
-    const requests = keywords.map(keyword => ({
-      location,
-      radius: 5000, // 5km radius
-      keyword,
-    }));
-
-    setPlaces([]); // Clear previous results
-    
-    let allResults: google.maps.places.PlaceResult[] = [];
-    let requestsCompleted = 0;
-
-    requests.forEach(request => {
-      service.nearbySearch(request, (results, status) => {
-        requestsCompleted++;
-        if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-          allResults = [...allResults, ...results];
-        }
-        
-        // After all requests are done, de-duplicate and set state
-        if (requestsCompleted === requests.length) {
-          const uniqueResults = Array.from(new Map(allResults.map(item => [item.place_id, item])).values());
-          setPlaces(uniqueResults);
-        }
-      });
-    });
   };
 
   const onUnmount = useCallback(() => {
