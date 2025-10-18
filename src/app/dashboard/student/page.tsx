@@ -150,7 +150,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <Image src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=studentnest@example" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
+                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>
