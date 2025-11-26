@@ -1,6 +1,5 @@
-import type {NextConfig} from 'next';
 
-const nextConfig: NextConfig = {
+const nextConfig = {
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
@@ -21,14 +20,12 @@ const nextConfig: NextConfig = {
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
-      }
+      },
     ],
   },
   experimental: {
-    allowedDevOrigins: [
-      'https://6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev',
-    ],
-  },
+    allowedDevOrigins: ["6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev"]
+  }
 };
 
 export default nextConfig;
