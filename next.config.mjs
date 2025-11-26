@@ -1,5 +1,7 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type {NextConfig} from 'next';
+
+const nextConfig: NextConfig = {
+  /* config options here */
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -14,15 +16,17 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
-       {
+      {
         protocol: 'https',
-        hostname: 'maps.googleapis.com',
+        hostname: 'picsum.photos',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
-   devIndicators: {
+  experimental: {
     allowedDevOrigins: [
-      "https://6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev"
+      'https://6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev',
     ],
   },
 };
