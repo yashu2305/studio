@@ -1,30 +1,30 @@
 {
   "hero": {
-    "src": "https://placehold.co/600x400/FFFFFF/FFFFFF.png",
+    "src": "https://placehold.co/600x400/FFFFFF/64748b.png?text=Demo+Hero+Image",
     "width": 600,
     "height": 400,
     "alt": "Hero"
   },
   "hostel": {
-    "src": "https://placehold.co/400x250/FFFFFF/FFFFFF.png",
+    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Hostel+Demo",
     "width": 400,
     "height": 250,
     "alt": "Hostel"
   },
   "mess": {
-    "src": "https://placehold.co/400x250/FFFFFF/FFFFFF.png",
+    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Mess+Demo",
     "width": 400,
     "height": 250,
     "alt": "Mess"
   },
   "avatar": {
-    "src": "https://placehold.co/100x100/FFFFFF/FFFFFF.png",
+    "src": "https://placehold.co/100x100/FFFFFF/64748b.png?text=User",
     "width": 100,
     "height": 100,
     "alt": "User"
   },
   "qrCode": {
-    "src": "https://placehold.co/250x250/FFFFFF/FFFFFF.png",
+    "src": "https://placehold.co/250x250/FFFFFF/64748b.png?text=QR+Code",
     "width": 250,
     "height": 250,
     "alt": "QR Code"

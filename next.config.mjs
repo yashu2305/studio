@@ -1,6 +1,5 @@
-
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -12,20 +11,19 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
       },
       {
         protocol: 'https',
         hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**',
       },
     ],
   },
   experimental: {
-    allowedDevOrigins: ["6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev"]
-  }
+    // Whitelist the Cloud Workstations origin for development to fix CORS errors
+    allowedDevOrigins: [
+      '6000-firebase-studio-1753855957487.cluster-ys234awlzbhwoxmkkse6qo3fz6.cloudworkstations.dev',
+    ],
+  },
 };
 
 export default nextConfig;
