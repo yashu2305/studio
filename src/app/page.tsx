@@ -5,6 +5,7 @@ import Image from "next/image"
 import { ArrowRight, Bird, Home, Utensils, Users, Package } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const features = [
   {
@@ -67,12 +68,12 @@ export default function WelcomePage() {
               </div>
               <div className="relative">
                 <Image
-                    src="https://picsum.photos/seed/students/600/400"
-                    width="600"
-                    height="400"
-                    alt="Hero"
+                    src={placeholderImages.hero.src}
+                    width={placeholderImages.hero.width}
+                    height={placeholderImages.hero.height}
+                    alt={placeholderImages.hero.alt}
                     className="mx-auto aspect-video overflow-hidden rounded-xl object-cover animate-float"
-                    data-ai-hint="happy students studying"
+                    data-ai-hint="white background"
                 />
                 <div className="absolute -bottom-4 -left-4 w-40 h-40 bg-secondary/50 rounded-full blur-2xl animate-spin-slow -z-10"></div>
                 <div className="absolute -top-4 -right-4 w-40 h-40 bg-primary/20 rounded-full blur-2xl animate-spin-slow animation-delay-4000 -z-10"></div>

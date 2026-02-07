@@ -37,6 +37,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const questionnaireSchema = z.object({
   cleanliness: z.string().min(1, "Please select an option"),
@@ -260,7 +261,7 @@ export default function RoommateFinderPage() {
                 <Card key={index} className="overflow-hidden">
                     <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
                         <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
-                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student portrait" />
+                            <AvatarImage src={placeholderImages.avatar.src} data-ai-hint="white background" />
                             <AvatarFallback>{match.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>

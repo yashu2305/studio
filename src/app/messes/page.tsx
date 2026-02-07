@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const mapContainerStyle = {
   width: '100%',
@@ -118,18 +119,14 @@ function MessCard({ mess }: { mess: google.maps.places.PlaceResult }) {
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
         <div className="w-full h-48 bg-muted flex items-center justify-center">
-            {mess.photos?.[0] ? (
-                 <Image
-                    src={mess.photos[0].getUrl({ maxWidth: 400, maxHeight: 250 })}
-                    alt={mess.name || "Mess image"}
-                    width={400}
-                    height={250}
-                    className="w-full h-48 object-cover"
-                    unoptimized // Necessary for Google Photos URLs
-                />
-            ) : (
-                <Utensils className="w-16 h-16 text-muted-foreground" />
-            )}
+            <Image
+                src={placeholderImages.mess.src}
+                alt={mess.name || "Mess image"}
+                width={placeholderImages.mess.width}
+                height={placeholderImages.mess.height}
+                className="w-full h-48 object-cover"
+                data-ai-hint="white background"
+            />
         </div>
         <Button
           size="icon"
@@ -174,7 +171,7 @@ export default function MessSearchPage() {
     const [loading, setLoading] = React.useState(false);
     const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
   
-    const onMapLoad = React.useCallback(function callback(map) {
+    const onMapLoad = React.useCallback(function callback(map: google.maps.Map) {
       setMap(map);
     }, []);
   

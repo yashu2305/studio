@@ -18,6 +18,7 @@ import { Separator } from "@/components/ui/separator"
 import { hostels, messes } from "@/lib/data"
 import type { Hostel, Mess } from "@/lib/types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -39,12 +40,12 @@ function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (i
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
       <CardHeader className="p-0 relative">
         <Image
-          src={hostel.imageUrl}
+          src={placeholderImages.hostel.src}
           alt={hostel.name}
-          width={400}
-          height={250}
+          width={placeholderImages.hostel.width}
+          height={placeholderImages.hostel.height}
           className="w-full h-48 object-cover"
-          data-ai-hint="hostel exterior"
+          data-ai-hint="white background"
         />
         <Button
           size="icon"
@@ -94,7 +95,14 @@ function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: numbe
     return (
         <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
             <CardHeader className="p-0 relative">
-                <Image src={mess.imageUrl} alt={mess.name} width={400} height={250} className="w-full h-48 object-cover" data-ai-hint="delicious meal"/>
+                <Image 
+                    src={placeholderImages.mess.src} 
+                    alt={mess.name} 
+                    width={placeholderImages.mess.width} 
+                    height={placeholderImages.mess.height} 
+                    className="w-full h-48 object-cover" 
+                    data-ai-hint="white background"
+                />
                 <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm" onClick={() => onRemove(mess.id)}>
                     <Heart className="w-4 h-4 text-red-500 fill-red-500" />
                 </Button>

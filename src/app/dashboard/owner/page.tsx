@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -480,7 +481,7 @@ export default function OwnerDashboardPage() {
                             {inquiries.map((inquiry, i) => (
                                 <div key={i} className="flex gap-3">
                                     <Avatar>
-                                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="student photo"/>
+                                        <AvatarImage src={placeholderImages.avatar.src} data-ai-hint="white background"/>
                                         <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">

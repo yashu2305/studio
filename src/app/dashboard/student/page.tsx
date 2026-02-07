@@ -37,7 +37,7 @@ import {
     ChartTooltipContent,
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-  
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const dashboardFeatures = [
     {
@@ -150,7 +150,13 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
-                    <Image src="https://placehold.co/250x250.png" width="250" height="250" alt="QR Code" data-ai-hint="qr code"/>
+                    <Image 
+                        src={placeholderImages.qrCode.src} 
+                        width={placeholderImages.qrCode.width} 
+                        height={placeholderImages.qrCode.height} 
+                        alt={placeholderImages.qrCode.alt} 
+                        data-ai-hint="white background"
+                    />
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
             </DialogContent>
