@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -41,7 +40,8 @@ import {
 } from "@/components/ui/dialog"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
-import placeholderImages from "@/app/lib/placeholder-images.json"
+import { hostels as localHostels } from "@/lib/data"
+import type { Hostel } from "@/lib/types"
 
 const mapContainerStyle = {
   width: '100%',
@@ -109,7 +109,59 @@ function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
   )
 }
 
-function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
+function LocalHostelCard({ hostel }: { hostel: Hostel }) {
+  const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
+
+  return (
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
+      <CardHeader className="p-0 relative">
+        <Image
+          src={hostel.imageUrl}
+          alt={hostel.name}
+          width={400}
+          height={250}
+          className="w-full h-48 object-cover"
+        />
+        <Button
+          size="icon"
+          variant="secondary"
+          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
+          onClick={() => setIsFavorited(!isFavorited)}
+          aria-label="Save to favorites"
+        >
+          <Heart
+            className={`w-4 h-4 transition-all ${
+              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
+            }`}
+          />
+        </Button>
+      </CardHeader>
+      <CardContent className="p-4 flex-grow">
+        <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
+        <CardDescription className="flex items-center text-sm gap-1 mb-2">
+          <MapPin className="w-4 h-4" /> {hostel.area}, {hostel.city}
+        </CardDescription>
+        <div className="flex justify-between items-center mb-4">
+          <StarRating rating={hostel.rating} />
+          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
+            <Shield className="h-3 w-3" />
+            {hostel.safetyScore}/10
+          </Badge>
+        </div>
+        <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-muted-foreground">{hostel.type}</span>
+            <span className="font-bold text-primary">₹{hostel.price}/mo</span>
+        </div>
+      </CardContent>
+      <CardFooter className="p-4 pt-0 flex justify-between">
+        <ContactOwnerDialog hostelName={hostel.name} />
+        <Button size="sm">View Details</Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
+function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
   const [isFavorited, setIsFavorited] = React.useState(false)
 
   return (
@@ -117,7 +169,7 @@ function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
       <CardHeader className="p-0 relative">
         <div className="w-full h-48 bg-muted flex items-center justify-center">
             <Image
-                src={placeholderImages.hostel?.src || "https://placehold.co/400x250/FFFFFF/64748b.png?text=Hostel"}
+                src="https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Hostel"
                 alt={hostel.name || "Hostel image"}
                 width={400}
                 height={250}
@@ -162,8 +214,9 @@ function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
 const libraries: "places"[] = ["places"];
 
 export default function HostelSearchPage() {
-  const [searchTerm, setSearchTerm] = React.useState("hostels in Nagpur");
-  const [hostels, setHostels] = React.useState<google.maps.places.PlaceResult[]>([]);
+  const [searchTerm, setSearchTerm] = React.useState("");
+  const [googleHostels, setGoogleHostels] = React.useState<google.maps.places.PlaceResult[]>([]);
+  const [filteredLocalHostels, setFilteredLocalHostels] = React.useState<Hostel[]>(localHostels);
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
   const [center] = React.useState({ lat: 21.1458, lng: 79.0882 });
   const [loading, setLoading] = React.useState(false);
@@ -177,50 +230,45 @@ export default function HostelSearchPage() {
   }, []);
 
   const performSearch = React.useCallback(() => {
+    // Search local data
+    const lowerSearch = searchTerm.toLowerCase();
+    const filtered = localHostels.filter(h => 
+        h.name.toLowerCase().includes(lowerSearch) || 
+        h.area.toLowerCase().includes(lowerSearch)
+    );
+    setFilteredLocalHostels(filtered);
+
+    // Search Google Maps if available
     if (!map || !searchTerm) return;
     setLoading(true);
     
     const request = {
-        query: searchTerm,
+        query: `hostels in ${searchTerm} Nagpur`,
         fields: ['name', 'geometry', 'rating', 'vicinity', 'photos', 'place_id'],
     };
 
     const service = new google.maps.places.PlacesService(map);
     service.textSearch(request, (results, status) => {
         if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-            setHostels(results);
+            setGoogleHostels(results);
             if (results[0]?.geometry?.location) {
                 map.panTo(results[0].geometry.location);
             }
+        } else {
+            setGoogleHostels([]);
         }
         setLoading(false);
     });
   }, [map, searchTerm]);
-
-  React.useEffect(() => {
-    if(map) {
-        performSearch();
-    }
-  }, [map, performSearch]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     performSearch();
   };
 
-  if (!apiKey) {
-    return (
-        <div className="flex flex-col items-center justify-center h-screen p-6 text-center">
-            <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
-            <h2 className="text-2xl font-bold">Google Maps API Key Missing</h2>
-            <p className="text-muted-foreground mt-2 max-w-md">Please add your API key to the .env file as NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.</p>
-        </div>
-    )
-  }
-
   return (
     <LoadScript
-        googleMapsApiKey={apiKey}
+        googleMapsApiKey={apiKey || ""}
         libraries={libraries}
         onError={() => setLoadError("ProjectDeniedMapError")}
     >
@@ -236,7 +284,7 @@ export default function HostelSearchPage() {
                 <Input 
                   id="city-search" 
                   type="text" 
-                  placeholder="e.g., 'hostels in Nagpur'" 
+                  placeholder="e.g., 'Dharampeth' or 'Sitabuldi'" 
                   className="pl-10" 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -249,97 +297,101 @@ export default function HostelSearchPage() {
             </form>
           </header>
           
-          <main className="flex-1 overflow-y-auto p-6 space-y-6">
-            {loadError === "ProjectDeniedMapError" ? (
-                <Alert variant="destructive" className="bg-destructive/10">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Maps API Access Denied</AlertTitle>
-                    <AlertDescription className="text-xs mt-2 space-y-2">
-                        <p>The <strong>Maps JavaScript API</strong> is not enabled for this project.</p>
-                        <p>To fix this, go to your Google Cloud Console and enable the "Maps JavaScript API".</p>
-                        <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="mt-2 w-full text-xs h-8"
-                            onClick={() => window.open('https://console.cloud.google.com/apis/library/maps-backend.googleapis.com', '_blank')}
-                        >
-                            Open Console <Info className="ml-2 h-3 w-3"/>
-                        </Button>
-                    </AlertDescription>
-                </Alert>
-            ) : (
-                <>
-                    <h2 className="text-xl font-headline font-semibold">
-                    {loading ? "Searching..." : `Showing ${hostels.length} Results`}
-                    </h2>
-                    {loading ? (
-                        <div className="flex items-center justify-center py-20">
-                            <Loader2 className="h-12 w-12 text-primary animate-spin" />
-                        </div>
-                    ) : hostels.length > 0 ? (
+          <main className="flex-1 overflow-y-auto p-6 space-y-8">
+            {/* Local Recommended Data */}
+            <section>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-headline font-semibold">Recommended Listings</h2>
+                    <Badge variant="secondary">Local Data</Badge>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {filteredLocalHostels.map((hostel) => (
+                        <LocalHostelCard key={hostel.id} hostel={hostel} />
+                    ))}
+                </div>
+            </section>
+
+            {/* Google Maps Results */}
+            <section className="pt-4 border-t">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-headline font-semibold">Nearby Places (Live)</h2>
+                    <Badge variant="outline">Google Maps</Badge>
+                </div>
+                
+                {loadError === "ProjectDeniedMapError" ? (
+                    <Alert className="bg-muted/50 border-dashed">
+                        <Info className="h-4 w-4" />
+                        <AlertTitle>Live Search Unavailable</AlertTitle>
+                        <AlertDescription className="text-xs mt-1">
+                            Live map search is currently disabled. Please use the recommended listings above.
+                        </AlertDescription>
+                    </Alert>
+                ) : loading ? (
+                    <div className="flex items-center justify-center py-10">
+                        <Loader2 className="h-10 w-10 text-primary animate-spin" />
+                    </div>
+                ) : googleHostels.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {hostels.map((hostel) => (
-                        <HostelCard key={hostel.place_id} hostel={hostel} />
+                        {googleHostels.map((hostel) => (
+                            <GoogleHostelCard key={hostel.place_id} hostel={hostel} />
                         ))}
                     </div>
-                    ) : (
-                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                        <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                        Try adjusting your search terms.
-                        </p>
-                    </div>
-                    )}
-                </>
-            )}
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center py-10 border rounded-lg border-dashed">
+                        No additional live results found for "{searchTerm}".
+                    </p>
+                )}
+            </section>
           </main>
         </div>
+        
         <div className="hidden lg:block h-full w-full bg-muted/30 relative">
-            {loadError === "ProjectDeniedMapError" && (
+            {(!apiKey || loadError === "ProjectDeniedMapError") && (
                 <div className="absolute inset-0 flex items-center justify-center bg-muted/50 backdrop-blur-sm z-10">
                     <div className="max-w-md p-6 bg-background rounded-lg shadow-lg border text-center">
                         <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-                        <h3 className="text-lg font-bold mb-2">Map Loading Denied</h3>
+                        <h3 className="text-lg font-bold mb-2">Map Interface Disabled</h3>
                         <p className="text-sm text-muted-foreground mb-4">
-                            The map cannot load because the "Maps JavaScript API" is not enabled in your Google Cloud Project.
+                            Please check your README.md for instructions on enabling the Maps JavaScript API in your Google Cloud Project.
                         </p>
-                        <Button onClick={() => window.location.reload()}>Retry Page</Button>
+                        <Button variant="outline" onClick={() => window.location.reload()}>Retry Connection</Button>
                     </div>
                 </div>
             )}
-            <GoogleMap
-                mapContainerStyle={mapContainerStyle}
-                center={center}
-                zoom={12}
-                onLoad={onMapLoad}
-                options={{
-                    styles: [
-                        { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
-                    ]
-                }}
-            >
-                {hostels.map(place => (
-                    <Marker 
-                        key={place.place_id} 
-                        position={place.geometry!.location!}
-                        onClick={() => setSelectedPlace(place)}
-                    />
-                ))}
+            {apiKey && (
+                <GoogleMap
+                    mapContainerStyle={mapContainerStyle}
+                    center={center}
+                    zoom={12}
+                    onLoad={onMapLoad}
+                    options={{
+                        styles: [
+                            { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
+                        ]
+                    }}
+                >
+                    {googleHostels.map(place => (
+                        <Marker 
+                            key={place.place_id} 
+                            position={place.geometry!.location!}
+                            onClick={() => setSelectedPlace(place)}
+                        />
+                    ))}
 
-                {selectedPlace && (
-                    <InfoWindow
-                        position={selectedPlace.geometry!.location!}
-                        onCloseClick={() => setSelectedPlace(null)}
-                    >
-                        <div className="p-2 min-w-[150px] text-foreground">
-                            <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
-                            <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
-                            {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
-                        </div>
-                    </InfoWindow>
-                )}
-            </GoogleMap>
+                    {selectedPlace && (
+                        <InfoWindow
+                            position={selectedPlace.geometry!.location!}
+                            onCloseClick={() => setSelectedPlace(null)}
+                        >
+                            <div className="p-2 min-w-[150px] text-foreground">
+                                <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
+                                <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
+                                {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
+                            </div>
+                        </InfoWindow>
+                    )}
+                </GoogleMap>
+            )}
         </div>
       </div>
     </LoadScript>
