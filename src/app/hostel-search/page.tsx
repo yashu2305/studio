@@ -14,6 +14,7 @@ import {
   Users,
   Loader2,
   AlertTriangle,
+  Info,
 } from "lucide-react"
 
 import {
@@ -38,6 +39,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 
@@ -115,12 +117,11 @@ function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
       <CardHeader className="p-0 relative">
         <div className="w-full h-48 bg-muted flex items-center justify-center">
             <Image
-                src={placeholderImages.hostel.src}
+                src={placeholderImages.hostel?.src || "https://placehold.co/400x250/FFFFFF/64748b.png?text=Hostel"}
                 alt={hostel.name || "Hostel image"}
-                width={placeholderImages.hostel.width}
-                height={placeholderImages.hostel.height}
+                width={400}
+                height={250}
                 className="w-full h-48 object-cover"
-                data-ai-hint="white background"
             />
         </div>
         <Button
@@ -164,7 +165,7 @@ export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("hostels in Nagpur");
   const [hostels, setHostels] = React.useState<google.maps.places.PlaceResult[]>([]);
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
-  const [center, setCenter] = React.useState({ lat: 21.1458, lng: 79.0882 });
+  const [center] = React.useState({ lat: 21.1458, lng: 79.0882 });
   const [loading, setLoading] = React.useState(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
@@ -221,13 +222,13 @@ export default function HostelSearchPage() {
     <LoadScript
         googleMapsApiKey={apiKey}
         libraries={libraries}
-        onError={() => setLoadError("Failed to load Google Maps. Please check your API key and permissions.")}
+        onError={() => setLoadError("ProjectDeniedMapError")}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
         <div className="flex flex-col border-r bg-background">
           <header className="bg-card border-b p-6">
             <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
-            <p className="text-muted-foreground mt-2 text-sm">Search for hostels and PGs in your desired city using real-time maps.</p>
+            <p className="text-muted-foreground mt-2 text-sm">Search for hostels and PGs in your desired city.</p>
             
             <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
               <div className="relative flex-grow">
@@ -249,12 +250,23 @@ export default function HostelSearchPage() {
           </header>
           
           <main className="flex-1 overflow-y-auto p-6 space-y-6">
-            {loadError ? (
-                <div className="p-4 border-2 border-dashed border-destructive/50 rounded-lg text-center">
-                    <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
-                    <p className="text-sm text-destructive font-medium">{loadError}</p>
-                    <p className="text-xs text-muted-foreground mt-1">Make sure 'Maps JavaScript API' is enabled in the Google Cloud Console.</p>
-                </div>
+            {loadError === "ProjectDeniedMapError" ? (
+                <Alert variant="destructive" className="bg-destructive/10">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Maps API Access Denied</AlertTitle>
+                    <AlertDescription className="text-xs mt-2 space-y-2">
+                        <p>The <strong>Maps JavaScript API</strong> is not enabled for this project.</p>
+                        <p>To fix this, go to your Google Cloud Console and enable the "Maps JavaScript API".</p>
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="mt-2 w-full text-xs h-8"
+                            onClick={() => window.open('https://console.cloud.google.com/apis/library/maps-backend.googleapis.com', '_blank')}
+                        >
+                            Open Console <Info className="ml-2 h-3 w-3"/>
+                        </Button>
+                    </AlertDescription>
+                </Alert>
             ) : (
                 <>
                     <h2 className="text-xl font-headline font-semibold">
@@ -283,7 +295,19 @@ export default function HostelSearchPage() {
             )}
           </main>
         </div>
-        <div className="hidden lg:block h-full w-full bg-muted/30">
+        <div className="hidden lg:block h-full w-full bg-muted/30 relative">
+            {loadError === "ProjectDeniedMapError" && (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted/50 backdrop-blur-sm z-10">
+                    <div className="max-w-md p-6 bg-background rounded-lg shadow-lg border text-center">
+                        <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
+                        <h3 className="text-lg font-bold mb-2">Map Loading Denied</h3>
+                        <p className="text-sm text-muted-foreground mb-4">
+                            The map cannot load because the "Maps JavaScript API" is not enabled in your Google Cloud Project.
+                        </p>
+                        <Button onClick={() => window.location.reload()}>Retry Page</Button>
+                    </div>
+                </div>
+            )}
             <GoogleMap
                 mapContainerStyle={mapContainerStyle}
                 center={center}
