@@ -213,14 +213,12 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
             createdAt: serverTimestamp(),
         };
 
-        // 1. Create Booking
         addDoc(collection(db, "bookings"), bookingData)
             .then(() => {
-                // 2. Update User Profile Preferences for future matching
                 const userRef = doc(db, "users", user.uid);
                 setDoc(userRef, { 
                     preferences: formData.preferences 
-                }, { merge: true }).catch(() => {}); // silent fail for profile update
+                }, { merge: true }).catch(() => {});
 
                 toast({ 
                     title: "Booking Initiated!", 
@@ -358,9 +356,12 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
+                <div className="sr-only">
+                    <DialogTitle>{isBookingMode ? "Book Your Stay" : hostel.name}</DialogTitle>
+                    <DialogDescription>{isBookingMode ? `Complete the booking process for ${hostel.name}` : `Detailed information about ${hostel.name} student accommodation.`}</DialogDescription>
+                </div>
                 <ScrollArea className="flex-1">
                     <div className="p-0">
-                        {/* Image Gallery */}
                         <div className="relative group">
                             <Carousel className="w-full">
                                 <CarouselContent>
@@ -394,7 +395,6 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                 </div>
                             ) : (
                                 <>
-                                    {/* Header Info */}
                                     <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                                         <div className="space-y-1">
                                             <h2 className="text-3xl font-headline font-bold text-primary">{hostel.name}</h2>
@@ -418,7 +418,6 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
 
                                     <Separator />
 
-                                    {/* Description */}
                                     <div className="space-y-2">
                                         <h3 className="text-lg font-semibold flex items-center gap-2">
                                             <Info className="h-5 w-5 text-primary" /> About this Hostel
@@ -428,7 +427,6 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                         </p>
                                     </div>
 
-                                    {/* Amenities */}
                                     {hostel.amenities && (
                                         <div className="space-y-3">
                                             <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -444,7 +442,6 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                         </div>
                                     )}
 
-                                    {/* Rules */}
                                     {hostel.rules && (
                                         <div className="space-y-3">
                                             <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -534,7 +531,6 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
-  // Note: For Google results, we don't have a local owner UID, so we'll route to a demo ID
   const demoHostel: Hostel = {
       id: 0,
       name: hostel.name || "Unknown",
@@ -599,7 +595,6 @@ export default function HostelSearchPage() {
   }, []);
 
   const performSearch = React.useCallback(() => {
-    // Search local data
     const lowerSearch = searchTerm.toLowerCase();
     const filtered = localHostels.filter(h => 
         h.name.toLowerCase().includes(lowerSearch) || 
@@ -607,7 +602,6 @@ export default function HostelSearchPage() {
     );
     setFilteredLocalHostels(filtered);
 
-    // Search Google Maps if available
     if (!map || !searchTerm) return;
     setLoading(true);
     
@@ -667,7 +661,6 @@ export default function HostelSearchPage() {
           </header>
           
           <main className="flex-1 overflow-y-auto p-6 space-y-8">
-            {/* Local Recommended Data */}
             <section>
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xl font-headline font-semibold">Recommended Listings</h2>
@@ -680,7 +673,6 @@ export default function HostelSearchPage() {
                 </div>
             </section>
 
-            {/* Google Maps Results */}
             <section className="pt-4 border-t">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xl font-headline font-semibold">Nearby Places (Live)</h2>
