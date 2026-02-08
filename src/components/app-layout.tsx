@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -119,16 +118,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref legacyBehavior>
-                   <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                    className="transition-all duration-200"
-                  >
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                  className="transition-all duration-200"
+                >
+                  <Link href={item.href}>
                     <item.icon className={pathname === item.href ? "text-primary" : "text-muted-foreground"} />
                     <span className="font-medium">{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
+                  </Link>
+                </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
