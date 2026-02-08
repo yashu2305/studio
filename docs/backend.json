@@ -1,0 +1,53 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Data associated with a user account.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "owner", "admin"],
+          "description": "The user's role in the platform."
+        },
+        "college": {
+          "type": "string",
+          "description": "The college the student attends."
+        },
+        "favorites": {
+          "type": "object",
+          "properties": {
+            "hostels": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "messes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["name", "email", "role"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/UserProfile" },
+      "description": "Storage for user profile information."
+    }
+  }
+}

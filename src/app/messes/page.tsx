@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -8,10 +9,9 @@ import {
   Heart,
   MessageCircle,
   Utensils,
-  Vegan,
-  Drumstick,
   Loader2,
   MapPin,
+  AlertTriangle,
 } from "lucide-react"
 
 import {
@@ -43,7 +43,6 @@ const mapContainerStyle = {
   height: '100%',
   borderRadius: '0.5rem',
 };
-
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -108,15 +107,8 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
 function MessCard({ mess }: { mess: google.maps.places.PlaceResult }) {
   const [isFavorited, setIsFavorited] = React.useState(false)
 
-  const MessTypeIcon = ({ types }: { types?: string[] }) => {
-    if (types?.includes('restaurant')) {
-      return <Utensils className="w-4 h-4 text-orange-600" />
-    }
-    return <Utensils className="w-4 h-4 text-orange-600" />
-  }
-
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
       <CardHeader className="p-0 relative">
         <div className="w-full h-48 bg-muted flex items-center justify-center">
             <Image
@@ -150,7 +142,8 @@ function MessCard({ mess }: { mess: google.maps.places.PlaceResult }) {
           {mess.rating && <StarRating rating={mess.rating} />}
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MessTypeIcon types={mess.types} />
+          <Utensils className="w-4 h-4 text-orange-600" />
+          <span>Restaurant / Mess Service</span>
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
@@ -169,8 +162,11 @@ export default function MessSearchPage() {
     const [map, setMap] = React.useState<google.maps.Map | null>(null);
     const [center, setCenter] = React.useState({ lat: 21.1458, lng: 79.0882 });
     const [loading, setLoading] = React.useState(false);
+    const [loadError, setLoadError] = React.useState<string | null>(null);
     const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
   
+    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
     const onMapLoad = React.useCallback(function callback(map: google.maps.Map) {
       setMap(map);
     }, []);
@@ -207,20 +203,31 @@ export default function MessSearchPage() {
       performSearch();
     };
 
+  if (!apiKey) {
+    return (
+        <div className="flex flex-col items-center justify-center h-screen p-6 text-center">
+            <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+            <h2 className="text-2xl font-bold">Google Maps API Key Missing</h2>
+            <p className="text-muted-foreground mt-2">Please add your API key to the .env file.</p>
+        </div>
+    )
+  }
+
   return (
      <LoadScript
-        googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
+        googleMapsApiKey={apiKey}
         libraries={libraries}
+        onError={() => setLoadError("Failed to load Google Maps script.")}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
-        <div className="flex flex-col">
+        <div className="flex flex-col border-r bg-background">
             <header className="bg-card border-b p-6">
                 <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Daily Meals</h1>
-                <p className="text-muted-foreground mt-2">Search for mess and tiffin services near you.</p>
+                <p className="text-muted-foreground mt-2 text-sm">Search for mess and tiffin services near you with real-time data.</p>
 
                 <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
                     <div className="relative flex-grow">
-                        <Label htmlFor="mess-search">Location or Mess Name</Label>
+                        <Label htmlFor="mess-search" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 block">Location or Mess Name</Label>
                         <Input 
                             id="mess-search" 
                             type="text" 
@@ -231,43 +238,58 @@ export default function MessSearchPage() {
                         />
                         <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
                     </div>
-                    <Button type="submit" disabled={loading}>
+                    <Button type="submit" disabled={loading} size="icon" className="h-10 w-10">
                         {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
                     </Button>
                 </form>
             </header>
 
-            <main className="flex-1 overflow-y-auto p-6">
-                <h2 className="text-2xl font-headline font-semibold mb-4">
-                Showing {messes.length} Results for "{searchTerm}"
-                </h2>
-                {loading ? (
-                    <div className="flex items-center justify-center h-full">
-                        <Loader2 className="h-12 w-12 text-primary animate-spin" />
-                    </div>
-                ) : messes.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {messes.map((mess) => (
-                            <MessCard key={mess.place_id} mess={mess} />
-                        ))}
+            <main className="flex-1 overflow-y-auto p-6 space-y-6">
+                {loadError ? (
+                    <div className="p-4 border-2 border-dashed border-destructive/50 rounded-lg text-center">
+                        <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
+                        <p className="text-sm text-destructive font-medium">{loadError}</p>
+                        <p className="text-xs text-muted-foreground mt-1">Make sure 'Maps JavaScript API' is enabled in your project.</p>
                     </div>
                 ) : (
-                    <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-                        <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                        Try a different search query.
-                        </p>
-                    </div>
+                    <>
+                        <h2 className="text-xl font-headline font-semibold">
+                        {loading ? "Searching..." : `Showing ${messes.length} Results`}
+                        </h2>
+                        {loading ? (
+                            <div className="flex items-center justify-center py-20">
+                                <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                            </div>
+                        ) : messes.length > 0 ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {messes.map((mess) => (
+                                    <MessCard key={mess.place_id} mess={mess} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                                <h3 className="mt-4 text-lg font-semibold">No Messes Found</h3>
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                Try a different search query.
+                                </p>
+                            </div>
+                        )}
+                    </>
                 )}
             </main>
         </div>
-        <div className="hidden lg:block h-full w-full">
+        <div className="hidden lg:block h-full w-full bg-muted/30">
             <GoogleMap
                 mapContainerStyle={mapContainerStyle}
                 center={center}
                 zoom={12}
                 onLoad={onMapLoad}
+                options={{
+                    styles: [
+                        { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
+                    ]
+                }}
             >
                 {messes.map(place => (
                     <Marker 
@@ -282,9 +304,9 @@ export default function MessSearchPage() {
                         position={selectedPlace.geometry!.location!}
                         onCloseClick={() => setSelectedPlace(null)}
                     >
-                        <div className="max-w-xs">
-                            <h4 className="font-bold text-md">{selectedPlace.name}</h4>
-                            <p className="text-sm text-muted-foreground">{selectedPlace.vicinity}</p>
+                        <div className="p-2 min-w-[150px] text-foreground">
+                            <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
+                            <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
                             {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
                         </div>
                     </InfoWindow>

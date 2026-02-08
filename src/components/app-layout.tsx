@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -9,7 +10,6 @@ import {
   Users,
   Package,
   Heart,
-  PanelLeft,
   Bird,
   LayoutDashboard,
   LogOut,
@@ -17,6 +17,7 @@ import {
   BarChart2,
   Settings,
   Shield,
+  Loader2,
 } from "lucide-react"
 
 import {
@@ -32,8 +33,7 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import { auth } from "@/lib/firebase"
+import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
@@ -60,11 +60,12 @@ const adminMenuItems = [
     { href: "/dashboard/admin/reports", label: "Reports", icon: Shield },
 ]
 
-
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { toast } = useToast()
+  const { user, loading } = useUser()
+  const auth = useAuth()
 
   const getMenuItems = () => {
     if (pathname.startsWith('/dashboard/owner')) {
@@ -79,6 +80,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const menuItems = getMenuItems();
 
   const handleLogout = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       toast({ title: "Logged Out", description: "You have been successfully logged out." });
@@ -91,56 +93,77 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   if (pathname === '/login' || pathname === '/' || pathname === '/register') {
     return <>{children}</>
   }
+
+  if (loading) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center bg-background">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    )
+  }
   
   return (
       <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="shrink-0">
-              <Bird className="h-5 w-5 text-primary" />
-            </Button>
+        <SidebarHeader className="border-b p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary rounded-lg">
+              <Bird className="h-5 w-5 text-primary-foreground" />
+            </div>
             <div className="flex flex-col">
-              <h2 className="text-lg font-semibold font-headline">Student Nest</h2>
+              <h2 className="text-lg font-semibold font-headline tracking-tight">Student Nest</h2>
             </div>
           </div>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className="p-2">
           <SidebarMenu>
             {menuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href} passHref>
+                <Link href={item.href} passHref legacyBehavior>
                    <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="transition-all duration-200"
                   >
-                    <item.icon />
-                    <span>{item.label}</span>
+                    <item.icon className={pathname === item.href ? "text-primary" : "text-muted-foreground"} />
+                    <span className="font-medium">{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="border-t p-2">
           <SidebarMenu>
              <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} tooltip="Logout" className="w-full">
+                <SidebarMenuButton onClick={handleLogout} tooltip="Logout" className="w-full text-destructive hover:text-destructive hover:bg-destructive/10">
                   <LogOut/>
-                  <span>Logout</span>
+                  <span className="font-medium">Logout</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="bg-background">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
             <SidebarTrigger className="md:hidden"/>
-            <div className="w-full flex-1">
-              {/* Header content can go here, like a search bar or user menu */}
+            <div className="w-full flex-1 flex items-center justify-end">
+              {user && (
+                <div className="flex items-center gap-3">
+                    <div className="text-right hidden sm:block">
+                        <p className="text-sm font-semibold">{user.displayName || user.email}</p>
+                        <p className="text-xs text-muted-foreground capitalize">Student Access</p>
+                    </div>
+                    <div className="h-8 w-8 rounded-full bg-primary/10 border flex items-center justify-center font-bold text-primary text-xs uppercase">
+                        {user.displayName?.[0] || user.email?.charAt(0) || 'U'}
+                    </div>
+                </div>
+              )}
             </div>
         </header>
-        {children}
+        <div className="p-0">
+            {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

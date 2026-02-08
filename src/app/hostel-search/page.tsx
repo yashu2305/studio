@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -12,6 +13,7 @@ import {
   BedDouble,
   Users,
   Loader2,
+  AlertTriangle,
 } from "lucide-react"
 
 import {
@@ -109,7 +111,7 @@ function HostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
   const [isFavorited, setIsFavorited] = React.useState(false)
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
       <CardHeader className="p-0 relative">
         <div className="w-full h-48 bg-muted flex items-center justify-center">
             <Image
@@ -164,7 +166,10 @@ export default function HostelSearchPage() {
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
   const [center, setCenter] = React.useState({ lat: 21.1458, lng: 79.0882 });
   const [loading, setLoading] = React.useState(false);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
+
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   const onMapLoad = React.useCallback(function callback(map: google.maps.Map) {
     setMap(map);
@@ -202,20 +207,31 @@ export default function HostelSearchPage() {
     performSearch();
   };
 
+  if (!apiKey) {
+    return (
+        <div className="flex flex-col items-center justify-center h-screen p-6 text-center">
+            <AlertTriangle className="h-12 w-12 text-destructive mb-4" />
+            <h2 className="text-2xl font-bold">Google Maps API Key Missing</h2>
+            <p className="text-muted-foreground mt-2 max-w-md">Please add your API key to the .env file as NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.</p>
+        </div>
+    )
+  }
+
   return (
     <LoadScript
-        googleMapsApiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}
+        googleMapsApiKey={apiKey}
         libraries={libraries}
+        onError={() => setLoadError("Failed to load Google Maps. Please check your API key and permissions.")}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
-        <div className="flex flex-col">
+        <div className="flex flex-col border-r bg-background">
           <header className="bg-card border-b p-6">
             <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
-            <p className="text-muted-foreground mt-2">Search for hostels and PGs in your desired city.</p>
+            <p className="text-muted-foreground mt-2 text-sm">Search for hostels and PGs in your desired city using real-time maps.</p>
             
             <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
               <div className="relative flex-grow">
-                <Label htmlFor="city-search">City, Area, or Hostel Name</Label>
+                <Label htmlFor="city-search" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 block">City or Hostel Name</Label>
                 <Input 
                   id="city-search" 
                   type="text" 
@@ -226,43 +242,58 @@ export default function HostelSearchPage() {
                 />
                 <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
               </div>
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" disabled={loading} size="icon" className="h-10 w-10">
                   {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
               </Button>
             </form>
           </header>
           
-          <main className="flex-1 overflow-y-auto p-6">
-            <h2 className="text-2xl font-headline font-semibold mb-4">
-              Showing {hostels.length} Results for "{searchTerm}"
-            </h2>
-            {loading ? (
-                <div className="flex items-center justify-center h-full">
-                    <Loader2 className="h-12 w-12 text-primary animate-spin" />
+          <main className="flex-1 overflow-y-auto p-6 space-y-6">
+            {loadError ? (
+                <div className="p-4 border-2 border-dashed border-destructive/50 rounded-lg text-center">
+                    <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
+                    <p className="text-sm text-destructive font-medium">{loadError}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Make sure 'Maps JavaScript API' is enabled in the Google Cloud Console.</p>
                 </div>
-            ) : hostels.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {hostels.map((hostel) => (
-                  <HostelCard key={hostel.place_id} hostel={hostel} />
-                ))}
-              </div>
             ) : (
-              <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
-                <Search className="mx-auto h-12 w-12 text-muted-foreground" />
-                <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Try adjusting your search filters to find what you're looking for.
-                </p>
-              </div>
+                <>
+                    <h2 className="text-xl font-headline font-semibold">
+                    {loading ? "Searching..." : `Showing ${hostels.length} Results`}
+                    </h2>
+                    {loading ? (
+                        <div className="flex items-center justify-center py-20">
+                            <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                        </div>
+                    ) : hostels.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {hostels.map((hostel) => (
+                        <HostelCard key={hostel.place_id} hostel={hostel} />
+                        ))}
+                    </div>
+                    ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                        <Search className="mx-auto h-12 w-12 text-muted-foreground" />
+                        <h3 className="mt-4 text-lg font-semibold">No Hostels Found</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                        Try adjusting your search terms.
+                        </p>
+                    </div>
+                    )}
+                </>
             )}
           </main>
         </div>
-        <div className="hidden lg:block h-full w-full">
+        <div className="hidden lg:block h-full w-full bg-muted/30">
             <GoogleMap
                 mapContainerStyle={mapContainerStyle}
                 center={center}
                 zoom={12}
                 onLoad={onMapLoad}
+                options={{
+                    styles: [
+                        { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
+                    ]
+                }}
             >
                 {hostels.map(place => (
                     <Marker 
@@ -277,9 +308,9 @@ export default function HostelSearchPage() {
                         position={selectedPlace.geometry!.location!}
                         onCloseClick={() => setSelectedPlace(null)}
                     >
-                        <div className="max-w-xs">
-                            <h4 className="font-bold text-md">{selectedPlace.name}</h4>
-                            <p className="text-sm text-muted-foreground">{selectedPlace.vicinity}</p>
+                        <div className="p-2 min-w-[150px] text-foreground">
+                            <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
+                            <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
                             {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
                         </div>
                     </InfoWindow>

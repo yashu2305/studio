@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { auth } from "@/lib/firebase";
+import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,7 +24,6 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-
 export default function LoginPage() {
     const [email, setEmail] = React.useState("student@example.com");
     const [password, setPassword] = React.useState("password");
@@ -32,6 +32,7 @@ export default function LoginPage() {
     const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
+    const auth = useAuth();
 
     const getDashboardUrlForRole = (selectedRole: string): string => {
         switch (selectedRole) {
@@ -47,17 +48,17 @@ export default function LoginPage() {
 
     const handleLoginSuccess = (user: User | null) => {
         const redirectUrl = getDashboardUrlForRole(role);
-        toast({ title: "Login Successful!", description: `Redirecting to your ${role} dashboard...` });
+        toast({ title: "Login Successful!", description: `Redirecting...` });
         router.push(redirectUrl);
     }
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!auth) return;
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             handleLoginSuccess(userCredential.user);
-
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -70,6 +71,7 @@ export default function LoginPage() {
     };
 
     const handleGoogleLogin = async () => {
+        if (!auth) return;
         setIsGoogleLoading(true);
         try {
             const provider = new GoogleAuthProvider();
@@ -79,7 +81,7 @@ export default function LoginPage() {
              toast({
                 variant: "destructive",
                 title: "Google Login Failed",
-                description: error.code || "An unknown error occurred.",
+                description: error.message || "An unknown error occurred.",
             })
         } finally {
             setIsGoogleLoading(false);

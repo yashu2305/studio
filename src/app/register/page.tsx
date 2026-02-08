@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -10,8 +11,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserPlus, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { auth } from "@/lib/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function RegisterPage() {
     const [name, setName] = React.useState("");
@@ -21,17 +25,38 @@ export default function RegisterPage() {
     const [isLoading, setIsLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
+    const auth = useAuth();
+    const db = useFirestore();
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!auth || !db) return;
         setIsLoading(true);
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
-            // In a real app, you would also save the user's name and role to your database (e.g., Firestore)
-            // associated with their Firebase UID.
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            // Create user profile in Firestore
+            const userRef = doc(db, "users", user.uid);
+            const userData = {
+                name,
+                email,
+                role,
+                favorites: { hostels: [], messes: [] }
+            };
+
+            setDoc(userRef, userData).catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                    path: userRef.path,
+                    operation: 'create',
+                    requestResourceData: userData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+
             toast({
                 title: "Registration Successful!",
-                description: "You can now log in with your credentials.",
+                description: "Your account has been created.",
             });
             router.push("/login");
         } catch (error: any) {
