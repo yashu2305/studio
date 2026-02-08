@@ -17,6 +17,10 @@ import {
   Info,
   CheckCircle2,
   XCircle,
+  Calendar,
+  ChevronRight,
+  ChevronLeft,
+  Sparkles,
 } from "lucide-react"
 
 import {
@@ -51,11 +55,12 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
 import { hostels as localHostels } from "@/lib/data"
-import type { Hostel } from "@/lib/types"
+import type { Hostel, Booking, RoommatePreferences } from "@/lib/types"
 import { useUser, useFirestore } from "@/firebase"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { collection, addDoc, serverTimestamp, doc, setDoc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
@@ -171,20 +176,30 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   )
 }
 
-function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
+function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => void }) {
     const { user } = useUser();
     const db = useFirestore();
     const { toast } = useToast();
-    const [isBooking, setIsBooking] = React.useState(false);
+    const [step, setStep] = React.useState(1);
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-    const handleBookNow = () => {
-        if (!user || !db) {
-            toast({ variant: "destructive", title: "Authentication Required", description: "Please sign in to book this hostel." });
-            return;
-        }
+    const [formData, setFormData] = React.useState({
+        moveInDate: "",
+        duration: "1 Year",
+        preferences: {
+            cleanliness: "Very important",
+            noiseLevel: "Quiet",
+            studyHabits: "Regular study schedule",
+            interests: "Reading, Gaming",
+            sleepSchedule: "Early bird"
+        } as RoommatePreferences
+    });
 
-        setIsBooking(true);
-        const bookingData = {
+    const handleBookingSubmit = async () => {
+        if (!user || !db) return;
+        setIsSubmitting(true);
+
+        const bookingData: Partial<Booking> = {
             studentUid: user.uid,
             studentName: user.displayName || user.email || "Student",
             ownerUid: hostel.ownerUid,
@@ -192,27 +207,152 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
             hostelName: hostel.name,
             status: 'pending',
             price: hostel.price,
+            moveInDate: formData.moveInDate,
+            duration: formData.duration,
+            preferences: formData.preferences,
             createdAt: serverTimestamp(),
         };
 
-        addDoc(collection(db, "bookings"), bookingData)
-            .then(() => {
-                toast({ title: "Booking Request Sent!", description: "The owner has been notified of your request." });
-                setIsBooking(false);
-            })
-            .catch(async () => {
-                const permissionError = new FirestorePermissionError({
-                    path: "bookings",
-                    operation: 'create',
-                    requestResourceData: bookingData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-                setIsBooking(false);
+        try {
+            // 1. Create Booking
+            await addDoc(collection(db, "bookings"), bookingData);
+
+            // 2. Update User Profile Preferences for future matching
+            const userRef = doc(db, "users", user.uid);
+            await setDoc(userRef, { 
+                preferences: formData.preferences 
+            }, { merge: true });
+
+            toast({ 
+                title: "Booking Initiated!", 
+                description: "Your preferences have been saved and the owner notified." 
             });
+            onSuccess();
+        } catch (error) {
+            const permissionError = new FirestorePermissionError({
+                path: "bookings",
+                operation: 'create',
+                requestResourceData: bookingData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
-        <Dialog>
+        <div className="p-1">
+            <div className="mb-6">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                    <span className={step === 1 ? "text-primary" : ""}>Step 1: Stay Details</span>
+                    <span className={step === 2 ? "text-primary" : ""}>Step 2: Roommate Match</span>
+                </div>
+                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                    <div 
+                        className="h-full bg-primary transition-all duration-300" 
+                        style={{ width: `${(step / 2) * 100}%` }}
+                    />
+                </div>
+            </div>
+
+            {step === 1 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <div className="space-y-2">
+                        <Label htmlFor="moveIn">Expected Move-in Date</Label>
+                        <Input 
+                            id="moveIn" 
+                            type="date" 
+                            value={formData.moveInDate} 
+                            onChange={e => setFormData({...formData, moveInDate: e.target.value})}
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Duration of Stay</Label>
+                        <Select value={formData.duration} onValueChange={v => setFormData({...formData, duration: v})}>
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="6 Months">6 Months</SelectItem>
+                                <SelectItem value="1 Year">1 Year</SelectItem>
+                                <SelectItem value="2 Years">2 Years</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <Button className="w-full mt-4" onClick={() => setStep(2)} disabled={!formData.moveInDate}>
+                        Next: Preferences <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                </div>
+            )}
+
+            {step === 2 && (
+                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <div className="grid gap-4">
+                        <div className="space-y-2">
+                            <Label>Cleanliness Priority</Label>
+                            <Select 
+                                value={formData.preferences.cleanliness} 
+                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, cleanliness: v}})}
+                            >
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Very important">Very important</SelectItem>
+                                    <SelectItem value="Somewhat important">Somewhat important</SelectItem>
+                                    <SelectItem value="Not important">Not important</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Sleep Schedule</Label>
+                            <Select 
+                                value={formData.preferences.sleepSchedule} 
+                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, sleepSchedule: v}})}
+                            >
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Early bird">Early bird</SelectItem>
+                                    <SelectItem value="Night owl">Night owl</SelectItem>
+                                    <SelectItem value="Flexible">Flexible</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Study Habits</Label>
+                            <Select 
+                                value={formData.preferences.studyHabits} 
+                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, studyHabits: v}})}
+                            >
+                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Regular study schedule">Regular study schedule</SelectItem>
+                                    <SelectItem value="Study as needed">Study as needed</SelectItem>
+                                    <SelectItem value="Prefer to study in groups">Prefer to study in groups</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <div className="flex gap-2 mt-6">
+                        <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>
+                            <ChevronLeft className="mr-2 h-4 w-4" /> Back
+                        </Button>
+                        <Button className="flex-1" onClick={handleBookingSubmit} disabled={isSubmitting}>
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            Confirm Booking
+                        </Button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
+    const [isBookingMode, setIsBookingMode] = React.useState(false);
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    return (
+        <Dialog open={isOpen} onOpenChange={(v) => { setIsOpen(v); if(!v) setIsBookingMode(false); }}>
             <DialogTrigger asChild>
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
@@ -245,82 +385,93 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                         </div>
 
                         <div className="p-6 space-y-6">
-                            {/* Header Info */}
-                            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                                <div className="space-y-1">
-                                    <h2 className="text-3xl font-headline font-bold text-primary">{hostel.name}</h2>
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        <MapPin className="h-4 w-4" />
-                                        <span className="text-sm">{hostel.address || `${hostel.area}, ${hostel.city}`}</span>
+                            {isBookingMode ? (
+                                <div className="animate-in fade-in slide-in-from-bottom-4">
+                                    <h2 className="text-2xl font-headline font-bold mb-2">Book Your Stay</h2>
+                                    <p className="text-muted-foreground text-sm mb-6">Tell us about your stay and lifestyle to find the best roommate.</p>
+                                    <BookingForm hostel={hostel} onSuccess={() => setIsOpen(false)} />
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Header Info */}
+                                    <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                                        <div className="space-y-1">
+                                            <h2 className="text-3xl font-headline font-bold text-primary">{hostel.name}</h2>
+                                            <div className="flex items-center gap-2 text-muted-foreground">
+                                                <MapPin className="h-4 w-4" />
+                                                <span className="text-sm">{hostel.address || `${hostel.area}, ${hostel.city}`}</span>
+                                            </div>
+                                            <div className="flex items-center gap-4 mt-2">
+                                                <StarRating rating={hostel.rating} />
+                                                <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
+                                                    <Shield className="h-3 w-3" />
+                                                    Safety Score: {hostel.safetyScore}/10
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-3xl font-bold text-primary">₹{hostel.price.toLocaleString()}</p>
+                                            <p className="text-xs text-muted-foreground">per month (Starting from)</p>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-4 mt-2">
-                                        <StarRating rating={hostel.rating} />
-                                        <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
-                                            <Shield className="h-3 w-3" />
-                                            Safety Score: {hostel.safetyScore}/10
-                                        </Badge>
+
+                                    <Separator />
+
+                                    {/* Description */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-lg font-semibold flex items-center gap-2">
+                                            <Info className="h-5 w-5 text-primary" /> About this Hostel
+                                        </h3>
+                                        <p className="text-muted-foreground text-sm leading-relaxed">
+                                            {hostel.description || "Welcome to your potential new home. This property offers a comfortable stay tailored for students, with a focus on convenience and safety."}
+                                        </p>
                                     </div>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-3xl font-bold text-primary">₹{hostel.price.toLocaleString()}</p>
-                                    <p className="text-xs text-muted-foreground">per month (Starting from)</p>
-                                </div>
-                            </div>
 
-                            <Separator />
+                                    {/* Amenities */}
+                                    {hostel.amenities && (
+                                        <div className="space-y-3">
+                                            <h3 className="text-lg font-semibold flex items-center gap-2">
+                                                <CheckCircle2 className="h-5 w-5 text-green-600" /> Amenities
+                                            </h3>
+                                            <div className="flex flex-wrap gap-2">
+                                                {hostel.amenities.map(amenity => (
+                                                    <Badge key={amenity} variant="secondary" className="bg-muted text-foreground">
+                                                        {amenity}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
 
-                            {/* Description */}
-                            <div className="space-y-2">
-                                <h3 className="text-lg font-semibold flex items-center gap-2">
-                                    <Info className="h-5 w-5 text-primary" /> About this Hostel
-                                </h3>
-                                <p className="text-muted-foreground text-sm leading-relaxed">
-                                    {hostel.description || "Welcome to your potential new home. This property offers a comfortable stay tailored for students, with a focus on convenience and safety."}
-                                </p>
-                            </div>
-
-                            {/* Amenities */}
-                            {hostel.amenities && (
-                                <div className="space-y-3">
-                                    <h3 className="text-lg font-semibold flex items-center gap-2">
-                                        <CheckCircle2 className="h-5 w-5 text-green-600" /> Amenities
-                                    </h3>
-                                    <div className="flex flex-wrap gap-2">
-                                        {hostel.amenities.map(amenity => (
-                                            <Badge key={amenity} variant="secondary" className="bg-muted text-foreground">
-                                                {amenity}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Rules */}
-                            {hostel.rules && (
-                                <div className="space-y-3">
-                                    <h3 className="text-lg font-semibold flex items-center gap-2">
-                                        <XCircle className="h-5 w-5 text-destructive" /> House Rules
-                                    </h3>
-                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
-                                        {hostel.rules.map(rule => (
-                                            <li key={rule} className="flex items-center gap-2">
-                                                <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
-                                                {rule}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                    {/* Rules */}
+                                    {hostel.rules && (
+                                        <div className="space-y-3">
+                                            <h3 className="text-lg font-semibold flex items-center gap-2">
+                                                <XCircle className="h-5 w-5 text-destructive" /> House Rules
+                                            </h3>
+                                            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
+                                                {hostel.rules.map(rule => (
+                                                    <li key={rule} className="flex items-center gap-2">
+                                                        <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                                                        {rule}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>
                 </ScrollArea>
-                <div className="p-4 border-t bg-card flex justify-between items-center">
-                    <ContactOwnerDialog hostel={hostel} />
-                    <Button onClick={handleBookNow} disabled={isBooking} className="px-8">
-                        {isBooking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                        Book Now
-                    </Button>
-                </div>
+                {!isBookingMode && (
+                    <div className="p-4 border-t bg-card flex justify-between items-center">
+                        <ContactOwnerDialog hostel={hostel} />
+                        <Button onClick={() => setIsBookingMode(true)} className="px-8">
+                            Book Now
+                        </Button>
+                    </div>
+                )}
             </DialogContent>
         </Dialog>
     )

@@ -31,6 +31,14 @@ export interface Mess {
   ownerUid: string;
 }
 
+export interface RoommatePreferences {
+  cleanliness: string;
+  noiseLevel: string;
+  studyHabits: string;
+  interests: string;
+  sleepSchedule: string;
+}
+
 export interface Inquiry {
   id?: string;
   senderUid: string;
@@ -51,5 +59,8 @@ export interface Booking {
   hostelName: string;
   status: 'pending' | 'confirmed' | 'rejected';
   price: number;
+  moveInDate?: string;
+  duration?: string;
+  preferences?: RoommatePreferences;
   createdAt: any;
 }

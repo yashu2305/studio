@@ -36,6 +36,16 @@
               "items": { "type": "string" }
             }
           }
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "cleanliness": { "type": "string" },
+            "noiseLevel": { "type": "string" },
+            "studyHabits": { "type": "string" },
+            "interests": { "type": "string" },
+            "sleepSchedule": { "type": "string" }
+          }
         }
       },
       "required": ["name", "email", "role"]
@@ -57,7 +67,7 @@
     },
     "Booking": {
       "title": "Hostel Booking",
-      "description": "A booking request for a hostel.",
+      "description": "A booking request for a hostel including roommate preferences.",
       "type": "object",
       "properties": {
         "studentUid": { "type": "string" },
@@ -67,6 +77,18 @@
         "hostelName": { "type": "string" },
         "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
         "price": { "type": "number" },
+        "moveInDate": { "type": "string", "format": "date" },
+        "duration": { "type": "string" },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "cleanliness": { "type": "string" },
+            "noiseLevel": { "type": "string" },
+            "studyHabits": { "type": "string" },
+            "interests": { "type": "string" },
+            "sleepSchedule": { "type": "string" }
+          }
+        },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["studentUid", "ownerUid", "hostelId", "status"]
