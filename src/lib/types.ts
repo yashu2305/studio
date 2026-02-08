@@ -10,6 +10,11 @@ export interface Hostel {
   isFavorited: boolean;
   safetyScore: number;
   type: string;
+  description?: string;
+  address?: string;
+  amenities?: string[];
+  rules?: string[];
+  photos?: string[];
 }
 
 export interface Mess {

@@ -14,6 +14,8 @@ import {
   Loader2,
   AlertTriangle,
   Info,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react"
 
 import {
@@ -38,6 +40,15 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
 import { hostels as localHostels } from "@/lib/data"
@@ -109,6 +120,119 @@ function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
   )
 }
 
+function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button size="sm">View Details</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
+                <ScrollArea className="flex-1">
+                    <div className="p-0">
+                        {/* Image Gallery */}
+                        <div className="relative group">
+                            <Carousel className="w-full">
+                                <CarouselContent>
+                                    {(hostel.photos && hostel.photos.length > 0 ? hostel.photos : [hostel.imageUrl]).map((photo, index) => (
+                                        <CarouselItem key={index}>
+                                            <div className="relative h-64 md:h-80 w-full">
+                                                <Image 
+                                                    src={photo} 
+                                                    alt={`${hostel.name} view ${index + 1}`} 
+                                                    fill 
+                                                    className="object-cover"
+                                                />
+                                            </div>
+                                        </CarouselItem>
+                                    ))}
+                                </CarouselContent>
+                                <CarouselPrevious className="left-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <CarouselNext className="right-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </Carousel>
+                            <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
+                                {hostel.type}
+                            </Badge>
+                        </div>
+
+                        <div className="p-6 space-y-6">
+                            {/* Header Info */}
+                            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                                <div className="space-y-1">
+                                    <h2 className="text-3xl font-headline font-bold text-primary">{hostel.name}</h2>
+                                    <div className="flex items-center gap-2 text-muted-foreground">
+                                        <MapPin className="h-4 w-4" />
+                                        <span className="text-sm">{hostel.address || `${hostel.area}, ${hostel.city}`}</span>
+                                    </div>
+                                    <div className="flex items-center gap-4 mt-2">
+                                        <StarRating rating={hostel.rating} />
+                                        <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
+                                            <Shield className="h-3 w-3" />
+                                            Safety Score: {hostel.safetyScore}/10
+                                        </Badge>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-3xl font-bold text-primary">₹{hostel.price.toLocaleString()}</p>
+                                    <p className="text-xs text-muted-foreground">per month (Starting from)</p>
+                                </div>
+                            </div>
+
+                            <Separator />
+
+                            {/* Description */}
+                            <div className="space-y-2">
+                                <h3 className="text-lg font-semibold flex items-center gap-2">
+                                    <Info className="h-5 w-5 text-primary" /> About this Hostel
+                                </h3>
+                                <p className="text-muted-foreground text-sm leading-relaxed">
+                                    {hostel.description || "Welcome to your potential new home. This property offers a comfortable stay tailored for students, with a focus on convenience and safety."}
+                                </p>
+                            </div>
+
+                            {/* Amenities */}
+                            {hostel.amenities && (
+                                <div className="space-y-3">
+                                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                                        <CheckCircle2 className="h-5 w-5 text-green-600" /> Amenities
+                                    </h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {hostel.amenities.map(amenity => (
+                                            <Badge key={amenity} variant="secondary" className="bg-muted text-foreground">
+                                                {amenity}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Rules */}
+                            {hostel.rules && (
+                                <div className="space-y-3">
+                                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                                        <XCircle className="h-5 w-5 text-destructive" /> House Rules
+                                    </h3>
+                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
+                                        {hostel.rules.map(rule => (
+                                            <li key={rule} className="flex items-center gap-2">
+                                                <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                                                {rule}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </ScrollArea>
+                <div className="p-4 border-t bg-card flex justify-between items-center">
+                    <ContactOwnerDialog hostelName={hostel.name} />
+                    <Button className="px-8">Book Now</Button>
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
 
@@ -126,7 +250,10 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
           size="icon"
           variant="secondary"
           className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
-          onClick={() => setIsFavorited(!isFavorited)}
+          onClick={(e) => {
+              e.stopPropagation();
+              setIsFavorited(!isFavorited);
+          }}
           aria-label="Save to favorites"
         >
           <Heart
@@ -155,7 +282,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
         <ContactOwnerDialog hostelName={hostel.name} />
-        <Button size="sm">View Details</Button>
+        <HostelDetailsDialog hostel={hostel} />
       </CardFooter>
     </Card>
   )

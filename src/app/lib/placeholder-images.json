@@ -11,6 +11,12 @@
     "height": 250,
     "alt": "Hostel"
   },
+  "hostelRoom": {
+    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Room+Demo",
+    "width": 400,
+    "height": 250,
+    "alt": "Hostel Room"
+  },
   "mess": {
     "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Mess+Demo",
     "width": 400,
