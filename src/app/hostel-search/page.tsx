@@ -172,6 +172,45 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
 }
 
 function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
+    const { user } = useUser();
+    const db = useFirestore();
+    const { toast } = useToast();
+    const [isBooking, setIsBooking] = React.useState(false);
+
+    const handleBookNow = () => {
+        if (!user || !db) {
+            toast({ variant: "destructive", title: "Authentication Required", description: "Please sign in to book this hostel." });
+            return;
+        }
+
+        setIsBooking(true);
+        const bookingData = {
+            studentUid: user.uid,
+            studentName: user.displayName || user.email || "Student",
+            ownerUid: hostel.ownerUid,
+            hostelId: hostel.id,
+            hostelName: hostel.name,
+            status: 'pending',
+            price: hostel.price,
+            createdAt: serverTimestamp(),
+        };
+
+        addDoc(collection(db, "bookings"), bookingData)
+            .then(() => {
+                toast({ title: "Booking Request Sent!", description: "The owner has been notified of your request." });
+                setIsBooking(false);
+            })
+            .catch(async () => {
+                const permissionError = new FirestorePermissionError({
+                    path: "bookings",
+                    operation: 'create',
+                    requestResourceData: bookingData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+                setIsBooking(false);
+            });
+    };
+
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -277,7 +316,10 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 </ScrollArea>
                 <div className="p-4 border-t bg-card flex justify-between items-center">
                     <ContactOwnerDialog hostel={hostel} />
-                    <Button className="px-8">Book Now</Button>
+                    <Button onClick={handleBookNow} disabled={isBooking} className="px-8">
+                        {isBooking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        Book Now
+                    </Button>
                 </div>
             </DialogContent>
         </Dialog>

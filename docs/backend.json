@@ -54,6 +54,22 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["senderUid", "ownerUid", "message", "hostelId"]
+    },
+    "Booking": {
+      "title": "Hostel Booking",
+      "description": "A booking request for a hostel.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string" },
+        "studentName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "hostelId": { "type": "number" },
+        "hostelName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+        "price": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "ownerUid", "hostelId", "status"]
     }
   },
   "auth": {
@@ -67,6 +83,10 @@
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/backend/entities/Inquiry" },
       "description": "Real-time messages between students and owners."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/backend/entities/Booking" },
+      "description": "Storage for hostel booking requests."
     }
   }
 }

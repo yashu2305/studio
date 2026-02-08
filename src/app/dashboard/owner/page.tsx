@@ -33,9 +33,12 @@ import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, orderBy } from "firebase/firestore"
+import { collection, query, where, orderBy, doc, updateDoc } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
-import { Inquiry } from "@/lib/types"
+import { Inquiry, Booking } from "@/lib/types"
+import { useToast } from "@/hooks/use-toast"
+import { errorEmitter } from '@/firebase/error-emitter'
+import { FirestorePermissionError } from '@/firebase/errors'
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -206,6 +209,38 @@ function InquiryReplyDialog({inquiry}: {inquiry: Inquiry}) {
 }
 
 function BookingRequestsDialog() {
+    const { user } = useUser();
+    const db = useFirestore();
+    const { toast } = useToast();
+
+    const bookingsQuery = useMemoFirebase(() => {
+        if (!db || !user) return null;
+        return query(
+            collection(db, "bookings"),
+            where("ownerUid", "in", [user.uid, "demo-owner-id"]),
+            orderBy("createdAt", "desc")
+        );
+    }, [db, user]);
+
+    const { data: bookings, loading } = useCollection<Booking>(bookingsQuery);
+
+    const handleStatusUpdate = (bookingId: string, newStatus: 'confirmed' | 'rejected') => {
+        if (!db) return;
+        const bookingRef = doc(db, "bookings", bookingId);
+        updateDoc(bookingRef, { status: newStatus })
+            .then(() => {
+                toast({ title: `Booking ${newStatus === 'confirmed' ? 'Confirmed' : 'Rejected'}`, description: `The student will be notified.` });
+            })
+            .catch(async () => {
+                const permissionError = new FirestorePermissionError({
+                    path: bookingRef.path,
+                    operation: 'update',
+                    requestResourceData: { status: newStatus }
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+    }
+
     return (
         <Dialog>
             <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
@@ -215,7 +250,32 @@ function BookingRequestsDialog() {
                     <DialogDescription>Review and respond to new booking requests from students.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
-                    <p className="text-sm text-muted-foreground text-center py-8">No new booking requests at this time.</p>
+                    {loading && <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
+                    
+                    {!loading && (!bookings || bookings.length === 0) && (
+                        <p className="text-sm text-muted-foreground text-center py-8">No new booking requests at this time.</p>
+                    )}
+
+                    {bookings?.map((req) => (
+                        <div key={req.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-4">
+                            <div className="flex items-center gap-3">
+                                <Avatar><AvatarFallback>{req.studentName.charAt(0)}</AvatarFallback></Avatar>
+                                <div>
+                                    <p className="font-semibold">{req.studentName}</p>
+                                    <p className="text-sm text-muted-foreground">{req.hostelName}</p>
+                                    <Badge variant={req.status === 'pending' ? 'secondary' : req.status === 'confirmed' ? 'default' : 'destructive'} className="mt-1 capitalize">
+                                        {req.status}
+                                    </Badge>
+                                </div>
+                            </div>
+                            {req.status === 'pending' && (
+                                <div className="flex gap-2 self-end sm:self-center">
+                                    <Button size="sm" variant="outline" onClick={() => handleStatusUpdate(req.id!, 'confirmed')} className="bg-green-50 text-green-700 hover:bg-green-100"><CheckCircle className="mr-2"/>Accept</Button>
+                                    <Button size="sm" variant="outline" onClick={() => handleStatusUpdate(req.id!, 'rejected')} className="bg-red-50 text-red-700 hover:bg-red-100"><XCircle className="mr-2"/>Reject</Button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </DialogContent>
         </Dialog>
@@ -253,10 +313,8 @@ export default function OwnerDashboardPage() {
     const db = useFirestore();
 
     // Use a memoized query to fetch real-time inquiries for this owner
-    // We listen for the owner's UID (either real or demo ID)
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        // For the demo, we'll listen for messages directed to this user OR the demo owner ID
         return query(
             collection(db, "inquiries"), 
             where("ownerUid", "in", [user.uid, "demo-owner-id"]),

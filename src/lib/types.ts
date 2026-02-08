@@ -41,3 +41,15 @@ export interface Inquiry {
   message: string;
   createdAt: any;
 }
+
+export interface Booking {
+  id?: string;
+  studentUid: string;
+  studentName: string;
+  ownerUid: string;
+  hostelId: number;
+  hostelName: string;
+  status: 'pending' | 'confirmed' | 'rejected';
+  price: number;
+  createdAt: any;
+}
