@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -19,6 +20,10 @@ import {
     ExternalLink,
     ShieldCheck,
     HelpCircle,
+    Loader2,
+    Clock,
+    CheckCircle2,
+    XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +43,11 @@ import {
   } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import placeholderImages from "@/app/lib/placeholder-images.json"
+import { useUser, useFirestore, useCollection } from "@/firebase"
+import { collection, query, where, orderBy, limit } from "firebase/firestore"
+import { useMemoFirebase } from "@/firebase/use-memo-firebase"
+import { Booking } from "@/lib/types"
+import { Badge } from "@/components/ui/badge";
 
 const dashboardFeatures = [
     {
@@ -110,31 +120,7 @@ const dashboardFeatures = [
         },
         action: "View All Alerts"
     },
-    {
-        id: 'safety',
-        title: "Safety & Support",
-        description: "Access emergency contacts and report issues.",
-        icon: ShieldCheck,
-        action: "Get Help"
-    },
-    {
-        id: 'faq',
-        title: "Help & FAQ",
-        description: "Find answers to common questions about the platform.",
-        icon: HelpCircle,
-        action: "Visit Help Center"
-    },
 ];
-
-const demoMenu = {
-    Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
-    Tuesday: { Lunch: "Kadhi Pakoda, Rice", Dinner: "Aloo Gobi, Roti" },
-    Wednesday: { Lunch: "Chole Bhature", Dinner: "Mix Veg, Roti" },
-    Thursday: { Lunch: "Veg Pulao, Raita", Dinner: "Dal Makhani, Roti" },
-    Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
-    Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
-    Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
-}
 
 function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
@@ -165,6 +151,15 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
 }
 
 function MenuDialog() {
+    const demoMenu = {
+        Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
+        Tuesday: { Lunch: "Kadhi Pakoda, Rice", Dinner: "Aloo Gobi, Roti" },
+        Wednesday: { Lunch: "Chole Bhature", Dinner: "Mix Veg, Roti" },
+        Thursday: { Lunch: "Veg Pulao, Raita", Dinner: "Dal Makhani, Roti" },
+        Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
+        Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
+        Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
+    }
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -225,38 +220,6 @@ function FeatureDialog({ feature, actionButton }: { feature: any, actionButton: 
     );
 }
 
-function DocumentDialog() {
-    const documents = [
-        { name: "Hostel Agreement", icon: Building },
-        { name: "Student ID Card", icon: BookOpen },
-        { name: "Mess Invoice - August", icon: ClipboardList },
-    ];
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button className="w-full">Manage Documents</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><FileText className="text-primary"/> My Documents</DialogTitle>
-                    <DialogDescription>Access and download your important documents securely.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3 pt-4">
-                    {documents.map(doc => (
-                        <div key={doc.name} className="flex items-center justify-between p-3 border rounded-lg">
-                            <div className="flex items-center gap-3">
-                                <doc.icon className="h-5 w-5 text-muted-foreground" />
-                                <span className="font-medium">{doc.name}</span>
-                            </div>
-                            <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4"/> Download</Button>
-                        </div>
-                    ))}
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
 const chartData = [
     { service: 'Stationery', distance: 0.2, label: '0.2km' },
     { service: 'Chemist', distance: 0.3, label: '0.3km' },
@@ -274,163 +237,97 @@ const chartConfig = {
     }
 }
 
-function AnalyticsDialog() {
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button className="w-full">View Full Report</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><BarChart2 className="text-primary"/> Area Analytics: Dharampeth</DialogTitle>
-                    <DialogDescription>In-depth insights about your current locality.</DialogDescription>
-                </DialogHeader>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg">Key Stats</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-sm">
-                            <p><b>Safety Index:</b> 4.2/5 (Safe for students)</p>
-                            <p><b>Student Density:</b> 62% of VNIT students live here.</p>
-                            <p><b>Recent Alerts:</b> 2 minor theft reports in the last 30 days.</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg">Nearby Services</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
-                                <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 10 }}>
-                                    <CartesianGrid horizontal={false} />
-                                    <XAxis type="number" dataKey="distance" hide/>
-                                    <YAxis type="category" dataKey="service" hide/>
-                                    <Bar dataKey="distance" layout="vertical" radius={5} barSize={20} />
-                                    <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel indicator="line" nameKey="service" />} />
-                                </BarChart>
-                            </ChartContainer>
-                        </CardContent>
-                    </Card>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function CommunityDialog() {
-    const channels = ["#new-in-town", "#rental-scams-alert", "#second-hand-books", "#vnit-general"];
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button className="w-full">Join Community</Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><MessageCircle className="text-primary"/> VNIT Student Community</DialogTitle>
-                    <DialogDescription>Connect with peers, ask questions, and stay updated.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3 pt-4">
-                    <p className="text-sm font-semibold">Popular Channels:</p>
-                    {channels.map(channel => (
-                         <div key={channel} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                            <span className="font-mono text-sm">{channel}</span>
-                            <Button variant="secondary" size="sm">Join <ExternalLink className="ml-2 h-4 w-4"/></Button>
-                         </div>
-                    ))}
-                </div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
-function SafetyDialog() {
-    return (
-        <Dialog>
-            <DialogTrigger asChild><Button className="w-full">Get Help</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><ShieldCheck className="text-primary"/> Safety & Support</DialogTitle>
-                    <DialogDescription>Quick access to emergency contacts and support channels.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-3 pt-4">
-                    <Button variant="destructive" className="w-full">Emergency SOS</Button>
-                    <Button variant="outline" className="w-full">Contact Hostel Warden</Button>
-                    <Button variant="outline" className="w-full">Report a Maintenance Issue</Button>
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-function FaqDialog() {
-    return (
-        <Dialog>
-            <DialogTrigger asChild><Button className="w-full">Visit Help Center</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><HelpCircle className="text-primary"/> Help & FAQ</DialogTitle>
-                    <DialogDescription>Find answers to common questions.</DialogDescription>
-                </DialogHeader>
-                 <div className="py-4 text-muted-foreground">This is a placeholder for the Help & FAQ feature.</div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-
 function getFeatureComponent(feature: any) {
     const actionButton = <Button className="w-full">{feature.action}</Button>;
     switch (feature.id) {
-        case 'docs':
-            return <DocumentDialog />;
-        case 'analytics':
-            return <AnalyticsDialog />;
-        case 'community':
-            return <CommunityDialog />;
-        case 'safety':
-            return <SafetyDialog />;
-        case 'faq':
-            return <FaqDialog />;
         default:
             return <FeatureDialog feature={feature} actionButton={actionButton} />;
     }
 }
 
-
 export default function StudentDashboardPage() {
+    const { user } = useUser();
+    const db = useFirestore();
+
+    const bookingQuery = useMemoFirebase(() => {
+        if (!db || !user) return null;
+        return query(
+            collection(db, "bookings"),
+            where("studentUid", "==", user.uid),
+            orderBy("createdAt", "desc"),
+            limit(1)
+        );
+    }, [db, user]);
+
+    const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
+    const booking = latestBookings?.[0];
+
+    const getStatusIcon = (status: string) => {
+        switch (status) {
+            case 'confirmed': return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+            case 'rejected': return <XCircle className="h-5 w-5 text-destructive" />;
+            default: return <Clock className="h-5 w-5 text-yellow-500" />;
+        }
+    };
+
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8">
                 <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Student Dashboard</h1>
                 <p className="text-muted-foreground mt-2">Welcome back! Here's everything you need for a seamless student life.</p>
             </header>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                 {/* My Accommodation Card */}
-                 <Card className="flex flex-col">
+                 {/* Real-time Accommodation Status */}
+                 <Card className="flex flex-col border-primary/20 shadow-md">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3">
                             <Home className="text-primary h-6 w-6"/> 
-                            <span className="font-headline">My Accommodation</span>
+                            <span className="font-headline">Accommodation Status</span>
                         </CardTitle>
-                        <CardDescription>Your booking, rent details, and host contact.</CardDescription>
+                        <CardDescription>Your latest booking request and its status.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-4">
-                        <div className="space-y-2 text-sm text-muted-foreground">
-                            <p><b>Hostel:</b> Shanti Niketan</p>
-                            <p><b>Booking:</b> 01 Aug 2024 - 31 May 2025</p>
-                            <p><b>Roommate:</b> Priya Sharma</p>
-                        </div>
-                        <Separator/>
-                        <div>
-                             <p className="text-sm text-muted-foreground">Next Rent Due: 01 Sep 2024</p>
-                             <p className="text-2xl font-bold font-headline">₹8,500</p>
-                        </div>
+                        {loading ? (
+                            <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+                        ) : booking ? (
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                                    <div className="flex items-center gap-2">
+                                        {getStatusIcon(booking.status)}
+                                        <span className="font-semibold capitalize">{booking.status}</span>
+                                    </div>
+                                    <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
+                                        {booking.status === 'confirmed' ? 'Active' : 'Under Review'}
+                                    </Badge>
+                                </div>
+                                <div className="space-y-2 text-sm text-muted-foreground">
+                                    <p className="flex justify-between"><span>Hostel:</span> <b className="text-foreground">{booking.hostelName}</b></p>
+                                    <p className="flex justify-between"><span>Move-in:</span> <b className="text-foreground">{booking.moveInDate || 'TBD'}</b></p>
+                                    <p className="flex justify-between"><span>Duration:</span> <b className="text-foreground">{booking.duration}</b></p>
+                                </div>
+                                <Separator/>
+                                <div>
+                                     <p className="text-sm text-muted-foreground">Monthly Rent</p>
+                                     <p className="text-2xl font-bold font-headline text-primary">₹{booking.price.toLocaleString()}</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="text-center py-8">
+                                <p className="text-sm text-muted-foreground mb-4">No active bookings found.</p>
+                                <Button asChild variant="outline" size="sm">
+                                    <a href="/hostel-search">Search Hostels</a>
+                                </Button>
+                            </div>
+                        )}
                     </CardContent>
-                    <CardFooter className="flex flex-col gap-2">
-                        <PaymentDialog title="Pay Hostel Fee" amount={8500} />
-                        <Button variant="secondary" className="w-full">Download Invoice</Button>
-                    </CardFooter>
+                    {booking?.status === 'confirmed' && (
+                        <CardFooter className="flex flex-col gap-2">
+                            <PaymentDialog title="Pay Hostel Fee" amount={booking.price} />
+                            <Button variant="secondary" className="w-full">Download Invoice</Button>
+                        </CardFooter>
+                    )}
                 </Card>
 
                  {/* My Mess Subscription Card */}
