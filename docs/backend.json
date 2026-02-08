@@ -1,9 +1,8 @@
-
 {
   "entities": {
     "UserProfile": {
       "title": "User Profile",
-      "description": "Data associated with a user account.",
+      "description": "Data associated with a user account. Profiles marked as student role are readable by other students for roommate matching purposes.",
       "type": "object",
       "properties": {
         "name": {
@@ -52,7 +51,7 @@
     },
     "Inquiry": {
       "title": "Student Inquiry",
-      "description": "A message sent from a student to a hostel owner.",
+      "description": "A message sent from a student to a hostel owner. Accessible by the sender and the designated owner.",
       "type": "object",
       "properties": {
         "senderUid": { "type": "string" },
@@ -67,7 +66,7 @@
     },
     "Booking": {
       "title": "Hostel Booking",
-      "description": "A booking request for a hostel including roommate preferences.",
+      "description": "A booking request for a hostel including roommate preferences. Accessible by the student who booked and the hostel owner.",
       "type": "object",
       "properties": {
         "studentUid": { "type": "string" },
@@ -100,15 +99,15 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/backend/entities/UserProfile" },
-      "description": "Storage for user profile information."
+      "description": "Storage for user profile information. Public student attributes readable by other authenticated students."
     },
     "/inquiries/{inquiryId}": {
       "schema": { "$ref": "#/backend/entities/Inquiry" },
-      "description": "Real-time messages between students and owners."
+      "description": "Real-time messages between students and owners. Filterable by ownerUid or senderUid."
     },
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/backend/entities/Booking" },
-      "description": "Storage for hostel booking requests."
+      "description": "Storage for hostel booking requests. Filterable by ownerUid or studentUid."
     }
   }
 }

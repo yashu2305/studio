@@ -1,8 +1,7 @@
-
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Clock, Download, Users, FileText, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -99,9 +98,10 @@ function BookingRequestsDialog() {
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
+        // Strictly query for this user's UID to comply with likely Security Rules
         return query(
             collection(db, "bookings"),
-            where("ownerUid", "in", [user.uid, "demo-owner-id"]),
+            where("ownerUid", "==", user.uid),
             orderBy("createdAt", "desc")
         );
     }, [db, user]);
@@ -215,9 +215,10 @@ export default function OwnerDashboardPage() {
 
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
+        // Strictly query for this user's UID
         return query(
             collection(db, "inquiries"), 
-            where("ownerUid", "in", [user.uid, "demo-owner-id"]),
+            where("ownerUid", "==", user.uid),
             orderBy("createdAt", "desc")
         );
     }, [db, user]);
@@ -226,7 +227,7 @@ export default function OwnerDashboardPage() {
         if (!db || !user) return null;
         return query(
             collection(db, "bookings"),
-            where("ownerUid", "in", [user.uid, "demo-owner-id"]),
+            where("ownerUid", "==", user.uid),
             where("status", "==", "pending")
         );
     }, [db, user]);

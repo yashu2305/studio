@@ -34,10 +34,14 @@ export function useCollection<T = DocumentData>(query: Query<T> | null) {
         setLoading(false);
       },
       async (err: FirestoreError) => {
+        // Attempt to extract path from internal query state for debugging
+        const queryPath = (query as any)._query?.path?.toString() || 'collection-query';
+        
         const permissionError = new FirestorePermissionError({
-          path: 'query', // Query path is complex to stringify here
+          path: queryPath,
           operation: 'list',
         });
+        
         errorEmitter.emit('permission-error', permissionError);
         setError(err);
         setLoading(false);
