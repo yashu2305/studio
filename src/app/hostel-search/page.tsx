@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -53,6 +54,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
+import { useUser, useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { useToast } from "@/hooks/use-toast"
+import { errorEmitter } from '@/firebase/error-emitter'
+import { FirestorePermissionError } from '@/firebase/errors'
 
 const mapContainerStyle = {
   width: '100%',
@@ -76,7 +82,47 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
   )
 }
 
-function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
+function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
+  const { user } = useUser();
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [message, setMessage] = React.useState(`I'm interested in ${hostel.name}!`);
+  const [isSending, setIsSending] = React.useState(false);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !db) {
+        toast({ variant: "destructive", title: "Action Required", description: "Please log in to contact owners." });
+        return;
+    }
+
+    setIsSending(true);
+    const inquiryData = {
+        senderUid: user.uid,
+        senderName: user.displayName || user.email || "Student",
+        ownerUid: hostel.ownerUid,
+        hostelId: hostel.id,
+        hostelName: hostel.name,
+        message: message,
+        createdAt: serverTimestamp(),
+    };
+
+    addDoc(collection(db, "inquiries"), inquiryData)
+        .then(() => {
+            toast({ title: "Message Sent!", description: `The owner of ${hostel.name} will be notified.` });
+            setIsSending(false);
+        })
+        .catch(async (error) => {
+            const permissionError = new FirestorePermissionError({
+                path: "inquiries",
+                operation: 'create',
+                requestResourceData: inquiryData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setIsSending(false);
+        });
+  };
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -87,34 +133,39 @@ function ContactOwnerDialog({ hostelName }: { hostelName: string }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Contact owner of {hostelName}</DialogTitle>
+          <DialogTitle>Contact owner of {hostel.name}</DialogTitle>
           <DialogDescription>
             Fill out the form below to send a message to the hostel owner.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="text-right">
-              Name
-            </Label>
-            <Input id="name" defaultValue="Your Name" className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="message" className="text-right">
-              Message
-            </Label>
-            <Input
-              id="message"
-              defaultValue={`I'm interested in ${hostelName}!`}
-              className="col-span-3"
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="submit">Send Message</Button>
-          </DialogClose>
-        </DialogFooter>
+        <form onSubmit={handleSendMessage}>
+            <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="name" className="text-right">
+                Name
+                </Label>
+                <Input id="name" value={user?.displayName || user?.email || "Student"} disabled className="col-span-3" />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="message" className="text-right">
+                Message
+                </Label>
+                <Input
+                id="message"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                className="col-span-3"
+                required
+                />
+            </div>
+            </div>
+            <DialogFooter>
+                <Button type="submit" disabled={isSending}>
+                    {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    Send Message
+                </Button>
+            </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )
@@ -225,7 +276,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                     </div>
                 </ScrollArea>
                 <div className="p-4 border-t bg-card flex justify-between items-center">
-                    <ContactOwnerDialog hostelName={hostel.name} />
+                    <ContactOwnerDialog hostel={hostel} />
                     <Button className="px-8">Book Now</Button>
                 </div>
             </DialogContent>
@@ -281,7 +332,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog hostelName={hostel.name} />
+        <ContactOwnerDialog hostel={hostel} />
         <HostelDetailsDialog hostel={hostel} />
       </CardFooter>
     </Card>
@@ -289,7 +340,21 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
-  const [isFavorited, setIsFavorited] = React.useState(false)
+  // Note: For Google results, we don't have a local owner UID, so we'll route to a demo ID
+  const demoHostel: Hostel = {
+      id: 0,
+      name: hostel.name || "Unknown",
+      city: "Nagpur",
+      area: hostel.vicinity || "Nagpur",
+      price: 0,
+      rating: hostel.rating || 0,
+      gender: 'Co-ed',
+      imageUrl: "https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Hostel",
+      isFavorited: false,
+      safetyScore: hostel.rating ? hostel.rating * 2 : 0,
+      type: "Hostel",
+      ownerUid: "demo-owner-id"
+  }
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
@@ -303,19 +368,6 @@ function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }
                 className="w-full h-48 object-cover"
             />
         </div>
-        <Button
-          size="icon"
-          variant="secondary"
-          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
-          onClick={() => setIsFavorited(!isFavorited)}
-          aria-label="Save to favorites"
-        >
-          <Heart
-            className={`w-4 h-4 transition-all ${
-              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
-            }`}
-          />
-        </Button>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
@@ -324,14 +376,10 @@ function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
           {hostel.rating && <StarRating rating={hostel.rating} />}
-          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
-            <Shield className="h-3 w-3" />
-            {hostel.rating?.toFixed(1) || 'N/A'}
-          </Badge>
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog hostelName={hostel.name!} />
+        <ContactOwnerDialog hostel={demoHostel} />
         <Button size="sm">View Details</Button>
       </CardFooter>
     </Card>

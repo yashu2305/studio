@@ -1,7 +1,8 @@
+
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, User, Clock, TrendingUp, Download, Building, Users, Flag, BarChartBig, Star, Shield, Settings, FileText, Lightbulb, BadgeCheck, Pencil, Eye, X, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -31,6 +32,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import placeholderImages from "@/app/lib/placeholder-images.json"
+import { useUser, useFirestore, useCollection } from "@/firebase"
+import { collection, query, where, orderBy } from "firebase/firestore"
+import { useMemoFirebase } from "@/firebase/use-memo-firebase"
+import { Inquiry } from "@/lib/types"
 
 const chartData = [
     { month: "January", occupancy: 65 },
@@ -54,11 +59,6 @@ const listings = [
     { name: "Orange City Living", occupancy: "100%", revenue: 120000, issues: 1, status: "Under Review" },
 ]
 
-const inquiries = [
-    { name: "Rahul Singh", message: "Is the single room still available for August?", time: "2 hours ago", hostel: "Vidarbha PG" },
-    { name: "Ananya Desai", message: "Do you provide a discount for a full year booking?", time: "1 day ago", hostel: "Sadar Scholars Den" }
-]
-
 const features = [
     { id: "bookings", title: "Booking Requests", icon: FileText, description: "Manage incoming student bookings." },
     { id: "customers", title: "Customer Management", icon: Users, description: "View tenants and send reminders." },
@@ -74,10 +74,8 @@ function EditListingDialog({ listing }: { listing: typeof listings[0]}) {
     const [price, setPrice] = React.useState(listing.revenue);
 
     const handleSaveChanges = () => {
-        // Here you would typically make an API call to save the changes.
-        // For this demo, we'll just log to the console.
         console.log("Saving changes:", { name, price });
-        setOpen(false); // Close the dialog
+        setOpen(false);
     }
 
     return (
@@ -185,7 +183,7 @@ function StatementsDialog() {
     )
 }
 
-function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
+function InquiryReplyDialog({inquiry}: {inquiry: Inquiry}) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -193,7 +191,7 @@ function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Reply to {inquiry.name}</DialogTitle>
+                    <DialogTitle>Reply to {inquiry.senderName}</DialogTitle>
                     <DialogDescription>
                         <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-2">{inquiry.message}</div>
                     </DialogDescription>
@@ -207,11 +205,6 @@ function InquiryReplyDialog({inquiry}: {inquiry: typeof inquiries[0]}) {
     )
 }
 
-const bookingRequests = [
-    { name: "Sneha Reddy", course: "B.Tech CSE", duration: "1 Year", hostel: "Vidarbha PG" },
-    { name: "Amit Kumar", course: "MBA", duration: "6 Months", hostel: "Sadar Scholars Den" },
-];
-
 function BookingRequestsDialog() {
     return (
         <Dialog>
@@ -222,32 +215,12 @@ function BookingRequestsDialog() {
                     <DialogDescription>Review and respond to new booking requests from students.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
-                    {bookingRequests.map((req, i) => (
-                        <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-4">
-                            <div className="flex items-center gap-3">
-                                <Avatar><AvatarFallback>{req.name.charAt(0)}</AvatarFallback></Avatar>
-                                <div>
-                                    <p className="font-semibold">{req.name}</p>
-                                    <p className="text-sm text-muted-foreground">{req.course} • {req.duration}</p>
-                                    <p className="text-xs text-muted-foreground">{req.hostel}</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-2 self-end sm:self-center">
-                                <Button size="sm" variant="outline" className="bg-green-50 text-green-700 hover:bg-green-100"><CheckCircle className="mr-2"/>Accept</Button>
-                                <Button size="sm" variant="outline" className="bg-red-50 text-red-700 hover:bg-red-100"><XCircle className="mr-2"/>Reject</Button>
-                            </div>
-                        </div>
-                    ))}
+                    <p className="text-sm text-muted-foreground text-center py-8">No new booking requests at this time.</p>
                 </div>
             </DialogContent>
         </Dialog>
     )
 }
-
-const currentTenants = [
-    { name: "Priya Sharma", room: "201-B", rentStatus: "Paid", since: "Aug 2024", hostel: "Vidarbha PG" },
-    { name: "Rohan Patel", room: "305-A", rentStatus: "Due in 5 days", since: "Jul 2024", hostel: "Sadar Scholars Den" },
-];
 
 function CustomerManagementDialog() {
     return (
@@ -259,76 +232,8 @@ function CustomerManagementDialog() {
                     <DialogDescription>View your current tenants and manage their details.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 pt-4">
-                     {currentTenants.map((tenant, i) => (
-                        <div key={i} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-4">
-                            <div className="flex items-center gap-3">
-                                <Avatar><AvatarFallback>{tenant.name.charAt(0)}</AvatarFallback></Avatar>
-                                <div>
-                                    <p className="font-semibold">{tenant.name} - Room {tenant.room}</p>
-                                    <p className="text-sm text-muted-foreground">Tenant since: {tenant.since}</p>
-                                    <Badge variant={tenant.rentStatus === 'Paid' ? 'default' : 'destructive'} className={`mt-1 ${tenant.rentStatus === 'Paid' ? 'bg-green-100 text-green-800' : ''}`}>{tenant.rentStatus}</Badge>
-                                </div>
-                            </div>
-                            <div className="flex gap-2 self-end sm:self-center">
-                                <Button size="sm" variant="outline">Send Reminder</Button>
-                                <Button size="sm" variant="outline">Message</Button>
-                            </div>
-                        </div>
-                    ))}
+                     <p className="text-sm text-muted-foreground text-center py-8">No tenants to display.</p>
                 </div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
-function ReviewsDialog() {
-     return (
-        <Dialog>
-            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><Star className="text-primary"/>Reviews & Reputation</DialogTitle>
-                </DialogHeader>
-                <div className="py-4 text-muted-foreground">This is a placeholder for the Reviews & Reputation feature.</div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-function VerificationDialog() {
-     return (
-        <Dialog>
-            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><BadgeCheck className="text-primary"/>Trust & Verification</DialogTitle>
-                </DialogHeader>
-                <div className="py-4 text-muted-foreground">This is a placeholder for the Trust & Verification feature.</div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-function SuggestionsDialog() {
-     return (
-        <Dialog>
-            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><Lightbulb className="text-primary"/>Suggestions & Tips</DialogTitle>
-                </DialogHeader>
-                <div className="py-4 text-muted-foreground">This is a placeholder for the Suggestions & Tips feature.</div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-function SettingsDialog() {
-     return (
-        <Dialog>
-            <DialogTrigger asChild><Button variant="secondary" className="w-full">Manage</Button></DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><Settings className="text-primary"/>Settings</DialogTitle>
-                </DialogHeader>
-                <div className="py-4 text-muted-foreground">This is a placeholder for the Settings feature.</div>
             </DialogContent>
         </Dialog>
     )
@@ -338,16 +243,29 @@ function getFeatureComponent(feature: any) {
     switch (feature.id) {
         case 'bookings': return <BookingRequestsDialog />;
         case 'customers': return <CustomerManagementDialog />;
-        case 'reviews': return <ReviewsDialog />;
-        case 'verification': return <VerificationDialog />;
-        case 'suggestions': return <SuggestionsDialog />;
-        case 'settings': return <SettingsDialog />;
         default: return <Button variant="secondary" className="w-full">Manage</Button>;
     }
 }
 
 
 export default function OwnerDashboardPage() {
+    const { user } = useUser();
+    const db = useFirestore();
+
+    // Use a memoized query to fetch real-time inquiries for this owner
+    // We listen for the owner's UID (either real or demo ID)
+    const inquiriesQuery = useMemoFirebase(() => {
+        if (!db || !user) return null;
+        // For the demo, we'll listen for messages directed to this user OR the demo owner ID
+        return query(
+            collection(db, "inquiries"), 
+            where("ownerUid", "in", [user.uid, "demo-owner-id"]),
+            orderBy("createdAt", "desc")
+        );
+    }, [db, user]);
+
+    const { data: realTimeInquiries, loading } = useCollection<Inquiry>(inquiriesQuery);
+
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8">
@@ -471,28 +389,47 @@ export default function OwnerDashboardPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Inquiries */}
+                    {/* Real-time Student Inquiries */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2 font-headline"><MessageSquare className="text-primary"/> Student Inquiries</CardTitle>
-                             <CardDescription>Respond to the latest messages from potential tenants.</CardDescription>
+                            <CardTitle className="flex items-center gap-2 font-headline">
+                                <MessageSquare className="text-primary"/> Student Inquiries
+                                {realTimeInquiries && realTimeInquiries.length > 0 && (
+                                    <Badge variant="destructive" className="ml-2">{realTimeInquiries.length}</Badge>
+                                )}
+                            </CardTitle>
+                             <CardDescription>Respond to messages from potential tenants in real-time.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {inquiries.map((inquiry, i) => (
-                                <div key={i} className="flex gap-3">
+                            {loading && (
+                                <div className="flex justify-center py-8">
+                                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                                </div>
+                            )}
+                            
+                            {!loading && realTimeInquiries?.length === 0 && (
+                                <p className="text-sm text-muted-foreground text-center py-8">No messages received yet.</p>
+                            )}
+
+                            {realTimeInquiries?.map((inquiry, i) => (
+                                <div key={i} className="flex gap-3 border-b pb-4 last:border-0">
                                     <Avatar>
-                                        <AvatarImage src={placeholderImages.avatar.src} data-ai-hint="white background"/>
-                                        <AvatarFallback>{inquiry.name.charAt(0)}</AvatarFallback>
+                                        <AvatarImage src={placeholderImages.avatar.src} />
+                                        <AvatarFallback>{inquiry.senderName.charAt(0)}</AvatarFallback>
                                     </Avatar>
-                                    <div className="flex-1">
+                                    <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start">
-                                            <div>
-                                                <p className="font-semibold text-sm">{inquiry.name}</p>
-                                                <p className="text-xs text-muted-foreground">{inquiry.hostel}</p>
+                                            <div className="truncate">
+                                                <p className="font-semibold text-sm truncate">{inquiry.senderName}</p>
+                                                <p className="text-xs text-muted-foreground truncate">{inquiry.hostelName}</p>
                                             </div>
-                                             <p className="text-xs text-muted-foreground">{inquiry.time}</p>
+                                             <p className="text-[10px] text-muted-foreground whitespace-nowrap">
+                                                {inquiry.createdAt?.toDate ? inquiry.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Just now'}
+                                             </p>
                                         </div>
-                                        <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-1">{inquiry.message}</div>
+                                        <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-1 break-words line-clamp-2">
+                                            {inquiry.message}
+                                        </div>
                                         <div className="flex gap-2 mt-2">
                                             <InquiryReplyDialog inquiry={inquiry} />
                                             <Button variant="outline" size="sm" className="flex-1 h-8">Archive</Button>

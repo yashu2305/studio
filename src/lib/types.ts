@@ -1,3 +1,4 @@
+
 export interface Hostel {
   id: number;
   name: string;
@@ -15,6 +16,7 @@ export interface Hostel {
   amenities?: string[];
   rules?: string[];
   photos?: string[];
+  ownerUid: string;
 }
 
 export interface Mess {
@@ -26,4 +28,16 @@ export interface Mess {
   imageUrl: string;
   isFavorited: boolean;
   price: number;
+  ownerUid: string;
+}
+
+export interface Inquiry {
+  id?: string;
+  senderUid: string;
+  senderName: string;
+  ownerUid: string;
+  hostelId: number;
+  hostelName: string;
+  message: string;
+  createdAt: any;
 }

@@ -1,8 +1,12 @@
+
 import type { Hostel, Mess } from './types';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
 const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Entry restricted to common area', 'Quiet Hours: 11 PM - 6 AM'];
+
+// For the demo, we use a consistent owner ID that can be used to log in and see messages
+const DEMO_OWNER_ID = "demo-owner-id";
 
 export const hostels: Hostel[] = [
   {
@@ -21,7 +25,8 @@ export const hostels: Hostel[] = [
     address: 'Plot 42, West High Court Road, Dharampeth, Nagpur',
     amenities: [...genericAmenities, 'Mess Included', 'Library Access'],
     rules: [...genericRules, 'Female guests only in rooms'],
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: DEMO_OWNER_ID
   },
   {
     id: 2,
@@ -39,7 +44,8 @@ export const hostels: Hostel[] = [
     address: 'Near Variety Square, Sitabuldi, Nagpur',
     amenities: [...genericAmenities, 'AC Rooms', 'Gym Membership'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: DEMO_OWNER_ID
   },
   {
     id: 3,
@@ -57,7 +63,8 @@ export const hostels: Hostel[] = [
     address: 'Opposite High Court, Civil Lines, Nagpur',
     amenities: [...genericAmenities, 'Kitchenette', 'Elevator', 'Housekeeping'],
     rules: ['No loud music', 'Trash separation mandatory'],
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 4,
@@ -75,7 +82,8 @@ export const hostels: Hostel[] = [
     address: 'Mangalwari Bazar Road, Sadar, Nagpur',
     amenities: genericAmenities,
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: DEMO_OWNER_ID
   },
   {
     id: 5,
@@ -93,7 +101,8 @@ export const hostels: Hostel[] = [
     address: 'Main Road, Lonara Village, Nagpur',
     amenities: [...genericAmenities, 'Shuttle Service', 'Sports Area'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 6,
@@ -111,7 +120,8 @@ export const hostels: Hostel[] = [
     address: 'Lake Side Road, Lonara, Nagpur',
     amenities: [...genericAmenities, 'Biometric Entry', 'Yoga Deck'],
     rules: [...genericRules, 'Strict entry register maintenance'],
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 7,
@@ -129,7 +139,8 @@ export const hostels: Hostel[] = [
     address: 'Behind IT Park Phase 2, Lonara, Nagpur',
     amenities: ['Wi-Fi', 'Water Cooler', 'Security'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 8,
@@ -147,7 +158,8 @@ export const hostels: Hostel[] = [
     address: 'Central Bazar Road, Ramdaspeth, Nagpur',
     amenities: genericAmenities,
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 9,
@@ -165,7 +177,8 @@ export const hostels: Hostel[] = [
     address: 'Deo Nagar Square, Laxmi Nagar, Nagpur',
     amenities: [...genericAmenities, 'Induction Cooker', 'Common Room'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 10,
@@ -183,7 +196,8 @@ export const hostels: Hostel[] = [
     address: 'Lake Front, Ambazari, Nagpur',
     amenities: [...genericAmenities, 'Individual Fridge', 'Terrace Access'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 11,
@@ -201,7 +215,8 @@ export const hostels: Hostel[] = [
     address: 'Near IT Park, Pratap Nagar, Nagpur',
     amenities: [...genericAmenities, 'Clubhouse', 'Swimming Pool'],
     rules: ['No pets', 'Parking only in designated slots'],
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
   {
     id: 12,
@@ -219,7 +234,8 @@ export const hostels: Hostel[] = [
     address: 'Munje Square, Sitabuldi, Nagpur',
     amenities: ['Wi-Fi', 'CCTV'],
     rules: genericRules,
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src]
+    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
+    ownerUid: "other-owner-id"
   },
 ];
 
@@ -233,6 +249,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: true,
     price: 3500,
+    ownerUid: DEMO_OWNER_ID
   },
   {
     id: 2,
@@ -243,6 +260,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 4200,
+    ownerUid: "other-owner-id"
   },
   {
     id: 3,
@@ -253,6 +271,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 3800,
+    ownerUid: "other-owner-id"
   },
   {
     id: 4,
@@ -263,6 +282,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: true,
     price: 3000,
+    ownerUid: "other-owner-id"
   },
   {
     id: 5,
@@ -273,6 +293,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 3200,
+    ownerUid: "other-owner-id"
   },
   {
     id: 6,
@@ -283,6 +304,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 2800,
+    ownerUid: "other-owner-id"
   },
   {
     id: 7,
@@ -293,6 +315,7 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 4500,
+    ownerUid: "other-owner-id"
   },
   {
     id: 8,
@@ -303,5 +326,6 @@ export const messes: Mess[] = [
     imageUrl: placeholderImages.mess.src,
     isFavorited: false,
     price: 4000,
+    ownerUid: "other-owner-id"
   },
 ];
