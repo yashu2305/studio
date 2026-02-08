@@ -1,6 +1,6 @@
-
 "use client"
 
+import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { 
     Home, 
@@ -234,7 +234,6 @@ export default function StudentDashboardPage() {
 
     const bookingQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        // Simplified query to avoid index requirement for prototype
         return query(
             collection(db, "bookings"),
             where("studentUid", "==", user.uid),
@@ -243,7 +242,7 @@ export default function StudentDashboardPage() {
     }, [db, user]);
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
-    // Get the most recently created booking if the array isn't sorted by Firestore
+    
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
