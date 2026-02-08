@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -21,10 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, Users, Sparkles, Check, Info, School } from "lucide-react";
+import { Loader2, Users, Sparkles, Check, Info, School, Activity } from "lucide-react";
 import {
     Avatar,
     AvatarFallback,
@@ -38,6 +37,9 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import placeholderImages from "@/app/lib/placeholder-images.json"
+import { useUser, useFirestore, useCollection } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
+import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 
 const questionnaireSchema = z.object({
   cleanliness: z.string().min(1, "Please select an option"),
@@ -61,9 +63,22 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
 }
 
 export default function RoommateFinderPage() {
+  const { user } = useUser();
+  const db = useFirestore();
   const [matches, setMatches] = useState<RoommateMatchOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Real-time listener for other users with preferences
+  const usersQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return query(
+        collection(db, "users"),
+        where("role", "==", "student")
+    );
+  }, [db, user]);
+
+  const { data: allStudents, loading: usersLoading } = useCollection<any>(usersQuery);
 
   const {
     control,
@@ -72,21 +87,43 @@ export default function RoommateFinderPage() {
   } = useForm<QuestionnaireForm>({
     resolver: zodResolver(questionnaireSchema),
     defaultValues: {
-        cleanliness: "",
-        noiseLevel: "",
-        studyHabits: "",
+        cleanliness: "Somewhat important",
+        noiseLevel: "Moderate",
+        studyHabits: "Regular study schedule",
         interests: "Reading, Gaming",
-        sleepSchedule: "",
-        college: "",
+        sleepSchedule: "Flexible",
+        college: "VNIT",
     }
   });
 
   const onSubmit = async (data: QuestionnaireForm) => {
+    if (!user || !allStudents) return;
+    
     setIsLoading(true);
     setError(null);
     setMatches(null);
+
+    // Prepare candidates from real Firestore users (excluding current user)
+    const candidates = allStudents
+        .filter((s: any) => s.id !== user.uid && s.preferences)
+        .map((s: any) => ({
+            uid: s.id,
+            name: s.name,
+            college: s.college,
+            preferences: s.preferences
+        }));
+
+    if (candidates.length === 0) {
+        setError("No other users have set up their preferences yet. Try again later!");
+        setIsLoading(false);
+        return;
+    }
+
     try {
-      const result = await findRoommateMatches({ questionnaire: data });
+      const result = await findRoommateMatches({ 
+          userPreferences: data,
+          candidates: candidates
+      });
       setMatches(result);
     } catch (e: any) {
       setError("Failed to find matches. Please try again.");
@@ -98,15 +135,23 @@ export default function RoommateFinderPage() {
   return (
     <div className="w-full">
         <header className="bg-card border-b p-6 md:p-8">
-            <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Perfect Roommate</h1>
-            <p className="text-muted-foreground mt-2">Answer a few questions to get matched with compatible roommates.</p>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Perfect Roommate</h1>
+                    <p className="text-muted-foreground mt-2">Compare your lifestyle with real students on the platform.</p>
+                </div>
+                <Badge variant="outline" className="h-fit flex items-center gap-2 py-1 px-3 border-primary/30 text-primary">
+                    <Activity className="h-3.5 w-3.5 animate-pulse" />
+                    Live Pool: {allStudents?.filter((s: any) => s.preferences).length || 0} Students
+                </Badge>
+            </div>
         </header>
       <div className="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-1 h-fit">
           <CardHeader>
-            <CardTitle className="font-headline">Personality Questionnaire</CardTitle>
+            <CardTitle className="font-headline">Your Lifestyle Profile</CardTitle>
             <CardDescription>
-              Your answers help us find the best fit for you.
+              We'll use these details to find the best match from our active community.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -225,11 +270,11 @@ export default function RoommateFinderPage() {
                 {errors.college && <p className="text-red-500 text-sm mt-1">{errors.college.message}</p>}
               </div>
               
-              <Button type="submit" disabled={isLoading} className="w-full">
+              <Button type="submit" disabled={isLoading || usersLoading} className="w-full">
                 {isLoading ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Finding...</>
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Matching with Live Users...</>
                 ) : (
-                  <><Sparkles className="mr-2 h-4 w-4" /> Find My Match</>
+                  <><Sparkles className="mr-2 h-4 w-4" /> Find My Real Match</>
                 )}
               </Button>
             </form>
@@ -237,35 +282,46 @@ export default function RoommateFinderPage() {
         </Card>
 
         <div className="lg:col-span-2">
-            <h2 className="text-2xl font-headline font-semibold mb-4">Your Top Matches</h2>
+            <h2 className="text-2xl font-headline font-semibold mb-4">Top Matches from Live Pool</h2>
           {isLoading && (
             <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg h-full">
                 <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-                <p className="text-lg font-semibold">Our AI is finding your future roommate...</p>
+                <p className="text-lg font-semibold">Analyzing real-time profiles...</p>
                 <p className="text-muted-foreground">This may take a moment.</p>
             </div>
           )}
-          {error && <p className="text-red-500">{error}</p>}
           
-          {!isLoading && !matches && (
+          {error && (
+            <div className="p-8 border-2 border-dashed border-destructive/30 rounded-lg text-center bg-destructive/5">
+                <p className="text-destructive font-semibold">{error}</p>
+            </div>
+          )}
+          
+          {!isLoading && !matches && !error && (
             <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg h-full">
                 <Users className="h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-lg font-semibold">Your matches will appear here</p>
-                <p className="text-muted-foreground">Fill out the questionnaire to get started!</p>
+                <p className="text-muted-foreground">Fill out the questionnaire to scan our live student pool!</p>
             </div>
           )}
 
           {matches && (
             <div className="space-y-4">
               {matches.matches.map((match, index) => (
-                <Card key={index} className="overflow-hidden">
+                <Card key={index} className="overflow-hidden border-primary/10 hover:border-primary/30 transition-all">
                     <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
                         <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
-                            <AvatarImage src={placeholderImages.avatar.src} data-ai-hint="white background" />
+                            <AvatarImage src={placeholderImages.avatar.src} />
                             <AvatarFallback>{match.name.charAt(0)}</AvatarFallback>
                         </Avatar>
-                        <div>
-                            <CardTitle className="font-headline text-xl">{match.name}</CardTitle>
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                                <CardTitle className="font-headline text-xl">{match.name}</CardTitle>
+                                <div className="text-right">
+                                    <p className="text-xs font-bold text-primary uppercase tracking-tighter">Match Score</p>
+                                    <p className="text-2xl font-black text-primary">{match.overallScore}%</p>
+                                </div>
+                            </div>
                             {match.college && (
                                 <CardDescription className="flex items-center gap-2">
                                     <School className="h-4 w-4" /> {match.college}
@@ -275,31 +331,25 @@ export default function RoommateFinderPage() {
                     </CardHeader>
                   <CardContent className="p-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mb-4">
-                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.cleanlinessCompatibility} /> <span>Cleanliness</span></div>
-                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.noiseLevelCompatibility} /> <span>Noise Level</span></div>
-                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.studyHabitsCompatibility} /> <span>Study Habits</span></div>
-                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.interestsCompatibility} /> <span>Interests</span></div>
-                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.sleepScheduleCompatibility} /> <span>Sleep Schedule</span></div>
+                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.cleanlinessCompatibility} /> <span className="text-xs text-muted-foreground">Cleanliness</span></div>
+                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.noiseLevelCompatibility} /> <span className="text-xs text-muted-foreground">Noise Level</span></div>
+                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.studyHabitsCompatibility} /> <span className="text-xs text-muted-foreground">Study Habits</span></div>
+                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.interestsCompatibility} /> <span className="text-xs text-muted-foreground">Interests</span></div>
+                        <div className="flex items-center gap-2"><CompatibilityBadge level={match.sleepScheduleCompatibility} /> <span className="text-xs text-muted-foreground">Sleep Schedule</span></div>
                     </div>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <h4 className="font-semibold mb-2 flex items-center">
-                                    AI Notes <Info className="h-4 w-4 ml-2 text-muted-foreground" />
-                                </h4>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Additional insights from our AI matching model.</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-
-                    <p className="text-sm text-muted-foreground italic border-l-2 pl-3">
-                      {match.additionalNotes}
-                    </p>
+                    
+                    <div className="bg-primary/5 p-4 rounded-lg border border-primary/10">
+                        <h4 className="font-semibold text-sm mb-2 flex items-center text-primary">
+                            <Sparkles className="h-4 w-4 mr-2" /> AI Match Reasoning
+                        </h4>
+                        <p className="text-sm text-muted-foreground italic leading-relaxed">
+                          "{match.additionalNotes}"
+                        </p>
+                    </div>
                   </CardContent>
-                  <CardFooter>
-                    <Button><Check className="mr-2 h-4 w-4" /> Looks like a good match!</Button>
+                  <CardFooter className="bg-muted/10 flex justify-between border-t p-4">
+                    <Button variant="outline" size="sm">View Profile</Button>
+                    <Button size="sm"><Check className="mr-2 h-4 w-4" /> Connect with {match.name.split(' ')[0]}</Button>
                   </CardFooter>
                 </Card>
               ))}
