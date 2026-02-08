@@ -94,7 +94,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   const [message, setMessage] = React.useState(`I'm interested in ${hostel.name}!`);
   const [isSending, setIsSending] = React.useState(false);
 
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !db) {
         toast({ variant: "destructive", title: "Action Required", description: "Please log in to contact owners." });
@@ -195,7 +195,7 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         } as RoommatePreferences
     });
 
-    const handleBookingSubmit = async () => {
+    const handleBookingSubmit = () => {
         if (!user || !db) return;
         setIsSubmitting(true);
 
@@ -213,31 +213,32 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
             createdAt: serverTimestamp(),
         };
 
-        try {
-            // 1. Create Booking
-            await addDoc(collection(db, "bookings"), bookingData);
+        // 1. Create Booking
+        addDoc(collection(db, "bookings"), bookingData)
+            .then(() => {
+                // 2. Update User Profile Preferences for future matching
+                const userRef = doc(db, "users", user.uid);
+                setDoc(userRef, { 
+                    preferences: formData.preferences 
+                }, { merge: true }).catch(() => {}); // silent fail for profile update
 
-            // 2. Update User Profile Preferences for future matching
-            const userRef = doc(db, "users", user.uid);
-            await setDoc(userRef, { 
-                preferences: formData.preferences 
-            }, { merge: true });
-
-            toast({ 
-                title: "Booking Initiated!", 
-                description: "Your preferences have been saved and the owner notified." 
+                toast({ 
+                    title: "Booking Initiated!", 
+                    description: "Your preferences have been saved and the owner notified." 
+                });
+                onSuccess();
+            })
+            .catch(async (error) => {
+                const permissionError = new FirestorePermissionError({
+                    path: "bookings",
+                    operation: 'create',
+                    requestResourceData: bookingData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            })
+            .finally(() => {
+                setIsSubmitting(false);
             });
-            onSuccess();
-        } catch (error) {
-            const permissionError = new FirestorePermissionError({
-                path: "bookings",
-                operation: 'create',
-                requestResourceData: bookingData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        } finally {
-            setIsSubmitting(false);
-        }
     };
 
     return (

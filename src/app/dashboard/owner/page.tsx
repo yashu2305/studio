@@ -1,7 +1,8 @@
+
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Clock, Download, Users, FileText, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Clock, Download, Users, FileText, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -32,7 +33,7 @@ import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, orderBy, doc, updateDoc } from "firebase/firestore"
+import { collection, query, where, doc, updateDoc, deleteDoc } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Inquiry, Booking } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
@@ -98,11 +99,10 @@ function BookingRequestsDialog() {
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        // Strictly query for this user's UID to comply with likely Security Rules
+        // Simplified query to avoid index requirement for prototype
         return query(
             collection(db, "bookings"),
-            where("ownerUid", "==", user.uid),
-            orderBy("createdAt", "desc")
+            where("ownerUid", "==", user.uid)
         );
     }, [db, user]);
 
@@ -113,13 +113,29 @@ function BookingRequestsDialog() {
         const bookingRef = doc(db, "bookings", bookingId);
         updateDoc(bookingRef, { status: newStatus })
             .then(() => {
-                toast({ title: `Booking ${newStatus === 'confirmed' ? 'Confirmed' : 'Rejected'}`, description: `The student will be notified.` });
+                toast({ title: `Booking ${newStatus === 'confirmed' ? 'Confirmed' : 'Rejected'}`, description: `The student status has been updated.` });
             })
             .catch(async () => {
                 const permissionError = new FirestorePermissionError({
                     path: bookingRef.path,
                     operation: 'update',
                     requestResourceData: { status: newStatus }
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+    }
+
+    const handleDeleteBooking = (bookingId: string) => {
+        if (!db) return;
+        const bookingRef = doc(db, "bookings", bookingId);
+        deleteDoc(bookingRef)
+            .then(() => {
+                toast({ title: "Booking Removed", description: "The request has been deleted from your records." });
+            })
+            .catch(async () => {
+                const permissionError = new FirestorePermissionError({
+                    path: bookingRef.path,
+                    operation: 'delete'
                 });
                 errorEmitter.emit('permission-error', permissionError);
             });
@@ -152,9 +168,14 @@ function BookingRequestsDialog() {
                                                 <p className="text-xs text-muted-foreground">{req.hostelName}</p>
                                             </div>
                                         </div>
-                                        <Badge variant={req.status === 'pending' ? 'secondary' : req.status === 'confirmed' ? 'default' : 'destructive'} className="capitalize">
-                                            {req.status}
-                                        </Badge>
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant={req.status === 'pending' ? 'secondary' : req.status === 'confirmed' ? 'default' : 'destructive'} className="capitalize">
+                                                {req.status}
+                                            </Badge>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteBooking(req.id!)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="p-4 space-y-4">
@@ -215,11 +236,9 @@ export default function OwnerDashboardPage() {
 
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        // Strictly query for this user's UID
         return query(
             collection(db, "inquiries"), 
-            where("ownerUid", "==", user.uid),
-            orderBy("createdAt", "desc")
+            where("ownerUid", "==", user.uid)
         );
     }, [db, user]);
 
@@ -366,7 +385,7 @@ export default function OwnerDashboardPage() {
                                                 <p className="text-xs text-muted-foreground truncate">{inquiry.hostelName}</p>
                                             </div>
                                              <p className="text-[10px] text-muted-foreground whitespace-nowrap">
-                                                {inquiry.createdAt?.toDate ? inquiry.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Just now'}
+                                                Just now
                                              </p>
                                         </div>
                                         <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded-md mt-1 break-words line-clamp-2">

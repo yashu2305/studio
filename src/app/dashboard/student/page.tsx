@@ -44,7 +44,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, orderBy, limit } from "firebase/firestore"
+import { collection, query, where, limit } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Booking } from "@/lib/types"
 import { Badge } from "@/components/ui/badge";
@@ -220,23 +220,6 @@ function FeatureDialog({ feature, actionButton }: { feature: any, actionButton: 
     );
 }
 
-const chartData = [
-    { service: 'Stationery', distance: 0.2, label: '0.2km' },
-    { service: 'Chemist', distance: 0.3, label: '0.3km' },
-    { service: 'Xerox', distance: 0.4, label: '0.4km' },
-    { service: 'Gym', distance: 0.8, label: '0.8km' },
-    { service: 'SIM Vendor', distance: 1.1, label: '1.1km' },
-  ]
-const chartConfig = {
-    distance: {
-        label: "Distance (km)",
-        color: "hsl(var(--primary))",
-    },
-    service: {
-        label: "Service",
-    }
-}
-
 function getFeatureComponent(feature: any) {
     const actionButton = <Button className="w-full">{feature.action}</Button>;
     switch (feature.id) {
@@ -251,16 +234,20 @@ export default function StudentDashboardPage() {
 
     const bookingQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
+        // Simplified query to avoid index requirement for prototype
         return query(
             collection(db, "bookings"),
             where("studentUid", "==", user.uid),
-            orderBy("createdAt", "desc"),
-            limit(1)
+            limit(5)
         );
     }, [db, user]);
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
-    const booking = latestBookings?.[0];
+    // Get the most recently created booking if the array isn't sorted by Firestore
+    const booking = React.useMemo(() => {
+        if (!latestBookings || latestBookings.length === 0) return null;
+        return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
+    }, [latestBookings]);
 
     const getStatusIcon = (status: string) => {
         switch (status) {
