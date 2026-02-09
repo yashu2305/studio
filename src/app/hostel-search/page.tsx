@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Sparkles,
+  Clock,
 } from "lucide-react"
 
 import {
@@ -187,11 +188,11 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         moveInDate: "",
         duration: "1 Year",
         preferences: {
-            cleanliness: "Very important",
-            noiseLevel: "Quiet",
+            cleanliness: "Somewhat important",
+            noiseLevel: "Moderate",
             studyHabits: "Regular study schedule",
             interests: "Reading, Gaming",
-            sleepSchedule: "Early bird"
+            sleepSchedule: "Flexible"
         } as RoommatePreferences
     });
 
@@ -217,11 +218,13 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
             .then(() => {
                 const userRef = doc(db, "users", user.uid);
                 setDoc(userRef, { 
-                    preferences: formData.preferences 
+                    preferences: formData.preferences,
+                    college: "VNIT", // Default for demo
+                    role: "student"
                 }, { merge: true }).catch(() => {});
 
                 toast({ 
-                    title: "Booking Initiated!", 
+                    title: "Booking Request Sent!", 
                     description: "Your preferences have been saved and the owner notified." 
                 });
                 onSuccess();
@@ -242,9 +245,9 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
     return (
         <div className="p-1">
             <div className="mb-6">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                    <span className={step === 1 ? "text-primary" : ""}>Step 1: Stay Details</span>
-                    <span className={step === 2 ? "text-primary" : ""}>Step 2: Roommate Match</span>
+                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
+                    <span className={step === 1 ? "text-primary" : ""}>Step 1: Stay</span>
+                    <span className={step === 2 ? "text-primary" : ""}>Step 2: Lifestyle</span>
                 </div>
                 <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                     <div 
@@ -255,9 +258,9 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
             </div>
 
             {step === 1 && (
-                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="moveIn">Expected Move-in Date</Label>
+                        <Label htmlFor="moveIn">Move-in Date</Label>
                         <Input 
                             id="moveIn" 
                             type="date" 
@@ -267,7 +270,7 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                         />
                     </div>
                     <div className="space-y-2">
-                        <Label>Duration of Stay</Label>
+                        <Label>Duration</Label>
                         <Select value={formData.duration} onValueChange={v => setFormData({...formData, duration: v})}>
                             <SelectTrigger>
                                 <SelectValue />
@@ -286,7 +289,7 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
             )}
 
             {step === 2 && (
-                <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                <div className="space-y-4">
                     <div className="grid gap-4">
                         <div className="space-y-2">
                             <Label>Cleanliness Priority</Label>
@@ -333,7 +336,7 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                     </div>
                     <div className="flex gap-2 mt-6">
                         <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>
-                            <ChevronLeft className="mr-2 h-4 w-4" /> Back
+                            Back
                         </Button>
                         <Button className="flex-1" onClick={handleBookingSubmit} disabled={isSubmitting}>
                             {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
@@ -356,10 +359,10 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-                <DialogHeader className="p-6 pb-0">
-                    <DialogTitle className={isBookingMode ? "" : "sr-only"}>{isBookingMode ? "Book Your Stay" : hostel.name}</DialogTitle>
-                    <DialogDescription className={isBookingMode ? "" : "sr-only"}>{isBookingMode ? `Complete the booking process for ${hostel.name}` : `Detailed information about ${hostel.name} student accommodation.`}</DialogDescription>
-                </DialogHeader>
+                <div className="sr-only">
+                    <DialogTitle>{hostel.name}</DialogTitle>
+                    <DialogDescription>View detailed information and book {hostel.name}.</DialogDescription>
+                </div>
                 <ScrollArea className="flex-1">
                     <div className="p-0">
                         <div className="relative group">
@@ -378,8 +381,8 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                         </CarouselItem>
                                     ))}
                                 </CarouselContent>
-                                <CarouselPrevious className="left-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <CarouselNext className="right-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <CarouselPrevious className="left-4" />
+                                <CarouselNext className="right-4" />
                             </Carousel>
                             <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
                                 {hostel.type}
@@ -389,8 +392,8 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                         <div className="p-6 space-y-6">
                             {isBookingMode ? (
                                 <div className="animate-in fade-in slide-in-from-bottom-4">
-                                    <h2 className="text-2xl font-headline font-bold mb-2">Book Your Stay</h2>
-                                    <p className="text-muted-foreground text-sm mb-6">Tell us about your stay and lifestyle to find the best roommate.</p>
+                                    <h2 className="text-2xl font-headline font-bold mb-2 text-primary">Book Your Nest</h2>
+                                    <p className="text-muted-foreground text-sm mb-6">Complete your request to secure your spot.</p>
                                     <BookingForm hostel={hostel} onSuccess={() => setIsOpen(false)} />
                                 </div>
                             ) : (
@@ -406,13 +409,13 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                                 <StarRating rating={hostel.rating} />
                                                 <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
                                                     <Shield className="h-3 w-3" />
-                                                    Safety Score: {hostel.safetyScore}/10
+                                                    Safety: {hostel.safetyScore}/10
                                                 </Badge>
                                             </div>
                                         </div>
                                         <div className="text-right">
                                             <p className="text-3xl font-bold text-primary">₹{hostel.price.toLocaleString()}</p>
-                                            <p className="text-xs text-muted-foreground">per month (Starting from)</p>
+                                            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Starts from / Month</p>
                                         </div>
                                     </div>
 
@@ -420,17 +423,17 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
 
                                     <div className="space-y-2">
                                         <h3 className="text-lg font-semibold flex items-center gap-2">
-                                            <Info className="h-5 w-5 text-primary" /> About this Hostel
+                                            <Info className="h-5 w-5 text-primary" /> About this Property
                                         </h3>
                                         <p className="text-muted-foreground text-sm leading-relaxed">
-                                            {hostel.description || "Welcome to your potential new home. This property offers a comfortable stay tailored for students, with a focus on convenience and safety."}
+                                            {hostel.description || "A professional student living space designed for comfort and academic focus. Located centrally with easy commute options."}
                                         </p>
                                     </div>
 
                                     {hostel.amenities && (
                                         <div className="space-y-3">
                                             <h3 className="text-lg font-semibold flex items-center gap-2">
-                                                <CheckCircle2 className="h-5 w-5 text-green-600" /> Amenities
+                                                <CheckCircle2 className="h-5 w-5 text-green-600" /> Key Amenities
                                             </h3>
                                             <div className="flex flex-wrap gap-2">
                                                 {hostel.amenities.map(amenity => (
@@ -445,7 +448,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                     {hostel.rules && (
                                         <div className="space-y-3">
                                             <h3 className="text-lg font-semibold flex items-center gap-2">
-                                                <XCircle className="h-5 w-5 text-destructive" /> House Rules
+                                                <XCircle className="h-5 w-5 text-destructive" /> Important Rules
                                             </h3>
                                             <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
                                                 {hostel.rules.map(rule => (
@@ -465,8 +468,8 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 {!isBookingMode && (
                     <div className="p-4 border-t bg-card flex justify-between items-center">
                         <ContactOwnerDialog hostel={hostel} />
-                        <Button onClick={() => setIsBookingMode(true)} className="px-8">
-                            Book Now
+                        <Button onClick={() => setIsBookingMode(true)} className="px-8 bg-primary hover:bg-primary/90 text-primary-foreground">
+                            Initiate Booking
                         </Button>
                     </div>
                 )}

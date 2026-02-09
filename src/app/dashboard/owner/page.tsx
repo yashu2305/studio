@@ -66,7 +66,7 @@ const listings = [
 const features = [
     { id: "bookings", title: "Booking Requests", icon: FileText, description: "Manage incoming student bookings." },
     { id: "customers", title: "Customer Management", icon: Users, description: "View tenants and send reminders." },
-    { id: "reviews", title: "Reviews & Reputation", icon: BadgeCheck, description: "Reply to reviews and track your score." },
+    { id: "reviews", title: "Reviews & Reputation", icon: Star, description: "Reply to reviews and track your score." },
     { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
 ];
 

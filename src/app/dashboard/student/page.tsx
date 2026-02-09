@@ -244,7 +244,7 @@ export default function StudentDashboardPage() {
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
-    // Get the most recently created booking if the array isn't sorted by Firestore
+    // Get the most recently created booking
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
