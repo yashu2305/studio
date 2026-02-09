@@ -12,9 +12,11 @@ import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24" height="24" {...props}>
@@ -30,7 +32,6 @@ export default function LoginPage() {
     const [password, setPassword] = React.useState("password");
     const [role, setRole] = React.useState("student");
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isGoogleLoading, setIsGoogleLoading] = React.useState(false);
     const router = useRouter();
     const { toast } = useToast();
     const auth = useAuth();
@@ -39,17 +40,32 @@ export default function LoginPage() {
     const handleLoginSuccess = async (user: User | null) => {
         if (!user || !db) return;
         
-        // CRITICAL: Ensure user document exists with the selected role
-        // This prevents FirestorePermissionError by satisfying role-based rules
+        // Sync user profile data safely
         const userRef = doc(db, "users", user.uid);
-        await setDoc(userRef, {
-            name: user.displayName || email.split('@')[0] || "User",
+        const userData = {
+            name: user.displayName || email.split('@')[0] || "Student User",
             email: user.email,
             role: role,
-        }, { merge: true });
+        };
 
+        // We don't await the setDoc here to avoid blocking login if the role sync fails 
+        // (e.g., if the user already exists with a different role and rules prevent updates)
+        setDoc(userRef, userData, { merge: true }).catch(async (error) => {
+            console.warn("Profile sync skipped or denied by rules:", error.message);
+            // We only emit permission error if it's not a standard role-locking case
+            if (error.code === 'permission-denied') {
+                const permissionError = new FirestorePermissionError({
+                    path: userRef.path,
+                    operation: 'update',
+                    requestResourceData: userData
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            }
+        });
+
+        // Redirect based on selected role
         const redirectUrl = role === 'owner' ? "/dashboard/owner" : role === 'admin' ? "/dashboard/admin" : "/dashboard/student";
-        toast({ title: "Login Successful!", description: `Welcome back!` });
+        toast({ title: "Login Successful", description: "Navigating to your dashboard..." });
         router.push(redirectUrl);
     }
 
@@ -63,8 +79,8 @@ export default function LoginPage() {
         } catch (error: any) {
              toast({
                 variant: "destructive",
-                title: "Login Failed",
-                description: error.message || "An unknown error occurred.",
+                title: "Authentication Failed",
+                description: error.message || "Check your credentials and try again.",
             })
         } finally {
             setIsLoading(false);
@@ -73,7 +89,7 @@ export default function LoginPage() {
 
     const handleGoogleLogin = async () => {
         if (!auth) return;
-        setIsGoogleLoading(true);
+        setIsLoading(true);
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
@@ -81,71 +97,67 @@ export default function LoginPage() {
         } catch (error: any) {
              toast({
                 variant: "destructive",
-                title: "Google Login Failed",
-                description: error.message || "An unknown error occurred.",
+                title: "Google Sign-In Failed",
+                description: "An error occurred during social authentication.",
             })
         } finally {
-            setIsGoogleLoading(false);
+            setIsLoading(false);
         }
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-background p-4">
-            <Card className="w-full max-w-sm border-primary/10 shadow-xl">
-                <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Sign In</CardTitle>
-                    <CardDescription>Access your Student Nest dashboard.</CardDescription>
+        <div className="flex items-center justify-center min-h-screen bg-muted/10 p-4">
+            <Card className="w-full max-w-sm shadow-2xl border-primary/5">
+                <CardHeader className="space-y-1">
+                    <CardTitle className="text-2xl font-headline font-black text-primary">Welcome Back</CardTitle>
+                    <CardDescription>Enter your details to access your nest.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <Input id="email" type="email" placeholder="user@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
+                            <Input id="email" type="email" placeholder="student@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
                             <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="role">Login as</Label>
+                            <Label htmlFor="role">Log in as</Label>
                             <Select value={role} onValueChange={setRole}>
-                                <SelectTrigger id="role">
+                                <SelectTrigger id="role" className="bg-background">
                                     <SelectValue placeholder="Select your role" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="student">Student</SelectItem>
                                     <SelectItem value="owner">Hostel Owner</SelectItem>
-                                    <SelectItem value="admin">Admin</SelectItem>
+                                    <SelectItem value="admin">Platform Admin</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                     </CardContent>
                     <CardFooter className="flex-col gap-4">
-                        <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
+                        <Button type="submit" className="w-full h-11 font-bold" disabled={isLoading}>
                              {isLoading ? (
-                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Authenticating...</>
+                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying...</>
                             ) : (
-                                <><LogIn className="mr-2 h-4 w-4" /> Login</>
+                                <><LogIn className="mr-2 h-4 w-4" /> Sign In</>
                             )}
                         </Button>
                         
                         <div className="relative w-full py-2">
                             <Separator />
-                            <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">OR</span>
+                            <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 bg-card px-2 text-[10px] uppercase font-black text-muted-foreground">OR</span>
                         </div>
 
-                        <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button" disabled={isLoading || isGoogleLoading}>
-                             {isGoogleLoading ? (
-                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Connecting...</>
-                            ) : (
-                                <><GoogleIcon className="mr-2" /> Continue with Google</>
-                            )}
+                        <Button variant="outline" className="w-full h-11" onClick={handleGoogleLogin} type="button" disabled={isLoading}>
+                             <GoogleIcon className="mr-2" /> Google Account
                         </Button>
 
-                        <p className="text-sm text-muted-foreground mt-4">
-                            Need an account?{" "}
-                            <Link href="/register" className="text-primary font-bold hover:underline">
-                                Create one here
+                        <p className="text-xs text-center text-muted-foreground mt-2">
+                            New to Student Nest?{" "}
+                            <Link href="/register" className="text-primary font-black hover:underline">
+                                Register Here
                             </Link>
                         </p>
                     </CardFooter>
