@@ -16,23 +16,17 @@ import {
     Loader2, 
     Calendar, 
     Sparkles,
-    TrendingUp,
     Download,
-    Star,
-    BadgeCheck,
-    Lightbulb,
-    Settings,
     Pencil,
     Eye,
     ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, doc, updateDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/use-memo-firebase";
@@ -44,7 +38,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
-// --- Mock Data for Charts ---
 const chartData = [
     { month: "January", occupancy: 65 },
     { month: "February", occupancy: 72 },
@@ -245,7 +238,6 @@ export default function OwnerDashboardPage() {
     const { toast } = useToast();
     const [isGenerating, setIsGenerating] = React.useState(false);
 
-    // Fetch real-time data bound strictly to the current user to satisfy security rules
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
         return query(
@@ -271,14 +263,14 @@ export default function OwnerDashboardPage() {
         
         const testBooking: Partial<Booking> = {
             studentUid: "sim-student-" + Math.random().toString(36).substr(2, 5),
-            studentName: "Priya Sharma (Test)",
+            studentName: "Priya Sharma (Simulated)",
             ownerUid: user.uid,
             hostelId: 1,
-            hostelName: "Vidarbha PG (Simulated)",
+            hostelName: "Vidarbha PG (Demo)",
             status: 'pending',
             price: 8500,
             moveInDate: "2024-09-15",
-            duration: "6 Months",
+            duration: "1 Year",
             preferences: {
                 cleanliness: "Very important",
                 noiseLevel: "Quiet",
@@ -291,7 +283,7 @@ export default function OwnerDashboardPage() {
 
         const testInquiry: Partial<Inquiry> = {
             senderUid: "sim-student-msg",
-            senderName: "Rohan Patel (Test)",
+            senderName: "Rohan Patel (Simulated)",
             ownerUid: user.uid,
             hostelId: 2,
             hostelName: "Sadar Scholars Den",
@@ -316,7 +308,7 @@ export default function OwnerDashboardPage() {
                 </div>
                 <Button variant="outline" className="group border-primary/20 hover:bg-primary/5" onClick={handleCreateTestActivity} disabled={isGenerating}>
                     {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-primary group-hover:animate-pulse" />}
-                    Simulate Student Booking
+                    Simulate Student Activity
                 </Button>
             </header>
             
@@ -399,7 +391,7 @@ export default function OwnerDashboardPage() {
                         <Card className="hover:border-primary/20 transition-all shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-lg font-headline"><Users className="text-primary h-5 w-5"/> Tenant Management</CardTitle>
-                                <CardDescription>Track names and stay periods for confirmed students.</CardDescription>
+                                <CardDescription>Track names and periods for confirmed students.</CardDescription>
                             </CardHeader>
                             <CardFooter><TenantManagementDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>

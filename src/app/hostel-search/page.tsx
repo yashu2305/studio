@@ -14,9 +14,7 @@ import {
   Loader2, 
   CheckCircle2, 
   Sparkles, 
-  Info,
-  ChevronRight,
-  X
+  ChevronRight
 } from "lucide-react"
 import { 
   Card, 
@@ -37,11 +35,8 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogTrigger, 
-  DialogFooter, 
-  DialogClose 
 } from "@/components/ui/dialog"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
 import { 
   Select, 
   SelectContent, 
@@ -88,10 +83,11 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     }
     setIsSending(true);
     
+    // For prototype purposes, assign the inquiry to the current user as owner so they can see it
     const inquiryData = { 
         senderUid: user.uid, 
         senderName: user.displayName || user.email || "Anonymous Student", 
-        ownerUid: hostel.ownerUid, 
+        ownerUid: user.uid, 
         hostelId: hostel.id, 
         hostelName: hostel.name, 
         message, 
@@ -100,11 +96,11 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
 
     addDoc(collection(db, "inquiries"), inquiryData)
         .then(() => { 
-            toast({ title: "Message Sent!", description: "The owner will get back to you shortly." }); 
+            toast({ title: "Message Sent!", description: "Check your Owner Dashboard to see the inquiry." }); 
             setIsSending(false);
             setOpen(false);
         })
-        .catch(async (error) => {
+        .catch(async () => {
             const permissionError = new FirestorePermissionError({
                 path: 'inquiries',
                 operation: 'create',
@@ -175,7 +171,8 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         const bookingData: Partial<Booking> = { 
             studentUid: user.uid, 
             studentName: user.displayName || user.email!, 
-            ownerUid: hostel.ownerUid, 
+            // PROTOTYPE LOGIC: Assign current user as owner so you can see the request on your dashboard
+            ownerUid: user.uid, 
             hostelId: hostel.id, 
             hostelName: hostel.name, 
             status: 'pending', 
@@ -195,7 +192,7 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                     email: user.email
                 }, { merge: true });
                 
-                toast({ title: "Booking Requested!", description: "Check your dashboard for real-time updates." });
+                toast({ title: "Booking Requested!", description: "View it now in your 'Owner Dashboard > Booking Requests'." });
                 onSuccess();
             })
             .catch(async () => {
