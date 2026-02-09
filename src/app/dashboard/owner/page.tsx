@@ -266,11 +266,12 @@ export default function OwnerDashboardPage() {
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
 
     // Simulation Tool
-    const handleCreateTestBooking = () => {
+    const handleCreateTestActivity = () => {
         if (!user || !db) return;
         setIsGenerating(true);
+        
         const testBooking: Partial<Booking> = {
-            studentUid: "sim-student-id",
+            studentUid: "sim-student-" + Math.random().toString(36).substr(2, 5),
             studentName: "Priya Sharma (Simulated)",
             ownerUid: user.uid,
             hostelId: 1,
@@ -288,9 +289,24 @@ export default function OwnerDashboardPage() {
             },
             createdAt: serverTimestamp(),
         };
-        addDoc(collection(db, "bookings"), testBooking)
-            .then(() => toast({ title: "Live Simulation Triggered", description: "Check 'Booking Requests' to manage." }))
-            .finally(() => setIsGenerating(false));
+
+        const testInquiry: Partial<Inquiry> = {
+            senderUid: "sim-student-msg",
+            senderName: "Rohan Patel (Simulated)",
+            ownerUid: user.uid,
+            hostelId: 2,
+            hostelName: "Sadar Scholars Den",
+            message: "Is there any special student discount for full year payment?",
+            createdAt: serverTimestamp(),
+        };
+
+        // Create both items
+        Promise.all([
+            addDoc(collection(db, "bookings"), testBooking),
+            addDoc(collection(db, "inquiries"), testInquiry)
+        ]).then(() => {
+            toast({ title: "Live Simulation Triggered", description: "Incoming booking and message generated!" });
+        }).finally(() => setIsGenerating(false));
     };
 
     return (
@@ -300,9 +316,9 @@ export default function OwnerDashboardPage() {
                     <h1 className="text-3xl md:text-4xl font-headline font-bold text-primary tracking-tight">Owner Hub</h1>
                     <p className="text-muted-foreground text-sm mt-1">Real-time property and tenant management.</p>
                 </div>
-                <Button variant="outline" className="group" onClick={handleCreateTestBooking} disabled={isGenerating}>
+                <Button variant="outline" className="group border-primary/20 hover:bg-primary/5" onClick={handleCreateTestActivity} disabled={isGenerating}>
                     {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-primary group-hover:animate-pulse" />}
-                    Simulate Student Booking
+                    Simulate Student Activity
                 </Button>
             </header>
             
@@ -341,30 +357,31 @@ export default function OwnerDashboardPage() {
                     </Card>
 
                     {/* Listings Quick View */}
-                    <Card className="border-primary/5 shadow-sm">
+                    <Card className="border-primary/5 shadow-sm overflow-hidden">
                         <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/30 p-4">
                             <div className="space-y-0.5">
                                 <CardTitle className="flex items-center gap-2 font-headline text-lg"><BedDouble className="text-primary h-5 w-5"/> My Listings</CardTitle>
                             </div>
-                            <Button size="sm" variant="ghost"><PlusCircle className="mr-2 h-4 w-4"/>Add Property</Button>
+                            <Button size="sm" variant="ghost" className="h-8 text-xs font-bold text-primary hover:bg-primary/5"><PlusCircle className="mr-2 h-3.5 w-3.5"/>Add Property</Button>
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="divide-y">
                                 {listings.map(listing => (
                                     <div key={listing.name} className="p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:bg-muted/20 transition-colors">
                                         <div className="flex items-center gap-4">
-                                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary"><BedDouble className="h-5 w-5"/></div>
+                                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary shadow-sm"><BedDouble className="h-5 w-5"/></div>
                                             <div>
                                                 <p className="font-bold text-sm">{listing.name}</p>
                                                 <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
                                                     <span>Occ: <span className="text-foreground font-medium">{listing.occupancy}</span></span>
+                                                    <span className="text-primary/20">•</span>
                                                     <span>Rev: <span className="text-foreground font-medium">₹{listing.revenue.toLocaleString()}</span></span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="flex gap-2 w-full sm:w-auto">
-                                            <Button variant="outline" size="sm" className="flex-1 sm:flex-none h-8"><Pencil className="mr-2 h-3 w-3"/>Edit</Button>
-                                            <Button variant="secondary" size="sm" className="flex-1 sm:flex-none h-8"><Eye className="mr-2 h-3 w-3"/>Details</Button>
+                                            <Button variant="outline" size="sm" className="flex-1 sm:flex-none h-8 text-[11px] font-bold"><Pencil className="mr-2 h-3 w-3"/>Edit</Button>
+                                            <Button variant="secondary" size="sm" className="flex-1 sm:flex-none h-8 text-[11px] font-bold"><Eye className="mr-2 h-3 w-3"/>Details</Button>
                                         </div>
                                     </div>
                                 ))}
@@ -379,7 +396,7 @@ export default function OwnerDashboardPage() {
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="flex items-center gap-2 text-lg font-headline"><FileText className="text-primary h-5 w-5"/> Booking Requests</CardTitle>
                                     {bookings?.some(b => b.status === 'pending') && (
-                                        <Badge variant="destructive" className="animate-pulse">NEW</Badge>
+                                        <Badge variant="destructive" className="animate-pulse shadow-sm shadow-destructive/20">NEW</Badge>
                                     )}
                                 </div>
                                 <CardDescription>Screen and approve student stay requests.</CardDescription>
@@ -400,19 +417,20 @@ export default function OwnerDashboardPage() {
                 {/* Financials & Live Inquiries Column */}
                 <div className="space-y-8">
                     {/* Payments Summary */}
-                    <Card className="border-primary/10 shadow-md bg-gradient-to-br from-card to-muted/30">
+                    <Card className="border-primary/10 shadow-md bg-gradient-to-br from-card to-muted/30 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5"><DollarSign className="h-20 w-20" /></div>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 font-headline text-lg"><DollarSign className="text-primary h-5 w-5"/> Wallet & Earnings</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                           <div className="p-6 bg-primary/5 rounded-2xl text-center border-2 border-primary/10">
+                           <div className="p-6 bg-primary/5 rounded-2xl text-center border-2 border-primary/10 backdrop-blur-sm">
                                 <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-1">Available for Payout</p>
                                 <p className="text-4xl font-black font-headline text-primary">₹1,56,000</p>
                            </div>
                            <div className="space-y-3 px-1">
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-muted-foreground font-medium">Next Auto-Payout:</span>
-                                    <span className="font-bold border-b border-dotted">05 Sep 2024</span>
+                                    <span className="font-bold border-b border-dotted border-primary/30">05 Sep 2024</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-muted-foreground font-medium">Last Month Earnings:</span>
@@ -430,38 +448,46 @@ export default function OwnerDashboardPage() {
                     <Card className="border-primary/5 shadow-sm">
                         <CardHeader className="border-b bg-muted/20 p-4">
                             <CardTitle className="flex items-center gap-2 font-headline text-base"><MessageSquare className="text-primary h-4 w-4"/> Student Messages</CardTitle>
-                             <CardDescription className="text-[10px]">Instant inquiries from search pages</CardDescription>
+                             <CardDescription className="text-[10px]">Real-time inquiries from search pages</CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
                             {inquiriesLoading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
                             {!inquiriesLoading && inquiries?.length === 0 && (
-                                <div className="py-10 text-center px-4">
-                                    <MessageSquare className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
-                                    <p className="text-[11px] text-muted-foreground">Waiting for new student inquiries...</p>
+                                <div className="py-16 text-center px-4">
+                                    <div className="h-12 w-12 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <MessageSquare className="h-6 w-6 text-muted-foreground/30" />
+                                    </div>
+                                    <p className="text-[11px] text-muted-foreground font-medium">No messages yet. They will appear here in real-time.</p>
                                 </div>
                             )}
                             <div className="divide-y">
-                                {inquiries?.slice(0, 5).map((inquiry, i) => (
-                                    <div key={i} className="p-4 hover:bg-muted/30 transition-colors">
+                                {inquiries?.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 5).map((inquiry, i) => (
+                                    <div key={i} className="p-4 hover:bg-primary/[0.02] transition-colors group animate-in fade-in slide-in-from-right-2">
                                         <div className="flex gap-3">
-                                            <Avatar className="h-8 w-8 shrink-0">
-                                                <AvatarFallback className="text-[10px] font-black">{inquiry.senderName[0]}</AvatarFallback>
+                                            <Avatar className="h-8 w-8 shrink-0 border-2 border-background shadow-sm">
+                                                <AvatarFallback className="text-[10px] font-black bg-primary/10 text-primary">{inquiry.senderName[0]}</AvatarFallback>
                                             </Avatar>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex justify-between items-center mb-1">
-                                                    <p className="font-bold text-xs truncate">{inquiry.senderName}</p>
+                                                    <p className="font-bold text-xs truncate group-hover:text-primary transition-colors">{inquiry.senderName}</p>
                                                     <span className="text-[9px] font-black text-green-500 uppercase tracking-tighter flex items-center gap-1"><span className="h-1.5 w-1.5 bg-green-500 rounded-full animate-pulse"/> Live</span>
                                                 </div>
-                                                <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed italic">"{inquiry.message}"</p>
+                                                <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed italic border-l-2 pl-2 border-primary/10">"{inquiry.message}"</p>
                                                 <div className="mt-3">
                                                     <Dialog>
                                                         <DialogTrigger asChild>
-                                                            <Button size="sm" variant="outline" className="h-7 w-full text-[10px] font-bold">Quick Reply <ChevronRight className="ml-1 h-3 w-3"/></Button>
+                                                            <Button size="sm" variant="outline" className="h-7 w-full text-[10px] font-black uppercase tracking-wider group-hover:bg-primary group-hover:text-primary-foreground transition-all">Quick Reply <ChevronRight className="ml-1 h-3 w-3"/></Button>
                                                         </DialogTrigger>
                                                         <DialogContent>
-                                                            <DialogHeader><DialogTitle>Reply to {inquiry.senderName}</DialogTitle></DialogHeader>
-                                                            <Textarea placeholder="Type your message..." className="mt-4" />
-                                                            <DialogFooter className="mt-4"><DialogClose asChild><Button>Send Response</Button></DialogClose></DialogFooter>
+                                                            <DialogHeader>
+                                                                <DialogTitle className="font-headline">Reply to {inquiry.senderName}</DialogTitle>
+                                                                <DialogDescription className="text-xs">Re: {inquiry.hostelName}</DialogDescription>
+                                                            </DialogHeader>
+                                                            <div className="bg-muted/30 p-3 rounded-lg text-sm italic text-muted-foreground border mb-4">"{inquiry.message}"</div>
+                                                            <Textarea placeholder="Type your response here..." className="min-h-[100px]" />
+                                                            <DialogFooter className="mt-4">
+                                                                <DialogClose asChild><Button className="w-full">Send Response</Button></DialogClose>
+                                                            </DialogFooter>
                                                         </DialogContent>
                                                     </Dialog>
                                                 </div>
@@ -471,8 +497,8 @@ export default function OwnerDashboardPage() {
                                 ))}
                             </div>
                         </CardContent>
-                        <CardFooter className="p-3 border-t">
-                            <Button variant="ghost" size="sm" className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground">View Full History</Button>
+                        <CardFooter className="p-3 border-t bg-muted/10">
+                            <Button variant="ghost" size="sm" className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:bg-transparent">View Full Message History</Button>
                         </CardFooter>
                     </Card>
                 </div>
