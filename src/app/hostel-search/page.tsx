@@ -1,63 +1,19 @@
-
 "use client"
 
 import * as React from "react"
 import Image from "next/image"
-import {
-  Search,
-  Star,
-  Heart,
-  MessageCircle,
-  Shield,
-  MapPin,
-  BedDouble,
-  Users,
-  Loader2,
-  AlertTriangle,
-  Info,
-  CheckCircle2,
-  XCircle,
-  Calendar,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
-  Clock,
-} from "lucide-react"
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Search, Star, Heart, MessageCircle, Shield, MapPin, BedDouble, Users, Loader2, AlertTriangle, Info, CheckCircle2, ChevronRight, Sparkles, Clock } from "lucide-react"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog"
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
+import { GoogleMap, LoadScript } from "@react-google-maps/api"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel, Booking, RoommatePreferences } from "@/lib/types"
 import { useUser, useFirestore } from "@/firebase"
@@ -66,24 +22,15 @@ import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
 
-const mapContainerStyle = {
-  width: '100%',
-  height: '100%',
-  borderRadius: '0.5rem',
-};
+const mapContainerStyle = { width: '100%', height: '100%', borderRadius: '0.5rem' };
 
-function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
+function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex items-center">
-      {Array.from({ length: totalStars }, (_, i) => (
-        <Star
-          key={i}
-          className={`w-4 h-4 ${
-            i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
-          }`}
-        />
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} className={`w-4 h-4 ${i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} />
       ))}
-      <span className="ml-2 text-xs text-muted-foreground">({rating?.toFixed(1)})</span>
+      <span className="ml-2 text-xs text-muted-foreground">({rating.toFixed(1)})</span>
     </div>
   )
 }
@@ -97,80 +44,22 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !db) {
-        toast({ variant: "destructive", title: "Action Required", description: "Please log in to contact owners." });
-        return;
-    }
-
+    if (!user || !db) return;
     setIsSending(true);
-    const inquiryData = {
-        senderUid: user.uid,
-        senderName: user.displayName || user.email || "Student",
-        ownerUid: hostel.ownerUid,
-        hostelId: hostel.id,
-        hostelName: hostel.name,
-        message: message,
-        createdAt: serverTimestamp(),
-    };
-
-    addDoc(collection(db, "inquiries"), inquiryData)
-        .then(() => {
-            toast({ title: "Message Sent!", description: `The owner of ${hostel.name} will be notified.` });
-            setIsSending(false);
-        })
-        .catch(async () => {
-            const permissionError = new FirestorePermissionError({
-                path: "inquiries",
-                operation: 'create',
-                requestResourceData: inquiryData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            setIsSending(false);
-        });
+    const data = { senderUid: user.uid, senderName: user.displayName || user.email, ownerUid: hostel.ownerUid, hostelId: hostel.id, hostelName: hostel.name, message, createdAt: serverTimestamp() };
+    addDoc(collection(db, "inquiries"), data)
+        .then(() => { toast({ title: "Sent!" }); setIsSending(false); })
+        .catch(() => setIsSending(false));
   };
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <MessageCircle className="mr-2 h-4 w-4" />
-          Contact Owner
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Contact owner of {hostel.name}</DialogTitle>
-          <DialogDescription>
-            Fill out the form below to send a message to the hostel owner.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSendMessage}>
-            <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">
-                Name
-                </Label>
-                <Input id="name" value={user?.displayName || user?.email || "Student"} disabled className="col-span-3" />
-            </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="message" className="text-right">
-                Message
-                </Label>
-                <Input
-                id="message"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="col-span-3"
-                required
-                />
-            </div>
-            </div>
-            <DialogFooter>
-                <Button type="submit" disabled={isSending}>
-                    {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Send Message
-                </Button>
-            </DialogFooter>
+      <DialogTrigger asChild><Button variant="outline" size="sm"><MessageCircle className="mr-2 h-4 w-4" /> Contact</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Contact Owner</DialogTitle></DialogHeader>
+        <form onSubmit={handleSendMessage} className="space-y-4 py-4">
+            <Textarea value={message} onChange={e => setMessage(e.target.value)} required />
+            <Button type="submit" disabled={isSending} className="w-full">{isSending && <Loader2 className="mr-2 animate-spin" />} Send Message</Button>
         </form>
       </DialogContent>
     </Dialog>
@@ -183,165 +72,37 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
     const { toast } = useToast();
     const [step, setStep] = React.useState(1);
     const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-    const [formData, setFormData] = React.useState({
-        moveInDate: "",
-        duration: "1 Year",
-        preferences: {
-            cleanliness: "Somewhat important",
-            noiseLevel: "Moderate",
-            studyHabits: "Regular study schedule",
-            interests: "Reading, Gaming",
-            sleepSchedule: "Flexible"
-        } as RoommatePreferences
-    });
+    const [formData, setFormData] = React.useState({ moveInDate: "", duration: "1 Year", preferences: { cleanliness: "Somewhat important", noiseLevel: "Moderate", studyHabits: "Regular study schedule", interests: "General", sleepSchedule: "Flexible" } as RoommatePreferences });
 
     const handleBookingSubmit = () => {
         if (!user || !db) return;
         setIsSubmitting(true);
-
-        const bookingData: Partial<Booking> = {
-            studentUid: user.uid,
-            studentName: user.displayName || user.email || "Student",
-            ownerUid: hostel.ownerUid,
-            hostelId: hostel.id,
-            hostelName: hostel.name,
-            status: 'pending',
-            price: hostel.price,
-            moveInDate: formData.moveInDate,
-            duration: formData.duration,
-            preferences: formData.preferences,
-            createdAt: serverTimestamp(),
-        };
-
-        addDoc(collection(db, "bookings"), bookingData)
-            .then(() => {
-                const userRef = doc(db, "users", user.uid);
-                setDoc(userRef, { 
-                    preferences: formData.preferences,
-                    college: "VNIT",
-                    role: "student"
-                }, { merge: true }).catch(() => {});
-
-                toast({ 
-                    title: "Booking Request Sent!", 
-                    description: "Your request is now visible to the owner." 
-                });
-                onSuccess();
-            })
-            .catch(async () => {
-                const permissionError = new FirestorePermissionError({
-                    path: "bookings",
-                    operation: 'create',
-                    requestResourceData: bookingData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            })
-            .finally(() => {
-                setIsSubmitting(false);
-            });
+        const data: Partial<Booking> = { studentUid: user.uid, studentName: user.displayName || user.email!, ownerUid: hostel.ownerUid, hostelId: hostel.id, hostelName: hostel.name, status: 'pending', price: hostel.price, moveInDate: formData.moveInDate, duration: formData.duration, preferences: formData.preferences, createdAt: serverTimestamp() };
+        addDoc(collection(db, "bookings"), data).then(() => {
+            setDoc(doc(db, "users", user.uid), { preferences: formData.preferences, role: "student" }, { merge: true });
+            toast({ title: "Booking Sent!" });
+            onSuccess();
+        }).finally(() => setIsSubmitting(false));
     };
 
     return (
-        <div className="p-1">
-            <div className="mb-6">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                    <span className={step === 1 ? "text-primary" : ""}>Step 1: Stay</span>
-                    <span className={step === 2 ? "text-primary" : ""}>Step 2: Lifestyle</span>
-                </div>
-                <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                    <div 
-                        className="h-full bg-primary transition-all duration-300" 
-                        style={{ width: `${(step / 2) * 100}%` }}
-                    />
-                </div>
-            </div>
-
-            {step === 1 && (
+        <div className="space-y-6">
+            {step === 1 ? (
                 <div className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="moveIn">Move-in Date</Label>
-                        <Input 
-                            id="moveIn" 
-                            type="date" 
-                            value={formData.moveInDate} 
-                            onChange={e => setFormData({...formData, moveInDate: e.target.value})}
-                            required
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Duration</Label>
-                        <Select value={formData.duration} onValueChange={v => setFormData({...formData, duration: v})}>
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="6 Months">6 Months</SelectItem>
-                                <SelectItem value="1 Year">1 Year</SelectItem>
-                                <SelectItem value="2 Years">2 Years</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <Button className="w-full mt-4" onClick={() => setStep(2)} disabled={!formData.moveInDate}>
-                        Next: Preferences <ChevronRight className="ml-2 h-4 w-4" />
-                    </Button>
+                    <Label>Move-in Date</Label>
+                    <Input type="date" value={formData.moveInDate} onChange={e => setFormData({...formData, moveInDate: e.target.value})} />
+                    <Button className="w-full" onClick={() => setStep(2)} disabled={!formData.moveInDate}>Next</Button>
                 </div>
-            )}
-
-            {step === 2 && (
+            ) : (
                 <div className="space-y-4">
-                    <div className="grid gap-4">
-                        <div className="space-y-2">
-                            <Label>Cleanliness Priority</Label>
-                            <Select 
-                                value={formData.preferences.cleanliness} 
-                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, cleanliness: v}})}
-                            >
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Very important">Very important</SelectItem>
-                                    <SelectItem value="Somewhat important">Somewhat important</SelectItem>
-                                    <SelectItem value="Not important">Not important</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Sleep Schedule</Label>
-                            <Select 
-                                value={formData.preferences.sleepSchedule} 
-                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, sleepSchedule: v}})}
-                            >
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Early bird">Early bird</SelectItem>
-                                    <SelectItem value="Night owl">Night owl</SelectItem>
-                                    <SelectItem value="Flexible">Flexible</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Study Habits</Label>
-                            <Select 
-                                value={formData.preferences.studyHabits} 
-                                onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, studyHabits: v}})}
-                            >
-                                <SelectTrigger><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Regular study schedule">Regular study schedule</SelectItem>
-                                    <SelectItem value="Study as needed">Study as needed</SelectItem>
-                                    <SelectItem value="Prefer to study in groups">Prefer to study in groups</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                    <div className="flex gap-2 mt-6">
-                        <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>
-                            Back
-                        </Button>
-                        <Button className="flex-1" onClick={handleBookingSubmit} disabled={isSubmitting}>
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                            Confirm Booking
-                        </Button>
+                    <Label>Cleanliness Preference</Label>
+                    <Select value={formData.preferences.cleanliness} onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, cleanliness: v}})}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent><SelectItem value="Very important">Very important</SelectItem><SelectItem value="Somewhat important">Somewhat important</SelectItem></SelectContent>
+                    </Select>
+                    <div className="flex gap-2">
+                        <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
+                        <Button className="flex-1" onClick={handleBookingSubmit} disabled={isSubmitting}>{isSubmitting ? <Loader2 className="animate-spin" /> : "Confirm"}</Button>
                     </div>
                 </div>
             )}
@@ -350,166 +111,48 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
 }
 
 function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
-    const [isBookingMode, setIsBookingMode] = React.useState(false);
-    const [isOpen, setIsOpen] = React.useState(false);
+    const [isBooking, setIsBooking] = React.useState(false);
+    const [open, setOpen] = React.useState(false);
 
     return (
-        <Dialog open={isOpen} onOpenChange={(v) => { setIsOpen(v); if(!v) setIsBookingMode(false); }}>
-            <DialogTrigger asChild>
-                <Button size="sm">View Details</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-                <DialogHeader className="sr-only">
-                    <DialogTitle>{hostel.name}</DialogTitle>
-                    <DialogDescription>View detailed information and book {hostel.name}.</DialogDescription>
-                </DialogHeader>
-                <ScrollArea className="flex-1">
-                    <div className="p-0">
-                        <div className="relative group">
-                            <Carousel className="w-full">
-                                <CarouselContent>
-                                    {(hostel.photos && hostel.photos.length > 0 ? hostel.photos : [hostel.imageUrl]).map((photo, index) => (
-                                        <CarouselItem key={index}>
-                                            <div className="relative h-64 md:h-80 w-full">
-                                                <Image 
-                                                    src={photo} 
-                                                    alt={`${hostel.name} view ${index + 1}`} 
-                                                    fill 
-                                                    className="object-cover"
-                                                />
-                                            </div>
-                                        </CarouselItem>
-                                    ))}
-                                </CarouselContent>
-                                <CarouselPrevious className="left-4" />
-                                <CarouselNext className="right-4" />
-                            </Carousel>
-                            <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
-                                {hostel.type}
-                            </Badge>
+        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if(!v) setIsBooking(false); }}>
+            <DialogTrigger asChild><Button size="sm">Details</Button></DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
+                <DialogHeader className="p-6 border-b"><DialogTitle>{hostel.name}</DialogTitle><DialogDescription>Located in {hostel.area}</DialogDescription></DialogHeader>
+                <ScrollArea className="flex-1 p-6">
+                    {isBooking ? <BookingForm hostel={hostel} onSuccess={() => setOpen(false)} /> : (
+                        <div className="space-y-6">
+                            <div className="relative h-48 w-full bg-muted rounded-lg"><Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover rounded-lg" /></div>
+                            <div className="flex justify-between items-start">
+                                <div><StarRating rating={hostel.rating} /><p className="text-sm text-muted-foreground mt-1">{hostel.address}</p></div>
+                                <div className="text-right"><p className="text-2xl font-bold">₹{hostel.price}</p><p className="text-[10px] uppercase font-bold text-muted-foreground">Per Month</p></div>
+                            </div>
+                            <Separator />
+                            <div><h3 className="font-semibold mb-2">Description</h3><p className="text-sm text-muted-foreground">{hostel.description}</p></div>
+                            <Button className="w-full" onClick={() => setIsBooking(true)}>Initiate Booking</Button>
                         </div>
-
-                        <div className="p-6 space-y-6">
-                            {isBookingMode ? (
-                                <div className="animate-in fade-in slide-in-from-bottom-4">
-                                    <h2 className="text-2xl font-headline font-bold mb-2 text-primary">Book Your Nest</h2>
-                                    <p className="text-muted-foreground text-sm mb-6">Complete your request to secure your spot.</p>
-                                    <BookingForm hostel={hostel} onSuccess={() => setIsOpen(false)} />
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                                        <div className="space-y-1">
-                                            <h2 className="text-3xl font-headline font-bold text-primary">{hostel.name}</h2>
-                                            <div className="flex items-center gap-2 text-muted-foreground">
-                                                <MapPin className="h-4 w-4" />
-                                                <span className="text-sm">{hostel.address || `${hostel.area}, ${hostel.city}`}</span>
-                                            </div>
-                                            <div className="flex items-center gap-4 mt-2">
-                                                <StarRating rating={hostel.rating} />
-                                                <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
-                                                    <Shield className="h-3 w-3" />
-                                                    Safety: {hostel.safetyScore}/10
-                                                </Badge>
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-3xl font-bold text-primary">₹{hostel.price.toLocaleString()}</p>
-                                            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">Starts from / Month</p>
-                                        </div>
-                                    </div>
-
-                                    <Separator />
-
-                                    <div className="space-y-2">
-                                        <h3 className="text-lg font-semibold flex items-center gap-2">
-                                            <Info className="h-5 w-5 text-primary" /> About this Property
-                                        </h3>
-                                        <p className="text-muted-foreground text-sm leading-relaxed">
-                                            {hostel.description || "A professional student living space designed for comfort and academic focus."}
-                                        </p>
-                                    </div>
-
-                                    {hostel.amenities && (
-                                        <div className="space-y-3">
-                                            <h3 className="text-lg font-semibold flex items-center gap-2">
-                                                <CheckCircle2 className="h-5 w-5 text-green-600" /> Key Amenities
-                                            </h3>
-                                            <div className="flex flex-wrap gap-2">
-                                                {hostel.amenities.map(amenity => (
-                                                    <Badge key={amenity} variant="secondary">
-                                                        {amenity}
-                                                    </Badge>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
-                    </div>
+                    )}
                 </ScrollArea>
-                {!isBookingMode && (
-                    <div className="p-4 border-t bg-card flex justify-between items-center">
-                        <ContactOwnerDialog hostel={hostel} />
-                        <Button onClick={() => setIsBookingMode(true)} className="px-8">
-                            Initiate Booking
-                        </Button>
-                    </div>
-                )}
             </DialogContent>
         </Dialog>
     )
 }
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
-  const [isFavorited, setIsFavorited] = React.useState(hostel.isFavorited)
-
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
-      <CardHeader className="p-0 relative">
-        <div className="relative h-48 w-full">
-            <Image
-                src={hostel.imageUrl}
-                alt={hostel.name}
-                fill
-                className="object-cover"
-            />
-        </div>
-        <Button
-          size="icon"
-          variant="secondary"
-          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
-          onClick={(e) => {
-              e.stopPropagation();
-              setIsFavorited(!isFavorited);
-          }}
-        >
-          <Heart
-            className={`w-4 h-4 transition-all ${
-              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
-            }`}
-          />
-        </Button>
+    <Card className="flex flex-col overflow-hidden border-border transition-shadow hover:shadow-lg">
+      <CardHeader className="p-0 relative h-40">
+        <Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover" />
       </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
-        <CardDescription className="flex items-center text-sm gap-1 mb-2">
-          <MapPin className="w-4 h-4" /> {hostel.area}, {hostel.city}
-        </CardDescription>
-        <div className="flex justify-between items-center mb-4">
+        <CardTitle className="text-lg font-headline">{hostel.name}</CardTitle>
+        <CardDescription className="text-xs flex items-center gap-1"><MapPin className="h-3 w-3" /> {hostel.area}</CardDescription>
+        <div className="mt-3 flex justify-between items-center">
           <StarRating rating={hostel.rating} />
-          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700 text-[10px]">
-            <Shield className="h-3 w-3" />
-            {hostel.safetyScore}/10
-          </Badge>
-        </div>
-        <div className="flex justify-between items-center text-xs">
-            <span className="font-medium text-muted-foreground">{hostel.type}</span>
-            <span className="font-bold text-primary">₹{hostel.price}/mo</span>
+          <Badge variant="outline" className="text-[10px]">Safety: {hostel.safetyScore}</Badge>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between gap-2">
+      <CardFooter className="p-4 pt-0 flex gap-2">
         <ContactOwnerDialog hostel={hostel} />
         <HostelDetailsDialog hostel={hostel} />
       </CardFooter>
@@ -517,100 +160,24 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   )
 }
 
-const libraries: "places"[] = ["places"];
-
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [filteredLocalHostels, setFilteredLocalHostels] = React.useState<Hostel[]>(localHostels);
-  const [map, setMap] = React.useState<google.maps.Map | null>(null);
-  const [center] = React.useState({ lat: 21.1458, lng: 79.0882 });
-  const [loading, setLoading] = React.useState(false);
-  const [loadError, setLoadError] = React.useState<string | null>(null);
-
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-
-  const performSearch = React.useCallback(() => {
-    const lowerSearch = searchTerm.toLowerCase();
-    const filtered = localHostels.filter(h => 
-        h.name.toLowerCase().includes(lowerSearch) || 
-        h.area.toLowerCase().includes(lowerSearch)
-    );
-    setFilteredLocalHostels(filtered);
-  }, [searchTerm]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    performSearch();
-  };
+  const filtered = localHostels.filter(h => h.name.toLowerCase().includes(searchTerm.toLowerCase()) || h.area.toLowerCase().includes(searchTerm.toLowerCase()));
 
   return (
-    <LoadScript
-        googleMapsApiKey={apiKey || ""}
-        libraries={libraries}
-        onError={() => setLoadError("ProjectDeniedMapError")}
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
-        <div className="flex flex-col border-r bg-background">
-          <header className="bg-card border-b p-6">
-            <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your New Nest</h1>
-            <p className="text-muted-foreground mt-2 text-sm">Search for hostels and PGs in your desired city.</p>
-            
-            <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
-              <div className="relative flex-grow">
-                <Label htmlFor="city-search" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 block">City or Hostel Name</Label>
-                <Input 
-                  id="city-search" 
-                  type="text" 
-                  placeholder="e.g., 'Dharampeth' or 'Sitabuldi'" 
-                  className="pl-10" 
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
-              </div>
-              <Button type="submit" disabled={loading} size="icon" className="h-10 w-10">
-                  <Search className="h-4 w-4"/>
-              </Button>
-            </form>
-          </header>
-          
-          <main className="flex-1 overflow-y-auto p-6 space-y-8">
-            <section>
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-headline font-semibold">Recommended Listings</h2>
-                    <Badge variant="secondary">Nagpur</Badge>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {filteredLocalHostels.map((hostel) => (
-                        <LocalHostelCard key={hostel.id} hostel={hostel} />
-                    ))}
-                </div>
-            </section>
-          </main>
-        </div>
-        
-        <div className="hidden lg:block h-full w-full bg-muted/30 relative">
-            {apiKey ? (
-                <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    center={center}
-                    zoom={12}
-                    onLoad={setMap}
-                    options={{
-                        styles: [{ "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }] }]
-                    }}
-                />
-            ) : (
-                <div className="absolute inset-0 flex items-center justify-center bg-muted/50 p-8 text-center">
-                    <div className="max-w-md">
-                        <AlertTriangle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                        <h3 className="text-lg font-bold">Interactive Map Preview</h3>
-                        <p className="text-sm text-muted-foreground mt-2">Map view is currently restricted to local coordinates. Local search is fully functional.</p>
-                    </div>
-                </div>
-            )}
-        </div>
-      </div>
-    </LoadScript>
+    <div className="flex flex-col h-[calc(100vh-60px)]">
+        <header className="p-6 border-b bg-card">
+            <h1 className="text-3xl font-headline font-bold text-primary">Hostel Search</h1>
+            <div className="mt-4 relative max-w-md">
+                <Input placeholder="City or Hostel..." className="pl-10" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filtered.map(hostel => <LocalHostelCard key={hostel.id} hostel={hostel} />)}
+            </div>
+        </main>
+    </div>
   )
 }
