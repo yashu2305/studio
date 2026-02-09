@@ -11,7 +11,6 @@ import {
     CheckCircle, 
     XCircle, 
     Loader2, 
-    Sparkles,
     CalendarDays,
     Clock,
     UserCheck,
@@ -78,7 +77,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
                         <FileText className="h-6 w-6 text-primary" /> Pending Inquiries
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Assess student lifestyle compatibility before approval.</DialogDescription>
+                    <DialogDescription className="text-xs font-medium">Assess lifestyle compatibility before approval.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8 bg-muted/[0.02]">
                     <div className="space-y-6">
@@ -101,7 +100,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">{req.hostelName}</p>
                                         </div>
                                     </div>
-                                    <Badge variant="secondary" className="text-[9px] font-black uppercase bg-white">New Request</Badge>
+                                    <Badge variant="secondary" className="text-[9px] font-black uppercase bg-white">Action Required</Badge>
                                 </CardHeader>
                                 <CardContent className="p-5 space-y-4">
                                     <div className="grid grid-cols-2 gap-6">
@@ -153,7 +152,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
                         <UserCheck className="h-6 w-6 text-primary" /> Active Residents
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Live roster of confirmed students across your portfolio.</DialogDescription>
+                    <DialogDescription className="text-xs font-medium">Verified roster including stay details and check-in dates.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8">
                     <div className="space-y-4">
@@ -161,7 +160,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                         {!loading && confirmed.length === 0 && (
                             <div className="text-center py-20 bg-background rounded-3xl border-2 border-dashed border-primary/5">
                                 <Users className="mx-auto h-12 w-12 text-muted-foreground/10 mb-4" />
-                                <p className="text-sm font-bold text-muted-foreground tracking-tight">No residents checked in</p>
+                                <p className="text-sm font-bold text-muted-foreground tracking-tight">Roster is empty</p>
                             </div>
                         )}
                         {confirmed.map((resident) => (
@@ -179,9 +178,9 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                                     <div className="text-right flex flex-col items-end gap-2">
                                         <div className="flex items-center gap-2 text-xs font-black text-foreground bg-muted/30 px-3 py-1.5 rounded-full">
                                             <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                                            Joined {resident.moveInDate}
+                                            Move-in: {resident.moveInDate}
                                         </div>
-                                        <Badge variant="outline" className="text-[9px] uppercase font-black px-2 tracking-tighter">{resident.duration}</Badge>
+                                        <Badge variant="outline" className="text-[9px] uppercase font-black px-2 tracking-tighter">Period: {resident.duration}</Badge>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -189,7 +188,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     </div>
                 </ScrollArea>
                 <DialogFooter className="p-6 border-t bg-muted/5">
-                    <DialogClose asChild><Button variant="outline" className="font-bold">Close Roster</Button></DialogClose>
+                    <DialogClose asChild><Button variant="outline" className="font-bold">Close</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -199,48 +198,75 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
 export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
-    const { toast } = useToast();
     const hasAutoSeeded = React.useRef(false);
-
-    const inquiriesQuery = useMemoFirebase(() => {
-        if (!db || !user) return null;
-        return query(collection(db, "inquiries"), where("ownerUid", "==", String(user.uid)));
-    }, [db, user]);
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
         return query(collection(db, "bookings"), where("ownerUid", "==", String(user.uid)));
     }, [db, user]);
 
-    const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
-    const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
+    const inquiriesQuery = useMemoFirebase(() => {
+        if (!db || !user) return null;
+        return query(collection(db, "inquiries"), where("ownerUid", "==", String(user.uid)));
+    }, [db, user]);
 
-    // Auto-seeding logic for Yash Mahadik
+    const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
+    const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
+
+    // Auto-seeding logic for Yash Mahadik (Pending) and Priya Sharma (Confirmed)
     React.useEffect(() => {
-        if (!bookingsLoading && bookings && !hasAutoSeeded.current && user && db) {
+        if (!bookingsLoading && bookings !== null && !hasAutoSeeded.current && user && db) {
             const yashExists = bookings.some(b => b.studentName === "Yash Mahadik");
-            if (!yashExists) {
+            const priyaExists = bookings.some(b => b.studentName === "Priya Sharma");
+            
+            if (!yashExists || !priyaExists) {
                 hasAutoSeeded.current = true;
-                const demoData = {
-                    studentUid: String(user.uid),
-                    studentName: "Yash Mahadik",
-                    ownerUid: String(user.uid),
-                    hostelId: 2,
-                    hostelName: "Vidarbha PG",
-                    status: 'pending',
-                    price: 12000,
-                    moveInDate: "2024-09-15",
-                    duration: "1 Year",
-                    preferences: { 
-                        cleanliness: "Very important", 
-                        noiseLevel: "Moderate", 
-                        studyHabits: "Regular", 
-                        interests: "Cricket, Coding", 
-                        sleepSchedule: "Night Owl" 
-                    },
-                    createdAt: new Date().toISOString(),
-                };
-                addDoc(collection(db, "bookings"), demoData).catch(() => {});
+                
+                // Add Yash Mahadik (Pending)
+                if (!yashExists) {
+                    addDoc(collection(db, "bookings"), {
+                        studentUid: "demo-yash-uid",
+                        studentName: "Yash Mahadik",
+                        ownerUid: String(user.uid),
+                        hostelId: 2,
+                        hostelName: "Vidarbha PG",
+                        status: 'pending',
+                        price: 12000,
+                        moveInDate: "2024-09-15",
+                        duration: "1 Year",
+                        preferences: { 
+                            cleanliness: "Very important", 
+                            noiseLevel: "Moderate", 
+                            studyHabits: "Regular", 
+                            interests: "Cricket, Coding", 
+                            sleepSchedule: "Night Owl" 
+                        },
+                        createdAt: new Date().toISOString(),
+                    }).catch(() => {});
+                }
+
+                // Add Priya Sharma (Confirmed)
+                if (!priyaExists) {
+                    addDoc(collection(db, "bookings"), {
+                        studentUid: "demo-priya-uid",
+                        studentName: "Priya Sharma",
+                        ownerUid: String(user.uid),
+                        hostelId: 1,
+                        hostelName: "Shanti Niketan",
+                        status: 'confirmed',
+                        price: 8500,
+                        moveInDate: "2024-08-01",
+                        duration: "1 Year",
+                        preferences: { 
+                            cleanliness: "Somewhat important", 
+                            noiseLevel: "Quiet", 
+                            studyHabits: "Groups", 
+                            interests: "Gaming, Reading", 
+                            sleepSchedule: "Flexible" 
+                        },
+                        createdAt: new Date().toISOString(),
+                    }).catch(() => {});
+                }
             }
         }
     }, [bookings, bookingsLoading, user, db]);
@@ -259,17 +285,17 @@ export default function OwnerDashboardPage() {
                     <Card className="shadow-2xl border-primary/5 overflow-hidden">
                         <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                <BarChart2 className="h-5 w-5" /> Occupancy Insights
+                                <BarChart2 className="h-5 w-5" /> Portfolio Insights
                             </CardTitle>
                             <TrendingUp className="text-green-500 h-5 w-5" />
                         </CardHeader>
                         <CardContent className="p-8">
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
                                 {[
-                                    { label: "Occupancy", val: "88%", color: "text-foreground" },
+                                    { label: "Residents", val: bookings?.filter(b => b.status === 'confirmed').length || 0, color: "text-foreground" },
                                     { label: "New Requests", val: bookings?.filter(b => b.status === 'pending').length || 0, color: "text-primary" },
-                                    { label: "Revenue", val: "₹1.5L", color: "text-foreground" },
-                                    { label: "Efficiency", val: "+2.4%", color: "text-green-600" }
+                                    { label: "Est. Revenue", val: "₹1.5L", color: "text-foreground" },
+                                    { label: "Efficiency", val: "88%", color: "text-green-600" }
                                 ].map((stat, i) => (
                                     <div key={i} className="p-5 bg-muted/20 rounded-2xl border border-primary/5 hover:bg-muted/30 transition-colors">
                                         <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-1">{stat.label}</p>
@@ -294,7 +320,7 @@ export default function OwnerDashboardPage() {
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                     <FileText className="h-5 w-5" /> Booking Requests
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">Pending applications for residency.</CardDescription>
+                                <CardDescription className="text-xs font-medium">New applications for residency.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><BookingRequestsDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -302,9 +328,9 @@ export default function OwnerDashboardPage() {
                         <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden">
                             <CardHeader className="p-6 pb-2">
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                    <UserCheck className="h-5 w-5" /> Resident Roster
+                                    <UserCheck className="h-5 w-5" /> Tenant Management
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">Manage currently checked-in students.</CardDescription>
+                                <CardDescription className="text-xs font-medium">Confirmed resident data and durations.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><ResidentRosterDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -325,14 +351,14 @@ export default function OwnerDashboardPage() {
                         </CardContent>
                         <CardFooter className="flex flex-col gap-3 bg-black/10 p-8">
                             <Button className="w-full h-12 bg-white text-primary hover:bg-white/90 font-black shadow-lg">Request Transfer</Button>
-                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60 hover:text-white hover:bg-white/5 h-10">Monthly Statements</Button>
+                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60 hover:text-white hover:bg-white/5 h-10">Statements</Button>
                         </CardFooter>
                     </Card>
                     
                     <Card className="shadow-xl border-primary/5 rounded-3xl">
                         <CardHeader className="p-6 border-b bg-muted/5 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
-                                <MessageSquare className="h-4 w-4" /> Live Inquiries
+                                <MessageSquare className="h-4 w-4" /> Student Messages
                             </CardTitle>
                             {inquiries && inquiries.length > 0 && <Badge variant="destructive" className="animate-pulse text-[8px] font-black h-4 px-1.5">LIVE</Badge>}
                         </CardHeader>
