@@ -24,7 +24,7 @@ export interface Mess {
   name: string;
   type: 'Veg' | 'Non-Veg' | 'Both';
   rating: number;
-  distance: number; // in km
+  distance: number;
   imageUrl: string;
   isFavorited: boolean;
   price: number;
@@ -59,8 +59,8 @@ export interface Booking {
   hostelName: string;
   status: 'pending' | 'confirmed' | 'rejected';
   price: number;
-  moveInDate?: string;
-  duration?: string;
-  preferences?: RoommatePreferences;
+  moveInDate: string;
+  duration: string;
+  preferences: RoommatePreferences;
   createdAt: string;
 }

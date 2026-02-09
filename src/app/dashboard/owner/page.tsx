@@ -242,7 +242,7 @@ export default function OwnerDashboardPage() {
                 </div>
                 <Button variant="outline" className="group" onClick={handleCreateTestActivity} disabled={isSimulating}>
                     {isSimulating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                    Simulate Booking
+                    Simulate Student Booking
                 </Button>
             </header>
             

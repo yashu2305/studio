@@ -79,11 +79,10 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     if (!user || !db) return;
     setIsSending(true);
     
-    // For demo purposes, the current user acts as the owner so we can see messages immediately
     const inquiryData = { 
         senderUid: user.uid, 
         senderName: user.displayName || user.email || "Student User", 
-        ownerUid: user.uid, 
+        ownerUid: user.uid, // Targeted to self for demo visibility
         hostelId: hostel.id, 
         hostelName: hostel.name, 
         message, 
@@ -153,11 +152,10 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         if (!user || !db) return;
         setIsSubmitting(true);
         
-        // Use current user as ownerUid for demo visibility
         const bookingData = { 
             studentUid: user.uid, 
             studentName: user.displayName || user.email!, 
-            ownerUid: user.uid, 
+            ownerUid: user.uid, // Bound to current user for demo dashboard visibility
             hostelId: hostel.id, 
             hostelName: hostel.name, 
             status: 'pending', 
