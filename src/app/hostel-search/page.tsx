@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -78,10 +79,11 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     if (!user || !db) return;
     setIsSending(true);
     
+    // For demo purposes, the current user acts as the owner so we can see messages immediately
     const inquiryData = { 
         senderUid: user.uid, 
         senderName: user.displayName || user.email || "Student User", 
-        ownerUid: user.uid, // For demo purposes, current user acts as owner
+        ownerUid: user.uid, 
         hostelId: hostel.id, 
         hostelName: hostel.name, 
         message, 
@@ -151,10 +153,11 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         if (!user || !db) return;
         setIsSubmitting(true);
         
+        // Use current user as ownerUid for demo visibility
         const bookingData = { 
             studentUid: user.uid, 
             studentName: user.displayName || user.email!, 
-            ownerUid: user.uid, // For demo purposes, current user acts as owner
+            ownerUid: user.uid, 
             hostelId: hostel.id, 
             hostelName: hostel.name, 
             status: 'pending', 
@@ -171,7 +174,8 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                     preferences: formData.preferences,
                     role: "student",
                     name: user.displayName || "Student User",
-                    email: user.email
+                    email: user.email,
+                    college: "VNIT"
                 }, { merge: true });
                 toast({ title: "Booking Requested!", description: "Check your dashboard for updates." });
                 onSuccess();

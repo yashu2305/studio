@@ -47,7 +47,7 @@ export interface Inquiry {
   hostelId: number;
   hostelName: string;
   message: string;
-  createdAt: any;
+  createdAt: string;
 }
 
 export interface Booking {
@@ -62,5 +62,5 @@ export interface Booking {
   moveInDate?: string;
   duration?: string;
   preferences?: RoommatePreferences;
-  createdAt: any;
+  createdAt: string;
 }

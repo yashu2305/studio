@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -144,7 +145,7 @@ function TenantManagementDialog({ bookings, loading }: { bookings: Booking[] | n
             <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 overflow-hidden">
                 <DialogHeader className="p-6 pb-0">
                     <DialogTitle className="flex items-center gap-2 font-headline"><Users className="text-primary"/> Active Tenant Roster</DialogTitle>
-                    <DialogDescription>Full details of current residents.</DialogDescription>
+                    <DialogDescription>Full details of confirmed student residents.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-6">
                     <div className="space-y-4">
@@ -168,8 +169,8 @@ function TenantManagementDialog({ bookings, loading }: { bookings: Booking[] | n
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <div className="text-xs font-semibold text-primary">Move-in: {tenant.moveInDate}</div>
-                                        <div className="text-[10px] uppercase font-bold text-muted-foreground">{tenant.duration} Plan</div>
+                                        <div className="text-xs font-semibold text-primary">Move-in: {tenant.moveInDate || 'N/A'}</div>
+                                        <div className="text-[10px] uppercase font-bold text-muted-foreground">{tenant.duration || 'Flexible'} Plan</div>
                                     </div>
                                 </CardContent>
                             </Card>
