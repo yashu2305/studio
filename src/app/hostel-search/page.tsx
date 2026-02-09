@@ -12,7 +12,7 @@ import {
   Loader2, 
   Sparkles, 
   ChevronRight,
-  Info
+  ShieldCheck
 } from "lucide-react"
 import { 
   Card, 
@@ -52,16 +52,18 @@ import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
 
+// --- Sub-components (Defined at top level to avoid syntax errors) ---
+
 function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex items-center">
       {Array.from({ length: 5 }, (_, i) => (
         <Star 
           key={i} 
-          className={`w-4 h-4 ${i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} 
+          className={`w-3.5 h-3.5 ${i < Math.round(rating) ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} 
         />
       ))}
-      <span className="ml-2 text-[10px] font-bold text-muted-foreground">({rating.toFixed(1)})</span>
+      <span className="ml-1.5 text-[10px] font-bold text-muted-foreground">({rating.toFixed(1)})</span>
     </div>
   )
 }
@@ -83,9 +85,9 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
         senderUid: user.uid, 
         senderName: user.displayName || user.email || "Student User", 
         ownerUid: user.uid, // Targeted to self for demo visibility
-        hostelId: hostel.id, 
-        hostelName: hostel.name, 
-        message, 
+        hostelId: Number(hostel.id), 
+        hostelName: String(hostel.name), 
+        message: String(message), 
         createdAt: new Date().toISOString() 
     };
 
@@ -104,15 +106,15 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="flex-1 group">
-            <MessageCircle className="mr-2 h-4 w-4 text-primary group-hover:scale-110 transition-transform" /> 
+        <Button variant="outline" size="sm" className="flex-1 group h-9">
+            <MessageCircle className="mr-2 h-4 w-4 text-primary" /> 
             Contact
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
             <DialogTitle className="font-headline">Message Owner</DialogTitle>
-            <DialogDescription>Ask about availability or rules for {hostel.name}.</DialogDescription>
+            <DialogDescription>Ask about availability for {hostel.name}.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSendMessage} className="space-y-4 py-4">
             <Textarea 
@@ -152,29 +154,31 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         if (!user || !db) return;
         setIsSubmitting(true);
         
+        // CRITICAL: Ensure data types match backend.json perfectly
         const bookingData = { 
-            studentUid: user.uid, 
-            studentName: user.displayName || user.email!, 
-            ownerUid: user.uid, // Bound to current user for demo dashboard visibility
-            hostelId: hostel.id, 
-            hostelName: hostel.name, 
+            studentUid: String(user.uid), 
+            studentName: String(user.displayName || user.email || "Student User"), 
+            ownerUid: String(user.uid), // Set to self for real-time demo visibility
+            hostelId: Number(hostel.id), 
+            hostelName: String(hostel.name), 
             status: 'pending', 
-            price: hostel.price, 
-            moveInDate: formData.moveInDate, 
-            duration: formData.duration, 
-            preferences: formData.preferences, 
+            price: Number(hostel.price), 
+            moveInDate: String(formData.moveInDate), 
+            duration: String(formData.duration), 
+            preferences: {
+                cleanliness: String(formData.preferences.cleanliness),
+                noiseLevel: String(formData.preferences.noiseLevel),
+                studyHabits: String(formData.preferences.studyHabits),
+                interests: String(formData.preferences.interests),
+                sleepSchedule: String(formData.preferences.sleepSchedule),
+            }, 
             createdAt: new Date().toISOString() 
         };
 
         addDoc(collection(db, "bookings"), bookingData)
             .then(() => {
-                setDoc(doc(db, "users", user.uid), { 
-                    preferences: formData.preferences,
-                    role: "student",
-                    name: user.displayName || "Student User",
-                    email: user.email,
-                    college: "VNIT"
-                }, { merge: true });
+                // Also update user's profile with these preferences
+                setDoc(doc(db, "users", user.uid), { preferences: formData.preferences }, { merge: true });
                 toast({ title: "Booking Requested!", description: "Check your dashboard for updates." });
                 onSuccess();
             })
@@ -211,12 +215,12 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                 <div className="space-y-4">
                     <div className="p-3 bg-primary/5 rounded-lg border border-primary/10 flex items-start gap-3">
                         <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                        <p className="text-[11px] text-muted-foreground">These help us find your perfect roommate.</p>
+                        <p className="text-[11px] text-muted-foreground">These lifestyle choices help the owner match you with the best roommates.</p>
                     </div>
                     <div className="space-y-3">
-                        <Label className="text-xs">Cleanliness Priority</Label>
+                        <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Cleanliness Priority</Label>
                         <Select value={formData.preferences.cleanliness} onValueChange={v => setFormData({...formData, preferences: {...formData.preferences, cleanliness: v}})}>
-                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="h-9 text-xs"><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="Very important">Very important</SelectItem>
                                 <SelectItem value="Somewhat important">Somewhat important</SelectItem>
@@ -225,8 +229,8 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                         </Select>
                     </div>
                     <div className="flex gap-3 mt-6">
-                        <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-                        <Button className="flex-1" onClick={handleBookingSubmit} disabled={isSubmitting}>
+                        <Button variant="outline" className="flex-1 h-10" onClick={() => setStep(1)}>Back</Button>
+                        <Button className="flex-1 h-10" onClick={handleBookingSubmit} disabled={isSubmitting}>
                             {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Request Spot"}
                         </Button>
                     </div>
@@ -243,7 +247,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
     return (
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if(!v) setIsBooking(false); }}>
             <DialogTrigger asChild>
-                <Button size="sm" className="flex-1">View Details</Button>
+                <Button size="sm" className="flex-1 h-9">Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
                 <DialogHeader className="p-6 border-b bg-muted/20">
@@ -255,7 +259,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <ScrollArea className="flex-1 p-6">
                     {isBooking ? (
                         <div className="max-w-md mx-auto py-4">
-                            <h3 className="font-bold text-lg mb-6">Complete Your Request</h3>
+                            <h3 className="font-bold text-lg mb-6 flex items-center gap-2"><ShieldCheck className="text-primary"/> Residency Request</h3>
                             <BookingForm hostel={hostel} onSuccess={() => setOpen(false)} />
                         </div>
                     ) : (
@@ -265,23 +269,23 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div className="md:col-span-2 space-y-4">
-                                    <h3 className="font-bold text-xl font-headline">Description</h3>
+                                    <h3 className="font-bold text-xl font-headline">Hostel Description</h3>
                                     <p className="text-sm text-muted-foreground leading-relaxed">
-                                        {hostel.description || "A well-maintained student accommodation with modern facilities and high security standards."}
+                                        {hostel.description || "A safe and vibrant living community designed for students. We provide high-speed internet, 24/7 security, and a supportive environment for your academic journey."}
                                     </p>
                                     <div className="flex flex-wrap gap-2 pt-4">
-                                        {(hostel.amenities || ['Wi-Fi', 'Security', 'Water']).map(a => (
-                                            <Badge key={a} variant="secondary" className="text-[10px]">{a}</Badge>
+                                        {(hostel.amenities || ['Wi-Fi', 'Power Backup', 'Security', 'Laundry']).map(a => (
+                                            <Badge key={a} variant="secondary" className="text-[10px] px-2 py-0.5">{a}</Badge>
                                         ))}
                                     </div>
                                 </div>
-                                <Card className="h-fit border-primary/10">
+                                <Card className="h-fit border-primary/10 shadow-sm">
                                     <CardHeader className="p-4">
-                                        <CardTitle className="text-xl font-black text-primary">₹{hostel.price.toLocaleString()}</CardTitle>
-                                        <CardDescription className="text-[10px]">Monthly starting price</CardDescription>
+                                        <CardTitle className="text-2xl font-black text-primary">₹{hostel.price.toLocaleString()}</CardTitle>
+                                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest">Starting / Month</CardDescription>
                                     </CardHeader>
                                     <CardContent className="p-4 pt-0">
-                                        <Button className="w-full" onClick={() => setIsBooking(true)}>Book Now</Button>
+                                        <Button className="w-full shadow-lg" onClick={() => setIsBooking(true)}>Secure Spot</Button>
                                     </CardContent>
                                 </Card>
                             </div>
@@ -295,19 +299,19 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   return (
-    <Card className="flex flex-col overflow-hidden border-border transition-all duration-300 hover:shadow-xl group">
-      <div className="relative h-44">
-        <Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover" />
-        <Badge variant="secondary" className="absolute top-3 left-3 bg-white/90 text-foreground text-[10px] font-bold">
-            For {hostel.gender}
+    <Card className="flex flex-col overflow-hidden border-border transition-all duration-300 hover:shadow-xl group hover:-translate-y-1">
+      <div className="relative h-44 overflow-hidden">
+        <Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+        <Badge variant="secondary" className="absolute top-3 left-3 bg-white/90 backdrop-blur text-foreground text-[10px] font-bold">
+            {hostel.gender} Only
         </Badge>
       </div>
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start mb-1">
-            <CardTitle className="text-lg font-headline truncate">{hostel.name}</CardTitle>
-            <Badge variant="outline" className="border-green-500/30 text-green-600 bg-green-50 text-[9px] font-black">SAFE</Badge>
+            <CardTitle className="text-lg font-headline truncate pr-4">{hostel.name}</CardTitle>
+            <Badge variant="outline" className="border-green-500/30 text-green-600 bg-green-50 text-[9px] font-black shrink-0 uppercase">Verified</Badge>
         </div>
-        <CardDescription className="text-xs flex items-center gap-1"><MapPin className="h-3 w-3" /> {hostel.area}</CardDescription>
+        <CardDescription className="text-xs flex items-center gap-1"><MapPin className="h-3 w-3 text-primary" /> {hostel.area}</CardDescription>
         <div className="mt-4 flex justify-between items-end">
           <StarRating rating={hostel.rating} />
           <p className="text-lg font-black font-headline text-primary">₹{hostel.price.toLocaleString()}</p>
@@ -320,6 +324,8 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
     </Card>
   )
 }
+
+// --- Main Page Component ---
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -339,13 +345,16 @@ export default function HostelSearchPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-60px)] bg-muted/5">
-        <header className="p-6 md:p-10 border-b bg-card">
+        <header className="p-6 md:p-10 border-b bg-card shadow-sm">
             <div className="max-w-5xl mx-auto space-y-6">
-                <h1 className="text-3xl md:text-4xl font-headline font-bold text-primary tracking-tight">Find Your Student Nest</h1>
+                <div className="flex flex-col gap-1">
+                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Find Your Student Nest</h1>
+                    <p className="text-muted-foreground text-sm">Verified hostels and PGs in Nagpur.</p>
+                </div>
                 <div className="relative max-w-xl">
                     <Input 
-                        placeholder="Search area, city or hostel..." 
-                        className="pl-12 h-12 rounded-2xl border-primary/10" 
+                        placeholder="Search area, city or hostel name..." 
+                        className="pl-12 h-12 rounded-2xl border-primary/10 shadow-sm focus:ring-primary/20" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
                     />
@@ -355,17 +364,25 @@ export default function HostelSearchPage() {
         </header>
         <main className="flex-1 overflow-y-auto p-6 md:p-10">
             <div className="max-w-7xl mx-auto">
-                <div className="flex items-center justify-between mb-8">
-                    <h2 className="text-2xl font-headline font-bold">Available Listings ({filtered.length})</h2>
+                <div className="flex items-center justify-between mb-10">
+                    <h2 className="text-2xl font-headline font-bold">Showing {filtered.length} Results</h2>
                     <div className="flex gap-2">
-                        <Badge variant="outline" className="cursor-pointer hover:bg-muted">Male</Badge>
-                        <Badge variant="outline" className="cursor-pointer hover:bg-muted">Female</Badge>
-                        <Badge variant="outline" className="cursor-pointer hover:bg-muted">Shared</Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-white transition-colors">Male</Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-white transition-colors">Female</Badge>
+                        <Badge variant="outline" className="cursor-pointer hover:bg-white transition-colors">Shared</Badge>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {filtered.map(hostel => <LocalHostelCard key={hostel.id} hostel={hostel} />)}
-                </div>
+                {filtered.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        {filtered.map(hostel => <LocalHostelCard key={hostel.id} hostel={hostel} />)}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center py-20 bg-card rounded-2xl border border-dashed border-primary/20">
+                        <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                        <p className="text-lg font-bold">No hostels found</p>
+                        <p className="text-muted-foreground text-sm">Try adjusting your search filters.</p>
+                    </div>
+                )}
             </div>
         </main>
     </div>

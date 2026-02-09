@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, User } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -33,22 +34,22 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
     const auth = useAuth();
+    const db = useFirestore();
 
-    const getDashboardUrlForRole = (selectedRole: string): string => {
-        switch (selectedRole) {
-            case 'owner':
-                return "/dashboard/owner";
-            case 'admin':
-                return "/dashboard/admin";
-            case 'student':
-            default:
-                return "/dashboard/student";
-        }
-    }
+    const handleLoginSuccess = async (user: User | null) => {
+        if (!user || !db) return;
+        
+        // CRITICAL: Ensure user document exists with the selected role
+        // This prevents FirestorePermissionError by satisfying role-based rules
+        const userRef = doc(db, "users", user.uid);
+        await setDoc(userRef, {
+            name: user.displayName || email.split('@')[0] || "User",
+            email: user.email,
+            role: role,
+        }, { merge: true });
 
-    const handleLoginSuccess = (user: User | null) => {
-        const redirectUrl = getDashboardUrlForRole(role);
-        toast({ title: "Login Successful!", description: `Redirecting...` });
+        const redirectUrl = role === 'owner' ? "/dashboard/owner" : role === 'admin' ? "/dashboard/admin" : "/dashboard/student";
+        toast({ title: "Login Successful!", description: `Welcome back!` });
         router.push(redirectUrl);
     }
 
@@ -58,7 +59,7 @@ export default function LoginPage() {
         setIsLoading(true);
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            handleLoginSuccess(userCredential.user);
+            await handleLoginSuccess(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -76,7 +77,7 @@ export default function LoginPage() {
         try {
             const provider = new GoogleAuthProvider();
             const userCredential = await signInWithPopup(auth, provider);
-            handleLoginSuccess(userCredential.user);
+            await handleLoginSuccess(userCredential.user);
         } catch (error: any) {
              toast({
                 variant: "destructive",
@@ -90,10 +91,10 @@ export default function LoginPage() {
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-background p-4">
-            <Card className="w-full max-w-sm">
+            <Card className="w-full max-w-sm border-primary/10 shadow-xl">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">Login</CardTitle>
-                    <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+                    <CardTitle className="text-2xl font-headline">Sign In</CardTitle>
+                    <CardDescription>Access your Student Nest dashboard.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>
                     <CardContent className="space-y-4">
@@ -122,29 +123,29 @@ export default function LoginPage() {
                     <CardFooter className="flex-col gap-4">
                         <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
                              {isLoading ? (
-                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Please wait...</>
+                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Authenticating...</>
                             ) : (
-                                <><LogIn className="mr-2 h-4 w-4" /> Login with Email</>
+                                <><LogIn className="mr-2 h-4 w-4" /> Login</>
                             )}
                         </Button>
                         
-                        <div className="relative w-full">
+                        <div className="relative w-full py-2">
                             <Separator />
-                            <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-card px-2 text-xs text-muted-foreground">OR</span>
+                            <span className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">OR</span>
                         </div>
 
                         <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button" disabled={isLoading || isGoogleLoading}>
                              {isGoogleLoading ? (
-                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</>
+                                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Connecting...</>
                             ) : (
                                 <><GoogleIcon className="mr-2" /> Continue with Google</>
                             )}
                         </Button>
 
-                        <p className="text-sm text-muted-foreground mt-2">
-                            Don't have an account?{" "}
-                            <Link href="/register" className="text-primary hover:underline">
-                                Sign Up
+                        <p className="text-sm text-muted-foreground mt-4">
+                            Need an account?{" "}
+                            <Link href="/register" className="text-primary font-bold hover:underline">
+                                Create one here
                             </Link>
                         </p>
                     </CardFooter>
