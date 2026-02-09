@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -13,11 +12,8 @@ import {
     Loader2, 
     CalendarDays,
     Clock,
-    UserCheck,
     Users,
     TrendingUp,
-    ShieldCheck,
-    User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +22,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, doc, updateDoc, addDoc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/use-memo-firebase";
-import { Inquiry, Booking } from "@/lib/types";
+import { Booking } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -157,7 +153,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
             <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl">
                 <DialogHeader className="p-8 border-b bg-muted/10">
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
-                        <UserCheck className="h-6 w-6 text-primary" /> Active Residents
+                        <Users className="h-6 w-6 text-primary" /> Active Residents
                     </DialogTitle>
                     <DialogDescription className="text-sm font-medium">Verified residents currently staying at your properties.</DialogDescription>
                 </DialogHeader>
@@ -228,7 +224,7 @@ export default function OwnerDashboardPage() {
                 // Add Yash Mahadik (Pending)
                 if (!yashExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: `student-${user.uid}`, // Demo student UID linked to owner session
+                        studentUid: `demo-yash-${user.uid}`, 
                         studentName: "Yash Mahadik",
                         ownerUid: user.uid,
                         hostelId: 2,
@@ -251,7 +247,7 @@ export default function OwnerDashboardPage() {
                 // Add Priya Sharma (Confirmed)
                 if (!priyaExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: `resident-${user.uid}`,
+                        studentUid: `demo-priya-${user.uid}`,
                         studentName: "Priya Sharma",
                         ownerUid: user.uid,
                         hostelId: 1,
@@ -323,7 +319,7 @@ export default function OwnerDashboardPage() {
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                     <FileText className="h-5 w-5" /> Booking Requests
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium italic">Pending student applications for Vidarbha PG and others.</CardDescription>
+                                <CardDescription className="text-xs font-medium italic">Pending student applications for review.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><BookingRequestsDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -331,9 +327,9 @@ export default function OwnerDashboardPage() {
                         <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden bg-card">
                             <CardHeader className="p-6 pb-2">
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                    <UserCheck className="h-5 w-5" /> Resident Roster
+                                    <Users className="h-5 w-5" /> Resident Roster
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium italic">Detailed view of current tenants, move-in dates, and stay lengths.</CardDescription>
+                                <CardDescription className="text-xs font-medium italic">Confirmed tenants currently staying at your properties.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><ResidentRosterDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -368,7 +364,7 @@ export default function OwnerDashboardPage() {
                         <CardContent className="p-6 text-center">
                             <div className="py-10 space-y-3">
                                 <MessageSquare className="h-10 w-10 text-muted-foreground/10 mx-auto" />
-                                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Inquiries from Yash Mahadik and others will appear here.</p>
+                                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Inquiries from students will appear here.</p>
                             </div>
                         </CardContent>
                     </Card>
