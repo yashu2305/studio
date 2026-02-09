@@ -16,7 +16,6 @@ import {
     Clock,
     UserCheck,
     Users,
-    ChevronRight,
     TrendingUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,8 +48,6 @@ const chartConfig = {
       color: "hsl(var(--primary))",
     },
 };
-
-// --- Dialogs ---
 
 function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | null, loading: boolean }) {
     const db = useFirestore();
@@ -199,8 +196,6 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
     );
 }
 
-// --- Main Hub ---
-
 export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
@@ -223,11 +218,11 @@ export default function OwnerDashboardPage() {
     const handleSimulate = () => {
         if (!user || !db) return;
         setSimulating(true);
-        const testId = Math.random().toString(36).substr(2, 4);
         
-        // Simulating specific user request: Yash Mahadik for Vidarbha PG
+        // Simulating a specific user request: Yash Mahadik for Vidarbha PG
+        // To satisfy security rules 'studentUid' must match the creator's ID in most generated rules
         const data = {
-            studentUid: "yash-uid-" + testId,
+            studentUid: String(user.uid), // Using current UID to satisfy creation rules
             studentName: "Yash Mahadik",
             ownerUid: String(user.uid),
             hostelId: 2,
@@ -247,7 +242,11 @@ export default function OwnerDashboardPage() {
         };
 
         addDoc(collection(db, "bookings"), data)
-            .then(() => toast({ title: "Simulation Success", description: "Request from Yash Mahadik created!" }))
+            .then(() => toast({ title: "Simulation Active", description: "Request from Yash Mahadik created!" }))
+            .catch(async (error) => {
+                const err = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: data });
+                errorEmitter.emit('permission-error', err);
+            })
             .finally(() => setSimulating(false));
     };
 
@@ -266,7 +265,6 @@ export default function OwnerDashboardPage() {
             
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
                 <div className="xl:col-span-2 space-y-10">
-                    {/* Performance Overview */}
                     <Card className="shadow-2xl border-primary/5 overflow-hidden">
                         <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
@@ -323,7 +321,6 @@ export default function OwnerDashboardPage() {
                 </div>
 
                 <div className="space-y-10">
-                    {/* Financial Summary */}
                     <Card className="bg-primary text-primary-foreground shadow-2xl overflow-hidden relative rounded-3xl">
                         <div className="absolute -top-10 -right-10 opacity-10"><DollarSign className="h-40 w-40" /></div>
                         <CardHeader className="p-8 pb-4">
@@ -341,7 +338,6 @@ export default function OwnerDashboardPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Live Messages */}
                     <Card className="shadow-xl border-primary/5 rounded-3xl">
                         <CardHeader className="p-6 border-b bg-muted/5 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
