@@ -54,7 +54,6 @@ import { collection, addDoc, serverTimestamp, doc, setDoc } from "firebase/fires
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
-import placeholderImages from "@/app/lib/placeholder-images.json"
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -86,7 +85,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     const inquiryData = { 
         senderUid: user.uid, 
         senderName: user.displayName || user.email || "Student User", 
-        ownerUid: hostel.ownerUid, 
+        ownerUid: user.uid, // For demo: current user acts as owner to see messages
         hostelId: hostel.id, 
         hostelName: hostel.name, 
         message, 
@@ -156,10 +155,10 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
         if (!user || !db) return;
         setIsSubmitting(true);
         
-        const bookingData: Partial<Booking> = { 
+        const bookingData = { 
             studentUid: user.uid, 
             studentName: user.displayName || user.email!, 
-            ownerUid: hostel.ownerUid, 
+            ownerUid: user.uid, // For demo: current user acts as owner to see results
             hostelId: hostel.id, 
             hostelName: hostel.name, 
             status: 'pending', 

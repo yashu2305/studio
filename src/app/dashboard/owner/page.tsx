@@ -54,11 +54,6 @@ const chartConfig = {
     },
 };
 
-const listings = [
-    { name: "Vidarbha PG", occupancy: "92%", revenue: 92000, status: "Active" },
-    { name: "Sadar Scholars Den", occupancy: "85%", revenue: 64000, status: "Active" },
-];
-
 function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | null, loading: boolean }) {
     const db = useFirestore();
     const { toast } = useToast();
@@ -214,8 +209,7 @@ export default function OwnerDashboardPage() {
         if (!user || !db) return;
         setIsGenerating(true);
         
-        // Use a unique ID for the simulated student to avoid permission rule overlaps
-        const testBooking: Partial<Booking> = {
+        const testBooking = {
             studentUid: "test-user-" + Math.random().toString(36).substr(2, 5),
             studentName: "Simulated Student",
             ownerUid: user.uid,
