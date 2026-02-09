@@ -356,9 +356,9 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-                <DialogHeader className="sr-only">
-                    <DialogTitle>{isBookingMode ? "Book Your Stay" : hostel.name}</DialogTitle>
-                    <DialogDescription>{isBookingMode ? `Complete the booking process for ${hostel.name}` : `Detailed information about ${hostel.name} student accommodation.`}</DialogDescription>
+                <DialogHeader className="p-6 pb-0">
+                    <DialogTitle className={isBookingMode ? "" : "sr-only"}>{isBookingMode ? "Book Your Stay" : hostel.name}</DialogTitle>
+                    <DialogDescription className={isBookingMode ? "" : "sr-only"}>{isBookingMode ? `Complete the booking process for ${hostel.name}` : `Detailed information about ${hostel.name} student accommodation.`}</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1">
                     <div className="p-0">
