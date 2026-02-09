@@ -15,7 +15,9 @@ import {
     Clock,
     UserCheck,
     Users,
-    TrendingUp
+    TrendingUp,
+    ShieldCheck,
+    User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -70,63 +72,65 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full shadow-sm">Review {pending.length} Requests</Button>
+                <Button variant="secondary" className="w-full shadow-md font-bold">
+                    <FileText className="mr-2 h-4 w-4" />
+                    Review Requests ({pending.length})
+                </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl">
-                <DialogHeader className="p-8 border-b bg-muted/5">
+                <DialogHeader className="p-8 border-b bg-muted/10">
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
-                        <FileText className="h-6 w-6 text-primary" /> Pending Requests
+                        <FileText className="h-6 w-6 text-primary" /> Booking Requests
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Evaluate lifestyle compatibility for your properties.</DialogDescription>
+                    <DialogDescription className="text-sm font-medium">Manage incoming student residency applications.</DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="flex-1 p-8 bg-muted/[0.02]">
+                <ScrollArea className="flex-1 p-8">
                     <div className="space-y-6">
                         {loading && <div className="flex justify-center py-16"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>}
                         {!loading && pending.length === 0 && (
-                            <div className="text-center py-20 bg-background rounded-3xl border-2 border-dashed border-primary/5">
-                                <FileText className="mx-auto h-12 w-12 text-muted-foreground/10 mb-4" />
-                                <p className="text-sm font-bold text-muted-foreground tracking-tight">No pending requests</p>
+                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed">
+                                <p className="text-sm font-bold text-muted-foreground">No pending requests at the moment.</p>
                             </div>
                         )}
                         {pending.map((req) => (
-                            <Card key={req.id} className="overflow-hidden border-primary/10 shadow-sm hover:border-primary/30 transition-all">
-                                <CardHeader className="bg-muted/20 p-5 flex flex-row items-center justify-between">
+                            <Card key={req.id} className="overflow-hidden border-primary/10 shadow-lg">
+                                <CardHeader className="bg-primary/5 p-5 flex flex-row items-center justify-between">
                                     <div className="flex items-center gap-4">
-                                        <Avatar className="h-10 w-10 border-2 border-background shadow-md">
-                                            <AvatarFallback className="bg-primary/10 text-primary font-black text-xs">{req.studentName[0]}</AvatarFallback>
+                                        <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
+                                            <AvatarFallback className="bg-primary text-primary-foreground font-black">{req.studentName[0]}</AvatarFallback>
                                         </Avatar>
                                         <div>
-                                            <p className="font-black text-sm text-primary">{req.studentName}</p>
-                                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">{req.hostelName}</p>
+                                            <p className="font-black text-lg text-primary leading-none">{req.studentName}</p>
+                                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground mt-1">{req.hostelName}</p>
                                         </div>
                                     </div>
-                                    <Badge variant="secondary" className="text-[9px] font-black uppercase bg-white">Pending</Badge>
+                                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">Pending</Badge>
                                 </CardHeader>
-                                <CardContent className="p-5 space-y-4">
-                                    <div className="grid grid-cols-2 gap-6">
+                                <CardContent className="p-6 space-y-4">
+                                    <div className="grid grid-cols-2 gap-6 border-b pb-4">
                                         <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Planned Move-in</p>
+                                            <p className="text-[10px] font-black uppercase text-muted-foreground">Requested Move-in</p>
                                             <p className="text-sm font-bold">{req.moveInDate}</p>
                                         </div>
                                         <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Duration</p>
+                                            <p className="text-[10px] font-black uppercase text-muted-foreground">Stay Length</p>
                                             <p className="text-sm font-bold">{req.duration}</p>
                                         </div>
                                     </div>
                                     {req.preferences && (
-                                        <div className="p-3 bg-primary/[0.03] rounded-xl border border-primary/5 space-y-2">
-                                            <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-1">Student Lifestyle</p>
-                                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
-                                                <p><b className="text-muted-foreground">Clean:</b> {req.preferences.cleanliness}</p>
-                                                <p><b className="text-muted-foreground">Noise:</b> {req.preferences.noiseLevel}</p>
-                                                <p><b className="text-muted-foreground">Study:</b> {req.preferences.studyHabits}</p>
+                                        <div className="space-y-2">
+                                            <p className="text-[10px] font-black uppercase text-primary tracking-widest">Lifestyle Preferences</p>
+                                            <div className="flex flex-wrap gap-2">
+                                                <Badge variant="outline" className="text-[10px]">Clean: {req.preferences.cleanliness}</Badge>
+                                                <Badge variant="outline" className="text-[10px]">Noise: {req.preferences.noiseLevel}</Badge>
+                                                <Badge variant="outline" className="text-[10px]">Study: {req.preferences.studyHabits}</Badge>
                                             </div>
                                         </div>
                                     )}
                                 </CardContent>
-                                <CardFooter className="p-4 gap-3 bg-muted/10 border-t">
-                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800 font-bold" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
-                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-800 hover:text-white font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Reject</Button>
+                                <CardFooter className="p-4 gap-3 bg-muted/5 border-t">
+                                    <Button size="sm" className="flex-1 h-10 bg-green-600 hover:bg-green-700 font-bold" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
+                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-50 font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Reject</Button>
                                 </CardFooter>
                             </Card>
                         ))}
@@ -145,42 +149,48 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full shadow-sm">Manage {confirmed.length} Residents</Button>
+                <Button variant="secondary" className="w-full shadow-md font-bold">
+                    <Users className="mr-2 h-4 w-4" />
+                    Resident Roster ({confirmed.length})
+                </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl">
-                <DialogHeader className="p-8 border-b bg-muted/5">
+                <DialogHeader className="p-8 border-b bg-muted/10">
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
                         <UserCheck className="h-6 w-6 text-primary" /> Active Residents
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Real-time occupancy and stay details.</DialogDescription>
+                    <DialogDescription className="text-sm font-medium">Verified residents currently staying at your properties.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8">
                     <div className="space-y-4">
                         {loading && <div className="flex justify-center py-16"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>}
                         {!loading && confirmed.length === 0 && (
-                            <div className="text-center py-20 bg-background rounded-3xl border-2 border-dashed border-primary/5">
-                                <Users className="mx-auto h-12 w-12 text-muted-foreground/10 mb-4" />
-                                <p className="text-sm font-bold text-muted-foreground tracking-tight">Resident roster is empty</p>
+                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed">
+                                <p className="text-sm font-bold text-muted-foreground">No active residents recorded.</p>
                             </div>
                         )}
                         {confirmed.map((resident) => (
-                            <Card key={resident.id} className="border-primary/5 hover:border-primary/20 transition-all shadow-sm group">
-                                <CardContent className="p-5 flex items-center justify-between">
+                            <Card key={resident.id} className="border-primary/10 shadow-sm hover:shadow-md transition-shadow">
+                                <CardContent className="p-6 flex items-center justify-between">
                                     <div className="flex items-center gap-5">
-                                        <Avatar className="h-12 w-12 border-2 border-background shadow-lg">
-                                            <AvatarFallback className="bg-primary/5 text-primary font-black text-sm">{resident.studentName[0]}</AvatarFallback>
+                                        <Avatar className="h-14 w-14 border-2 border-primary/10 shadow-inner">
+                                            <AvatarFallback className="bg-primary/5 text-primary font-black text-lg">{resident.studentName[0]}</AvatarFallback>
                                         </Avatar>
-                                        <div>
-                                            <p className="font-black text-lg text-primary tracking-tight leading-tight">{resident.studentName}</p>
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">{resident.hostelName}</p>
+                                        <div className="space-y-1">
+                                            <p className="font-black text-xl text-primary tracking-tight">{resident.studentName}</p>
+                                            <div className="flex items-center gap-2 text-[10px] uppercase font-black text-muted-foreground tracking-widest">
+                                                <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{resident.hostelName}</Badge>
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="text-right flex flex-col items-end gap-2">
-                                        <div className="flex items-center gap-2 text-xs font-black text-foreground bg-muted/30 px-3 py-1.5 rounded-full">
-                                            <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                                            Move-in: {resident.moveInDate}
+                                        <div className="flex items-center gap-2 text-xs font-black text-foreground bg-muted/50 px-4 py-2 rounded-2xl">
+                                            <CalendarDays className="h-4 w-4 text-primary" />
+                                            <span>Move-in: <b>{resident.moveInDate}</b></span>
                                         </div>
-                                        <Badge variant="outline" className="text-[9px] uppercase font-black px-2 tracking-tighter">Period: {resident.duration}</Badge>
+                                        <Badge variant="outline" className="text-[10px] uppercase font-black px-3 py-1 border-primary/20">
+                                            Period: {resident.duration}
+                                        </Badge>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -188,7 +198,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     </div>
                 </ScrollArea>
                 <DialogFooter className="p-6 border-t bg-muted/5">
-                    <DialogClose asChild><Button variant="outline" className="font-bold">Close</Button></DialogClose>
+                    <DialogClose asChild><Button variant="outline" className="font-bold">Close Portal</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -205,13 +215,7 @@ export default function OwnerDashboardPage() {
         return query(collection(db, "bookings"), where("ownerUid", "==", user.uid));
     }, [db, user?.uid]);
 
-    const inquiriesQuery = useMemoFirebase(() => {
-        if (!db || !user?.uid) return null;
-        return query(collection(db, "inquiries"), where("ownerUid", "==", user.uid));
-    }, [db, user?.uid]);
-
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
-    const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
 
     React.useEffect(() => {
         if (!bookingsLoading && bookings !== null && !hasAutoSeeded.current && user?.uid && db) {
@@ -221,9 +225,10 @@ export default function OwnerDashboardPage() {
             if (!yashExists || !priyaExists) {
                 hasAutoSeeded.current = true;
                 
+                // Add Yash Mahadik (Pending)
                 if (!yashExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: user.uid,
+                        studentUid: `student-${user.uid}`, // Demo student UID linked to owner session
                         studentName: "Yash Mahadik",
                         ownerUid: user.uid,
                         hostelId: 2,
@@ -243,9 +248,10 @@ export default function OwnerDashboardPage() {
                     }).catch(() => {});
                 }
 
+                // Add Priya Sharma (Confirmed)
                 if (!priyaExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: user.uid,
+                        studentUid: `resident-${user.uid}`,
                         studentName: "Priya Sharma",
                         ownerUid: user.uid,
                         hostelId: 1,
@@ -279,10 +285,10 @@ export default function OwnerDashboardPage() {
             
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
                 <div className="xl:col-span-2 space-y-10">
-                    <Card className="shadow-2xl border-primary/5 overflow-hidden">
+                    <Card className="shadow-2xl border-primary/5 overflow-hidden rounded-3xl bg-card">
                         <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                <BarChart2 className="h-5 w-5" /> Occupancy Data
+                                <BarChart2 className="h-5 w-5" /> Portfolio Insights
                             </CardTitle>
                             <TrendingUp className="text-green-500 h-5 w-5" />
                         </CardHeader>
@@ -305,29 +311,29 @@ export default function OwnerDashboardPage() {
                                     <CartesianGrid vertical={false} opacity={0.05}/>
                                     <XAxis dataKey="month" hide />
                                     <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-                                    <Area dataKey="occupancy" type="natural" fill="var(--color-occupancy)" fillOpacity={0.1} stroke="var(--color-occupancy)" strokeWidth={4} />
+                                    <Area dataKey="occupancy" type="natural" fill="hsl(var(--primary))" fillOpacity={0.1} stroke="hsl(var(--primary))" strokeWidth={4} />
                                 </AreaChart>
                             </ChartContainer>
                         </CardContent>
                     </Card>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                        <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden">
+                        <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden bg-card">
                             <CardHeader className="p-6 pb-2">
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                     <FileText className="h-5 w-5" /> Booking Requests
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">Review new student residency applications.</CardDescription>
+                                <CardDescription className="text-xs font-medium italic">Pending student applications for Vidarbha PG and others.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><BookingRequestsDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
 
-                        <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden">
+                        <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden bg-card">
                             <CardHeader className="p-6 pb-2">
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                     <UserCheck className="h-5 w-5" /> Resident Roster
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">Detailed occupancy and duration data.</CardDescription>
+                                <CardDescription className="text-xs font-medium italic">Detailed view of current tenants, move-in dates, and stay lengths.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><ResidentRosterDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -338,54 +344,31 @@ export default function OwnerDashboardPage() {
                     <Card className="bg-primary text-primary-foreground shadow-2xl overflow-hidden relative rounded-3xl">
                         <div className="absolute -top-10 -right-10 opacity-10"><DollarSign className="h-40 w-40" /></div>
                         <CardHeader className="p-8 pb-4">
-                            <p className="text-[10px] uppercase font-black tracking-widest opacity-60">Payout Wallet</p>
+                            <p className="text-[10px] uppercase font-black tracking-widest opacity-60">Revenue Wallet</p>
                             <CardTitle className="text-5xl font-headline font-black tracking-tighter mt-2">₹1,56,000</CardTitle>
                         </CardHeader>
                         <CardContent className="p-8 pt-0">
                             <div className="flex items-center gap-2 text-xs font-bold opacity-80 bg-white/10 w-fit px-3 py-1.5 rounded-full">
-                                <Clock className="h-3.5 w-3.5" /> Next Transfer: 05 Sep
+                                <Clock className="h-3.5 w-3.5" /> Next Settlement: 05 Sep
                             </div>
                         </CardContent>
                         <CardFooter className="flex flex-col gap-3 bg-black/10 p-8">
-                            <Button className="w-full h-12 bg-white text-primary hover:bg-white/90 font-black">Transfer Funds</Button>
-                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60">View Reports</Button>
+                            <Button className="w-full h-12 bg-white text-primary hover:bg-white/90 font-black">Transfer to Bank</Button>
+                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60">Download Statements</Button>
                         </CardFooter>
                     </Card>
                     
-                    <Card className="shadow-xl border-primary/5 rounded-3xl">
+                    <Card className="shadow-xl border-primary/5 rounded-3xl bg-card">
                         <CardHeader className="p-6 border-b bg-muted/5 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
                                 <MessageSquare className="h-4 w-4" /> Message Desk
                             </CardTitle>
-                            {inquiries && inquiries.length > 0 && <Badge variant="destructive" className="animate-pulse text-[8px] font-black h-4 px-1.5">LIVE</Badge>}
+                            <Badge variant="destructive" className="animate-pulse text-[8px] font-black h-4 px-1.5">LIVE</Badge>
                         </CardHeader>
-                        <CardContent className="p-0">
-                            {inquiriesLoading && <div className="flex justify-center py-16 opacity-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
-                            {!inquiriesLoading && (!inquiries || inquiries.length === 0) && (
-                                <div className="p-16 text-center">
-                                    <MessageSquare className="h-10 w-10 text-muted-foreground/10 mx-auto mb-3" />
-                                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">No recent inquiries</p>
-                                </div>
-                            )}
-                            <div className="divide-y divide-primary/5 max-h-[400px] overflow-y-auto">
-                                {inquiries?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((msg, i) => (
-                                    <div key={i} className="p-5 hover:bg-primary/[0.02] transition-colors">
-                                        <div className="flex gap-4">
-                                            <Avatar className="h-9 w-9 border shadow-sm"><AvatarFallback className="bg-primary/5 text-primary text-[10px] font-black">{msg.senderName[0]}</AvatarFallback></Avatar>
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex justify-between items-start mb-1">
-                                                    <p className="font-black text-xs truncate text-primary">{msg.senderName}</p>
-                                                    <p className="text-[8px] font-black text-muted-foreground uppercase">{new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-                                                </div>
-                                                <p className="text-[11px] text-muted-foreground line-clamp-2 bg-muted/30 p-3 rounded-2xl mt-2 italic border border-primary/5">"{msg.message}"</p>
-                                                <div className="flex gap-3 mt-4">
-                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 text-primary">Reply</Button>
-                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 text-muted-foreground">Archive</Button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
+                        <CardContent className="p-6 text-center">
+                            <div className="py-10 space-y-3">
+                                <MessageSquare className="h-10 w-10 text-muted-foreground/10 mx-auto" />
+                                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Inquiries from Yash Mahadik and others will appear here.</p>
                             </div>
                         </CardContent>
                     </Card>
