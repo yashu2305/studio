@@ -203,7 +203,7 @@ function TenantManagementDialog({ bookings, loading }: { bookings: Booking[] | n
             <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 overflow-hidden">
                 <DialogHeader className="p-6 pb-0">
                     <DialogTitle className="flex items-center gap-2 font-headline"><Users className="text-primary"/> Active Tenant Roster</DialogTitle>
-                    <DialogDescription>View move-in dates and stay duration for confirmed bookings.</DialogDescription>
+                    <DialogDescription>View names, move-in dates, and stay durations for confirmed tenants.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-6">
                     <div className="space-y-4">
@@ -251,15 +251,21 @@ export default function OwnerDashboardPage() {
     const { toast } = useToast();
     const [isGenerating, setIsGenerating] = React.useState(false);
 
-    // Fetch real-time data
+    // Fetch real-time data - Including demo-owner-id for the prototype/demo visibility
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        return query(collection(db, "inquiries"), where("ownerUid", "==", user.uid));
+        return query(
+            collection(db, "inquiries"), 
+            where("ownerUid", "in", [user.uid, "demo-owner-id"])
+        );
     }, [db, user]);
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        return query(collection(db, "bookings"), where("ownerUid", "==", user.uid));
+        return query(
+            collection(db, "bookings"), 
+            where("ownerUid", "in", [user.uid, "demo-owner-id"])
+        );
     }, [db, user]);
 
     const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
@@ -318,7 +324,7 @@ export default function OwnerDashboardPage() {
                 </div>
                 <Button variant="outline" className="group border-primary/20 hover:bg-primary/5" onClick={handleCreateTestActivity} disabled={isGenerating}>
                     {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-primary group-hover:animate-pulse" />}
-                    Simulate Student Activity
+                    Simulate Student Booking
                 </Button>
             </header>
             
@@ -407,7 +413,7 @@ export default function OwnerDashboardPage() {
                         <Card className="hover:border-primary/20 transition-all shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-lg font-headline"><Users className="text-primary h-5 w-5"/> Tenant Management</CardTitle>
-                                <CardDescription>Track confirmed tenants and move-in dates.</CardDescription>
+                                <CardDescription>Track confirmed names, dates, and stay periods.</CardDescription>
                             </CardHeader>
                             <CardFooter><TenantManagementDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
