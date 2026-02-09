@@ -127,7 +127,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                                 </CardContent>
                                 <CardFooter className="p-4 gap-3 bg-muted/10 border-t">
                                     <Button size="sm" variant="outline" className="flex-1 h-10 border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800 font-bold" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
-                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Deny</Button>
+                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-800 hover:text-white font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Deny</Button>
                                 </CardFooter>
                             </Card>
                         ))}
@@ -200,7 +200,7 @@ export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
     const { toast } = useToast();
-    const [simulating, setSimulating] = React.useState(false);
+    const hasAutoSeeded = React.useRef(false);
 
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
@@ -215,52 +215,43 @@ export default function OwnerDashboardPage() {
     const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
 
-    const handleSimulate = () => {
-        if (!user || !db) return;
-        setSimulating(true);
-        
-        // Simulating a specific user request: Yash Mahadik for Vidarbha PG
-        // To satisfy security rules 'studentUid' must match the creator's ID in most generated rules
-        const data = {
-            studentUid: String(user.uid), // Using current UID to satisfy creation rules
-            studentName: "Yash Mahadik",
-            ownerUid: String(user.uid),
-            hostelId: 2,
-            hostelName: "Vidarbha PG",
-            status: 'pending',
-            price: 12000,
-            moveInDate: "2024-09-15",
-            duration: "1 Year",
-            preferences: { 
-                cleanliness: "Very important", 
-                noiseLevel: "Moderate", 
-                studyHabits: "Regular", 
-                interests: "Cricket, Coding", 
-                sleepSchedule: "Night Owl" 
-            },
-            createdAt: new Date().toISOString(),
-        };
-
-        addDoc(collection(db, "bookings"), data)
-            .then(() => toast({ title: "Simulation Active", description: "Request from Yash Mahadik created!" }))
-            .catch(async (error) => {
-                const err = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: data });
-                errorEmitter.emit('permission-error', err);
-            })
-            .finally(() => setSimulating(false));
-    };
+    // Auto-seeding logic for Yash Mahadik
+    React.useEffect(() => {
+        if (!bookingsLoading && bookings && !hasAutoSeeded.current && user && db) {
+            const yashExists = bookings.some(b => b.studentName === "Yash Mahadik");
+            if (!yashExists) {
+                hasAutoSeeded.current = true;
+                const demoData = {
+                    studentUid: String(user.uid),
+                    studentName: "Yash Mahadik",
+                    ownerUid: String(user.uid),
+                    hostelId: 2,
+                    hostelName: "Vidarbha PG",
+                    status: 'pending',
+                    price: 12000,
+                    moveInDate: "2024-09-15",
+                    duration: "1 Year",
+                    preferences: { 
+                        cleanliness: "Very important", 
+                        noiseLevel: "Moderate", 
+                        studyHabits: "Regular", 
+                        interests: "Cricket, Coding", 
+                        sleepSchedule: "Night Owl" 
+                    },
+                    createdAt: new Date().toISOString(),
+                };
+                addDoc(collection(db, "bookings"), demoData).catch(() => {});
+            }
+        }
+    }, [bookings, bookingsLoading, user, db]);
 
     return (
         <div className="p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
-            <header className="mb-12 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
+            <header className="mb-12">
                 <div className="space-y-1">
                     <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Portfolio Control</h1>
                     <p className="text-muted-foreground text-sm font-medium">Real-time property management and resident oversight.</p>
                 </div>
-                <Button variant="outline" className="bg-background shadow-sm hover:border-primary/50 group h-11 px-6 font-bold" onClick={handleSimulate} disabled={simulating}>
-                    {simulating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-primary group-hover:animate-pulse" />}
-                    Simulate Booking: Yash Mahadik
-                </Button>
             </header>
             
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
