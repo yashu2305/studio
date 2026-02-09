@@ -224,22 +224,30 @@ export default function OwnerDashboardPage() {
         if (!user || !db) return;
         setSimulating(true);
         const testId = Math.random().toString(36).substr(2, 4);
+        
+        // Simulating specific user request: Yash Mahadik for Vidarbha PG
         const data = {
-            studentUid: "mock-uid-" + testId,
-            studentName: "Priya Sharma (Mock)",
+            studentUid: "yash-uid-" + testId,
+            studentName: "Yash Mahadik",
             ownerUid: String(user.uid),
-            hostelId: 1,
-            hostelName: "Vidarbha PG (Mock)",
+            hostelId: 2,
+            hostelName: "Vidarbha PG",
             status: 'pending',
-            price: 8500,
-            moveInDate: "2024-09-01",
+            price: 12000,
+            moveInDate: "2024-09-15",
             duration: "1 Year",
-            preferences: { cleanliness: "High", noiseLevel: "Quiet", studyHabits: "Strict", interests: "Coding", sleepSchedule: "Early" },
+            preferences: { 
+                cleanliness: "Very important", 
+                noiseLevel: "Moderate", 
+                studyHabits: "Regular", 
+                interests: "Cricket, Coding", 
+                sleepSchedule: "Night Owl" 
+            },
             createdAt: new Date().toISOString(),
         };
 
         addDoc(collection(db, "bookings"), data)
-            .then(() => toast({ title: "Simulation Triggered", description: "New request appearing live..." }))
+            .then(() => toast({ title: "Simulation Success", description: "Request from Yash Mahadik created!" }))
             .finally(() => setSimulating(false));
     };
 
@@ -252,7 +260,7 @@ export default function OwnerDashboardPage() {
                 </div>
                 <Button variant="outline" className="bg-background shadow-sm hover:border-primary/50 group h-11 px-6 font-bold" onClick={handleSimulate} disabled={simulating}>
                     {simulating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 text-primary group-hover:animate-pulse" />}
-                    Simulate Student Booking
+                    Simulate Booking: Yash Mahadik
                 </Button>
             </header>
             
