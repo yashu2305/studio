@@ -75,9 +75,9 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
             <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl">
                 <DialogHeader className="p-8 border-b bg-muted/5">
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
-                        <FileText className="h-6 w-6 text-primary" /> Pending Inquiries
+                        <FileText className="h-6 w-6 text-primary" /> Pending Requests
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Assess lifestyle compatibility before approval.</DialogDescription>
+                    <DialogDescription className="text-xs font-medium">Evaluate lifestyle compatibility for your properties.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8 bg-muted/[0.02]">
                     <div className="space-y-6">
@@ -85,7 +85,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                         {!loading && pending.length === 0 && (
                             <div className="text-center py-20 bg-background rounded-3xl border-2 border-dashed border-primary/5">
                                 <FileText className="mx-auto h-12 w-12 text-muted-foreground/10 mb-4" />
-                                <p className="text-sm font-bold text-muted-foreground tracking-tight">Queue is empty</p>
+                                <p className="text-sm font-bold text-muted-foreground tracking-tight">No pending requests</p>
                             </div>
                         )}
                         {pending.map((req) => (
@@ -100,24 +100,24 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">{req.hostelName}</p>
                                         </div>
                                     </div>
-                                    <Badge variant="secondary" className="text-[9px] font-black uppercase bg-white">Action Required</Badge>
+                                    <Badge variant="secondary" className="text-[9px] font-black uppercase bg-white">Pending</Badge>
                                 </CardHeader>
                                 <CardContent className="p-5 space-y-4">
                                     <div className="grid grid-cols-2 gap-6">
                                         <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Move-in Date</p>
-                                            <p className="text-sm font-bold">{req.moveInDate || 'TBD'}</p>
+                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Planned Move-in</p>
+                                            <p className="text-sm font-bold">{req.moveInDate}</p>
                                         </div>
                                         <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Stay Period</p>
+                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-tighter">Duration</p>
                                             <p className="text-sm font-bold">{req.duration}</p>
                                         </div>
                                     </div>
                                     {req.preferences && (
                                         <div className="p-3 bg-primary/[0.03] rounded-xl border border-primary/5 space-y-2">
-                                            <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-1">Lifestyle Profile</p>
+                                            <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-1">Student Lifestyle</p>
                                             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
-                                                <p><b className="text-muted-foreground">Cleanliness:</b> {req.preferences.cleanliness}</p>
+                                                <p><b className="text-muted-foreground">Clean:</b> {req.preferences.cleanliness}</p>
                                                 <p><b className="text-muted-foreground">Noise:</b> {req.preferences.noiseLevel}</p>
                                                 <p><b className="text-muted-foreground">Study:</b> {req.preferences.studyHabits}</p>
                                             </div>
@@ -126,7 +126,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                                 </CardContent>
                                 <CardFooter className="p-4 gap-3 bg-muted/10 border-t">
                                     <Button size="sm" variant="outline" className="flex-1 h-10 border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800 font-bold" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
-                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-800 hover:text-white font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Deny</Button>
+                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-800 hover:text-white font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Reject</Button>
                                 </CardFooter>
                             </Card>
                         ))}
@@ -152,7 +152,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
                         <UserCheck className="h-6 w-6 text-primary" /> Active Residents
                     </DialogTitle>
-                    <DialogDescription className="text-xs font-medium">Verified roster including stay details and check-in dates.</DialogDescription>
+                    <DialogDescription className="text-xs font-medium">Real-time occupancy and stay details.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8">
                     <div className="space-y-4">
@@ -160,7 +160,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                         {!loading && confirmed.length === 0 && (
                             <div className="text-center py-20 bg-background rounded-3xl border-2 border-dashed border-primary/5">
                                 <Users className="mx-auto h-12 w-12 text-muted-foreground/10 mb-4" />
-                                <p className="text-sm font-bold text-muted-foreground tracking-tight">Roster is empty</p>
+                                <p className="text-sm font-bold text-muted-foreground tracking-tight">Resident roster is empty</p>
                             </div>
                         )}
                         {confirmed.map((resident) => (
@@ -201,33 +201,31 @@ export default function OwnerDashboardPage() {
     const hasAutoSeeded = React.useRef(false);
 
     const bookingsQuery = useMemoFirebase(() => {
-        if (!db || !user) return null;
-        return query(collection(db, "bookings"), where("ownerUid", "==", String(user.uid)));
-    }, [db, user]);
+        if (!db || !user?.uid) return null;
+        return query(collection(db, "bookings"), where("ownerUid", "==", user.uid));
+    }, [db, user?.uid]);
 
     const inquiriesQuery = useMemoFirebase(() => {
-        if (!db || !user) return null;
-        return query(collection(db, "inquiries"), where("ownerUid", "==", String(user.uid)));
-    }, [db, user]);
+        if (!db || !user?.uid) return null;
+        return query(collection(db, "inquiries"), where("ownerUid", "==", user.uid));
+    }, [db, user?.uid]);
 
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
     const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
 
-    // Auto-seeding logic for Yash Mahadik (Pending) and Priya Sharma (Confirmed)
     React.useEffect(() => {
-        if (!bookingsLoading && bookings !== null && !hasAutoSeeded.current && user && db) {
+        if (!bookingsLoading && bookings !== null && !hasAutoSeeded.current && user?.uid && db) {
             const yashExists = bookings.some(b => b.studentName === "Yash Mahadik");
             const priyaExists = bookings.some(b => b.studentName === "Priya Sharma");
             
             if (!yashExists || !priyaExists) {
                 hasAutoSeeded.current = true;
                 
-                // Add Yash Mahadik (Pending)
                 if (!yashExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: "demo-yash-uid",
+                        studentUid: user.uid,
                         studentName: "Yash Mahadik",
-                        ownerUid: String(user.uid),
+                        ownerUid: user.uid,
                         hostelId: 2,
                         hostelName: "Vidarbha PG",
                         status: 'pending',
@@ -238,19 +236,18 @@ export default function OwnerDashboardPage() {
                             cleanliness: "Very important", 
                             noiseLevel: "Moderate", 
                             studyHabits: "Regular", 
-                            interests: "Cricket, Coding", 
+                            interests: "Tech, Reading", 
                             sleepSchedule: "Night Owl" 
                         },
                         createdAt: new Date().toISOString(),
                     }).catch(() => {});
                 }
 
-                // Add Priya Sharma (Confirmed)
                 if (!priyaExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: "demo-priya-uid",
+                        studentUid: user.uid,
                         studentName: "Priya Sharma",
-                        ownerUid: String(user.uid),
+                        ownerUid: user.uid,
                         hostelId: 1,
                         hostelName: "Shanti Niketan",
                         status: 'confirmed',
@@ -261,22 +258,22 @@ export default function OwnerDashboardPage() {
                             cleanliness: "Somewhat important", 
                             noiseLevel: "Quiet", 
                             studyHabits: "Groups", 
-                            interests: "Gaming, Reading", 
-                            sleepSchedule: "Flexible" 
+                            interests: "Art, Travel", 
+                            sleepSchedule: "Early Bird" 
                         },
                         createdAt: new Date().toISOString(),
                     }).catch(() => {});
                 }
             }
         }
-    }, [bookings, bookingsLoading, user, db]);
+    }, [bookings, bookingsLoading, user?.uid, db]);
 
     return (
         <div className="p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
             <header className="mb-12">
                 <div className="space-y-1">
-                    <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Portfolio Control</h1>
-                    <p className="text-muted-foreground text-sm font-medium">Real-time property management and resident oversight.</p>
+                    <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Owner Control Hub</h1>
+                    <p className="text-muted-foreground text-sm font-medium">Real-time property oversight and resident tracking.</p>
                 </div>
             </header>
             
@@ -285,19 +282,19 @@ export default function OwnerDashboardPage() {
                     <Card className="shadow-2xl border-primary/5 overflow-hidden">
                         <CardHeader className="bg-muted/10 border-b p-6 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                <BarChart2 className="h-5 w-5" /> Portfolio Insights
+                                <BarChart2 className="h-5 w-5" /> Occupancy Data
                             </CardTitle>
                             <TrendingUp className="text-green-500 h-5 w-5" />
                         </CardHeader>
                         <CardContent className="p-8">
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
                                 {[
-                                    { label: "Residents", val: bookings?.filter(b => b.status === 'confirmed').length || 0, color: "text-foreground" },
+                                    { label: "Active Residents", val: bookings?.filter(b => b.status === 'confirmed').length || 0, color: "text-foreground" },
                                     { label: "New Requests", val: bookings?.filter(b => b.status === 'pending').length || 0, color: "text-primary" },
-                                    { label: "Est. Revenue", val: "₹1.5L", color: "text-foreground" },
-                                    { label: "Efficiency", val: "88%", color: "text-green-600" }
+                                    { label: "Monthly Income", val: "₹1.5L", color: "text-foreground" },
+                                    { label: "Portfolio Status", val: "Optimal", color: "text-green-600" }
                                 ].map((stat, i) => (
-                                    <div key={i} className="p-5 bg-muted/20 rounded-2xl border border-primary/5 hover:bg-muted/30 transition-colors">
+                                    <div key={i} className="p-5 bg-muted/20 rounded-2xl border border-primary/5">
                                         <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-1">{stat.label}</p>
                                         <p className={`text-2xl font-black ${stat.color}`}>{stat.val}</p>
                                     </div>
@@ -320,7 +317,7 @@ export default function OwnerDashboardPage() {
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                     <FileText className="h-5 w-5" /> Booking Requests
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">New applications for residency.</CardDescription>
+                                <CardDescription className="text-xs font-medium">Review new student residency applications.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><BookingRequestsDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -328,9 +325,9 @@ export default function OwnerDashboardPage() {
                         <Card className="shadow-lg border-primary/5 border-t-4 border-t-primary rounded-3xl overflow-hidden">
                             <CardHeader className="p-6 pb-2">
                                 <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                    <UserCheck className="h-5 w-5" /> Tenant Management
+                                    <UserCheck className="h-5 w-5" /> Resident Roster
                                 </CardTitle>
-                                <CardDescription className="text-xs font-medium">Confirmed resident data and durations.</CardDescription>
+                                <CardDescription className="text-xs font-medium">Detailed occupancy and duration data.</CardDescription>
                             </CardHeader>
                             <CardFooter className="p-6"><ResidentRosterDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
@@ -341,24 +338,24 @@ export default function OwnerDashboardPage() {
                     <Card className="bg-primary text-primary-foreground shadow-2xl overflow-hidden relative rounded-3xl">
                         <div className="absolute -top-10 -right-10 opacity-10"><DollarSign className="h-40 w-40" /></div>
                         <CardHeader className="p-8 pb-4">
-                            <p className="text-[10px] uppercase font-black tracking-widest opacity-60">Revenue Wallet</p>
+                            <p className="text-[10px] uppercase font-black tracking-widest opacity-60">Payout Wallet</p>
                             <CardTitle className="text-5xl font-headline font-black tracking-tighter mt-2">₹1,56,000</CardTitle>
                         </CardHeader>
                         <CardContent className="p-8 pt-0">
                             <div className="flex items-center gap-2 text-xs font-bold opacity-80 bg-white/10 w-fit px-3 py-1.5 rounded-full">
-                                <Clock className="h-3.5 w-3.5" /> Next Payout: 05 Sep
+                                <Clock className="h-3.5 w-3.5" /> Next Transfer: 05 Sep
                             </div>
                         </CardContent>
                         <CardFooter className="flex flex-col gap-3 bg-black/10 p-8">
-                            <Button className="w-full h-12 bg-white text-primary hover:bg-white/90 font-black shadow-lg">Request Transfer</Button>
-                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60 hover:text-white hover:bg-white/5 h-10">Statements</Button>
+                            <Button className="w-full h-12 bg-white text-primary hover:bg-white/90 font-black">Transfer Funds</Button>
+                            <Button variant="ghost" className="w-full text-[10px] uppercase font-black tracking-widest text-white/60">View Reports</Button>
                         </CardFooter>
                     </Card>
                     
                     <Card className="shadow-xl border-primary/5 rounded-3xl">
                         <CardHeader className="p-6 border-b bg-muted/5 flex flex-row items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
-                                <MessageSquare className="h-4 w-4" /> Student Messages
+                                <MessageSquare className="h-4 w-4" /> Message Desk
                             </CardTitle>
                             {inquiries && inquiries.length > 0 && <Badge variant="destructive" className="animate-pulse text-[8px] font-black h-4 px-1.5">LIVE</Badge>}
                         </CardHeader>
@@ -367,23 +364,23 @@ export default function OwnerDashboardPage() {
                             {!inquiriesLoading && (!inquiries || inquiries.length === 0) && (
                                 <div className="p-16 text-center">
                                     <MessageSquare className="h-10 w-10 text-muted-foreground/10 mx-auto mb-3" />
-                                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">No active messages</p>
+                                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">No recent inquiries</p>
                                 </div>
                             )}
-                            <div className="divide-y divide-primary/5 max-h-[400px] overflow-y-auto scrollbar-hide">
+                            <div className="divide-y divide-primary/5 max-h-[400px] overflow-y-auto">
                                 {inquiries?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((msg, i) => (
                                     <div key={i} className="p-5 hover:bg-primary/[0.02] transition-colors">
                                         <div className="flex gap-4">
-                                            <Avatar className="h-9 w-9 shrink-0 shadow-sm border"><AvatarFallback className="bg-primary/5 text-primary text-[10px] font-black">{msg.senderName[0]}</AvatarFallback></Avatar>
+                                            <Avatar className="h-9 w-9 border shadow-sm"><AvatarFallback className="bg-primary/5 text-primary text-[10px] font-black">{msg.senderName[0]}</AvatarFallback></Avatar>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex justify-between items-start mb-1">
-                                                    <p className="font-black text-xs truncate text-primary tracking-tight">{msg.senderName}</p>
+                                                    <p className="font-black text-xs truncate text-primary">{msg.senderName}</p>
                                                     <p className="text-[8px] font-black text-muted-foreground uppercase">{new Date(msg.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
                                                 </div>
-                                                <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed bg-muted/30 p-3 rounded-2xl mt-2 border border-primary/5 italic">"{msg.message}"</p>
+                                                <p className="text-[11px] text-muted-foreground line-clamp-2 bg-muted/30 p-3 rounded-2xl mt-2 italic border border-primary/5">"{msg.message}"</p>
                                                 <div className="flex gap-3 mt-4">
-                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 hover:bg-primary/5 text-primary tracking-widest">Reply</Button>
-                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 text-muted-foreground tracking-widest">Archive</Button>
+                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 text-primary">Reply</Button>
+                                                    <Button size="sm" variant="ghost" className="h-8 text-[10px] font-black uppercase flex-1 text-muted-foreground">Archive</Button>
                                                 </div>
                                             </div>
                                         </div>
