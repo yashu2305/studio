@@ -2,7 +2,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Clock, Download, Users, FileText, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck, Trash2 } from "lucide-react";
+import { BedDouble, BarChart2, MessageSquare, DollarSign, PlusCircle, Clock, Download, Users, FileText, BadgeCheck, Pencil, Eye, CheckCircle, XCircle, Loader2, Calendar, ClipboardCheck, Trash2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -33,7 +33,7 @@ import { Textarea } from "@/components/ui/textarea";
 import * as React from "react";
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, doc, updateDoc, deleteDoc } from "firebase/firestore"
+import { collection, query, where, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Inquiry, Booking } from "@/lib/types"
 import { useToast } from "@/hooks/use-toast"
@@ -70,6 +70,10 @@ const features = [
     { id: "verification", title: "Trust & Verification", icon: BadgeCheck, description: "Upload documents for verification." },
 ];
 
+function Star(props: any) {
+    return <BadgeCheck {...props} />
+}
+
 function InquiryReplyDialog({inquiry}: {inquiry: Inquiry}) {
     return (
         <Dialog>
@@ -99,7 +103,6 @@ function BookingRequestsDialog() {
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
-        // Simplified query to avoid index requirement for prototype
         return query(
             collection(db, "bookings"),
             where("ownerUid", "==", user.uid)
@@ -113,7 +116,7 @@ function BookingRequestsDialog() {
         const bookingRef = doc(db, "bookings", bookingId);
         updateDoc(bookingRef, { status: newStatus })
             .then(() => {
-                toast({ title: `Booking ${newStatus === 'confirmed' ? 'Confirmed' : 'Rejected'}`, description: `The student status has been updated.` });
+                toast({ title: `Booking ${newStatus === 'confirmed' ? 'Confirmed' : 'Rejected'}`, description: `The status has been updated successfully.` });
             })
             .catch(async () => {
                 const permissionError = new FirestorePermissionError({
@@ -130,7 +133,7 @@ function BookingRequestsDialog() {
         const bookingRef = doc(db, "bookings", bookingId);
         deleteDoc(bookingRef)
             .then(() => {
-                toast({ title: "Booking Removed", description: "The request has been deleted from your records." });
+                toast({ title: "Booking Removed", description: "The request has been deleted." });
             })
             .catch(async () => {
                 const permissionError = new FirestorePermissionError({
@@ -223,16 +226,11 @@ function BookingRequestsDialog() {
     )
 }
 
-function getFeatureComponent(feature: any) {
-    switch (feature.id) {
-        case 'bookings': return <BookingRequestsDialog />;
-        default: return <Button variant="secondary" className="w-full">Manage</Button>;
-    }
-}
-
 export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
+    const { toast } = useToast();
+    const [isGenerating, setIsGenerating] = React.useState(false);
 
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
@@ -242,23 +240,62 @@ export default function OwnerDashboardPage() {
         );
     }, [db, user]);
 
-    const bookingsCountQuery = useMemoFirebase(() => {
+    const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
         return query(
             collection(db, "bookings"),
-            where("ownerUid", "==", user.uid),
-            where("status", "==", "pending")
+            where("ownerUid", "==", user.uid)
         );
     }, [db, user]);
 
     const { data: realTimeInquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
-    const { data: pendingBookings } = useCollection<Booking>(bookingsCountQuery);
+    const { data: allBookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
+
+    const pendingBookings = React.useMemo(() => 
+        allBookings?.filter(b => b.status === 'pending') || [], 
+    [allBookings]);
+
+    const handleCreateTestBooking = () => {
+        if (!user || !db) return;
+        setIsGenerating(true);
+        const testBooking: Partial<Booking> = {
+            studentUid: "tester-student-id",
+            studentName: "Sneha (Test Student)",
+            ownerUid: user.uid,
+            hostelId: 1,
+            hostelName: "Vidarbha PG (Test)",
+            status: 'pending',
+            price: 12000,
+            moveInDate: "2024-09-01",
+            duration: "1 Year",
+            preferences: {
+                cleanliness: "Very important",
+                noiseLevel: "Quiet",
+                studyHabits: "Group study",
+                interests: "Reading, Music",
+                sleepSchedule: "Early bird"
+            },
+            createdAt: serverTimestamp(),
+        };
+
+        addDoc(collection(db, "bookings"), testBooking)
+            .then(() => {
+                toast({ title: "Test Request Created", description: "A mock booking has been added to your requests." });
+            })
+            .finally(() => setIsGenerating(false));
+    };
 
     return (
         <div className="p-6 md:p-8">
-            <header className="mb-8">
-                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Owner Dashboard</h1>
-                <p className="text-muted-foreground mt-2">Welcome back! Here's what's happening with your properties.</p>
+            <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Owner Dashboard</h1>
+                    <p className="text-muted-foreground mt-2">Welcome back! Here's what's happening with your properties.</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={handleCreateTestBooking} disabled={isGenerating}>
+                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    Generate Test Request
+                </Button>
             </header>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -298,14 +335,17 @@ export default function OwnerDashboardPage() {
                     {/* Pending Requests Highlight */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {features.map((feature) => (
-                            <Card key={feature.title} className={feature.id === 'bookings' && pendingBookings && pendingBookings.length > 0 ? "border-primary shadow-md ring-1 ring-primary/20" : ""}>
+                            <Card key={feature.title} className={feature.id === 'bookings' && pendingBookings.length > 0 ? "border-primary shadow-md ring-1 ring-primary/20" : ""}>
                                 <CardHeader>
                                     <CardTitle className="flex items-center justify-between text-lg font-headline">
                                         <div className="flex items-center gap-2">
-                                            <feature.icon className="text-primary h-5 w-5"/>
+                                            {feature.id === 'bookings' ? <FileText className="text-primary h-5 w-5"/> : 
+                                             feature.id === 'customers' ? <Users className="text-primary h-5 w-5"/> :
+                                             feature.id === 'reviews' ? <Star className="text-primary h-5 w-5"/> :
+                                             <BadgeCheck className="text-primary h-5 w-5"/>}
                                             {feature.title}
                                         </div>
-                                        {feature.id === 'bookings' && pendingBookings && pendingBookings.length > 0 && (
+                                        {feature.id === 'bookings' && pendingBookings.length > 0 && (
                                             <Badge variant="destructive">{pendingBookings.length} NEW</Badge>
                                         )}
                                     </CardTitle>
@@ -314,7 +354,7 @@ export default function OwnerDashboardPage() {
                                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                                 </CardContent>
                                 <CardFooter>
-                                    {getFeatureComponent(feature)}
+                                    {feature.id === 'bookings' ? <BookingRequestsDialog /> : <Button variant="secondary" className="w-full">Manage</Button>}
                                 </CardFooter>
                             </Card>
                         ))}

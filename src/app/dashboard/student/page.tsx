@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -141,7 +142,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                         width={placeholderImages.qrCode.width} 
                         height={placeholderImages.qrCode.height} 
                         alt={placeholderImages.qrCode.alt} 
-                        data-ai-hint="white background"
+                        data-ai-hint="qr code"
                     />
                 </div>
                 <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
@@ -243,6 +244,7 @@ export default function StudentDashboardPage() {
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
+    // Get the most recently created booking if the array isn't sorted by Firestore
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
@@ -296,7 +298,7 @@ export default function StudentDashboardPage() {
                                 <Separator/>
                                 <div>
                                      <p className="text-sm text-muted-foreground">Monthly Rent</p>
-                                     <p className="text-2xl font-bold font-headline text-primary">₹{booking.price.toLocaleString()}</p>
+                                     <p className="text-2xl font-bold font-headline text-primary">₹{booking.price?.toLocaleString() || 0}</p>
                                 </div>
                             </div>
                         ) : (

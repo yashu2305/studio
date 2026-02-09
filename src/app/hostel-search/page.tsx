@@ -356,10 +356,10 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-                <div className="sr-only">
+                <DialogHeader className="sr-only">
                     <DialogTitle>{isBookingMode ? "Book Your Stay" : hostel.name}</DialogTitle>
                     <DialogDescription>{isBookingMode ? `Complete the booking process for ${hostel.name}` : `Detailed information about ${hostel.name} student accommodation.`}</DialogDescription>
-                </div>
+                </DialogHeader>
                 <ScrollArea className="flex-1">
                     <div className="p-0">
                         <div className="relative group">
@@ -481,13 +481,14 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
       <CardHeader className="p-0 relative">
-        <Image
-          src={hostel.imageUrl}
-          alt={hostel.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover"
-        />
+        <div className="relative h-48 w-full">
+            <Image
+                src={hostel.imageUrl}
+                alt={hostel.name}
+                fill
+                className="object-cover"
+            />
+        </div>
         <Button
           size="icon"
           variant="secondary"
@@ -549,13 +550,12 @@ function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
       <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center">
+        <div className="w-full h-48 bg-muted flex items-center justify-center relative">
             <Image
                 src="https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Hostel"
                 alt={hostel.name || "Hostel image"}
-                width={400}
-                height={250}
-                className="w-full h-48 object-cover"
+                fill
+                className="object-cover"
             />
         </div>
       </CardHeader>
