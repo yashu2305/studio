@@ -188,7 +188,6 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
 
         addDoc(collection(db, "bookings"), bookingData)
             .then(() => {
-                // Update user profile role and preferences automatically
                 setDoc(doc(db, "users", user.uid), { 
                     preferences: formData.preferences, 
                     role: "student",

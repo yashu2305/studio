@@ -66,8 +66,6 @@ const listings = [
     { name: "Sadar Scholars Den", occupancy: "85%", revenue: 64000, status: "Active" },
 ];
 
-// --- Restored Dialog Components ---
-
 function TransferDialog() {
     return (
         <Dialog>
@@ -104,8 +102,6 @@ function StatementsDialog() {
         </Dialog>
     )
 }
-
-// --- Real-time Firestore Management Components ---
 
 function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | null, loading: boolean }) {
     const db = useFirestore();
@@ -203,7 +199,7 @@ function TenantManagementDialog({ bookings, loading }: { bookings: Booking[] | n
             <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 overflow-hidden">
                 <DialogHeader className="p-6 pb-0">
                     <DialogTitle className="flex items-center gap-2 font-headline"><Users className="text-primary"/> Active Tenant Roster</DialogTitle>
-                    <DialogDescription>View names, move-in dates, and stay durations for confirmed tenants.</DialogDescription>
+                    <DialogDescription>View confirmed student stays and move-in dates.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-6">
                     <div className="space-y-4">
@@ -236,14 +232,12 @@ function TenantManagementDialog({ bookings, loading }: { bookings: Booking[] | n
                     </div>
                 </ScrollArea>
                 <DialogFooter className="p-4 border-t bg-muted/20">
-                    <DialogClose asChild><Button variant="outline">Close Roster</Button></DialogClose>
+                    <DialogClose asChild><Button variant="outline">Close</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
     );
 }
-
-// --- Main Dashboard Page ---
 
 export default function OwnerDashboardPage() {
     const { user } = useUser();
@@ -251,12 +245,12 @@ export default function OwnerDashboardPage() {
     const { toast } = useToast();
     const [isGenerating, setIsGenerating] = React.useState(false);
 
-    // Fetch real-time data - Including demo-owner-id for the prototype/demo visibility
+    // Fetch real-time data bound strictly to the current user to satisfy security rules
     const inquiriesQuery = useMemoFirebase(() => {
         if (!db || !user) return null;
         return query(
             collection(db, "inquiries"), 
-            where("ownerUid", "in", [user.uid, "demo-owner-id"])
+            where("ownerUid", "==", user.uid)
         );
     }, [db, user]);
 
@@ -264,24 +258,23 @@ export default function OwnerDashboardPage() {
         if (!db || !user) return null;
         return query(
             collection(db, "bookings"), 
-            where("ownerUid", "in", [user.uid, "demo-owner-id"])
+            where("ownerUid", "==", user.uid)
         );
     }, [db, user]);
 
     const { data: inquiries, loading: inquiriesLoading } = useCollection<Inquiry>(inquiriesQuery);
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
 
-    // Simulation Tool
     const handleCreateTestActivity = () => {
         if (!user || !db) return;
         setIsGenerating(true);
         
         const testBooking: Partial<Booking> = {
             studentUid: "sim-student-" + Math.random().toString(36).substr(2, 5),
-            studentName: "Priya Sharma (Simulated)",
+            studentName: "Priya Sharma (Test)",
             ownerUid: user.uid,
             hostelId: 1,
-            hostelName: "Vidarbha PG",
+            hostelName: "Vidarbha PG (Simulated)",
             status: 'pending',
             price: 8500,
             moveInDate: "2024-09-15",
@@ -298,20 +291,19 @@ export default function OwnerDashboardPage() {
 
         const testInquiry: Partial<Inquiry> = {
             senderUid: "sim-student-msg",
-            senderName: "Rohan Patel (Simulated)",
+            senderName: "Rohan Patel (Test)",
             ownerUid: user.uid,
             hostelId: 2,
             hostelName: "Sadar Scholars Den",
-            message: "Is there any special student discount for full year payment?",
+            message: "Is there any student discount for a full year payment?",
             createdAt: serverTimestamp(),
         };
 
-        // Create both items
         Promise.all([
             addDoc(collection(db, "bookings"), testBooking),
             addDoc(collection(db, "inquiries"), testInquiry)
         ]).then(() => {
-            toast({ title: "Live Simulation Triggered", description: "Incoming booking and message generated!" });
+            toast({ title: "Simulation Triggered", description: "Incoming booking and message generated!" });
         }).finally(() => setIsGenerating(false));
     };
 
@@ -329,9 +321,7 @@ export default function OwnerDashboardPage() {
             </header>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Insights & Listings Column */}
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Performance Analytics */}
                     <Card className="border-primary/5 shadow-sm">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 font-headline"><BarChart2 className="text-primary h-5 w-5"/> Performance Insights</CardTitle>
@@ -362,12 +352,9 @@ export default function OwnerDashboardPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Listings Quick View */}
                     <Card className="border-primary/5 shadow-sm overflow-hidden">
                         <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/30 p-4">
-                            <div className="space-y-0.5">
-                                <CardTitle className="flex items-center gap-2 font-headline text-lg"><BedDouble className="text-primary h-5 w-5"/> My Listings</CardTitle>
-                            </div>
+                            <CardTitle className="flex items-center gap-2 font-headline text-lg"><BedDouble className="text-primary h-5 w-5"/> My Listings</CardTitle>
                             <Button size="sm" variant="ghost" className="h-8 text-xs font-bold text-primary hover:bg-primary/5"><PlusCircle className="mr-2 h-3.5 w-3.5"/>Add Property</Button>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -395,14 +382,13 @@ export default function OwnerDashboardPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Management Actions */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Card className="hover:border-primary/20 transition-all shadow-sm group">
                             <CardHeader>
                                 <div className="flex items-center justify-between">
                                     <CardTitle className="flex items-center gap-2 text-lg font-headline"><FileText className="text-primary h-5 w-5"/> Booking Requests</CardTitle>
                                     {bookings?.some(b => b.status === 'pending') && (
-                                        <Badge variant="destructive" className="animate-pulse shadow-sm shadow-destructive/20">NEW</Badge>
+                                        <Badge variant="destructive" className="animate-pulse">NEW</Badge>
                                     )}
                                 </div>
                                 <CardDescription>Screen and approve student stay requests.</CardDescription>
@@ -413,16 +399,14 @@ export default function OwnerDashboardPage() {
                         <Card className="hover:border-primary/20 transition-all shadow-sm">
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-lg font-headline"><Users className="text-primary h-5 w-5"/> Tenant Management</CardTitle>
-                                <CardDescription>Track confirmed names, dates, and stay periods.</CardDescription>
+                                <CardDescription>Track names and stay periods for confirmed students.</CardDescription>
                             </CardHeader>
                             <CardFooter><TenantManagementDialog bookings={bookings} loading={bookingsLoading} /></CardFooter>
                         </Card>
                     </div>
                 </div>
 
-                {/* Financials & Live Inquiries Column */}
                 <div className="space-y-8">
-                    {/* Payments Summary */}
                     <Card className="border-primary/10 shadow-md bg-gradient-to-br from-card to-muted/30 relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-5"><DollarSign className="h-20 w-20" /></div>
                         <CardHeader>
@@ -435,11 +419,11 @@ export default function OwnerDashboardPage() {
                            </div>
                            <div className="space-y-3 px-1">
                                 <div className="flex justify-between items-center text-xs">
-                                    <span className="text-muted-foreground font-medium">Next Auto-Payout:</span>
-                                    <span className="font-bold border-b border-dotted border-primary/30">05 Sep 2024</span>
+                                    <span className="text-muted-foreground font-medium">Next Payout:</span>
+                                    <span className="font-bold">05 Sep 2024</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
-                                    <span className="text-muted-foreground font-medium">Last Month Earnings:</span>
+                                    <span className="text-muted-foreground font-medium">Last Month:</span>
                                     <span className="font-bold text-green-600">₹2,80,000</span>
                                 </div>
                            </div>
@@ -450,7 +434,6 @@ export default function OwnerDashboardPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Live Student Inquiries */}
                     <Card className="border-primary/5 shadow-sm">
                         <CardHeader className="border-b bg-muted/20 p-4">
                             <CardTitle className="flex items-center gap-2 font-headline text-base"><MessageSquare className="text-primary h-4 w-4"/> Student Messages</CardTitle>
@@ -460,10 +443,7 @@ export default function OwnerDashboardPage() {
                             {inquiriesLoading && <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
                             {!inquiriesLoading && inquiries?.length === 0 && (
                                 <div className="py-16 text-center px-4">
-                                    <div className="h-12 w-12 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-3">
-                                        <MessageSquare className="h-6 w-6 text-muted-foreground/30" />
-                                    </div>
-                                    <p className="text-[11px] text-muted-foreground font-medium">No messages yet. They will appear here in real-time.</p>
+                                    <p className="text-[11px] text-muted-foreground font-medium">No messages yet. Use the simulation tool to test.</p>
                                 </div>
                             )}
                             <div className="divide-y">
@@ -475,7 +455,7 @@ export default function OwnerDashboardPage() {
                                             </Avatar>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex justify-between items-center mb-1">
-                                                    <p className="font-bold text-xs truncate group-hover:text-primary transition-colors">{inquiry.senderName}</p>
+                                                    <p className="font-bold text-xs truncate">{inquiry.senderName}</p>
                                                     <span className="text-[9px] font-black text-green-500 uppercase tracking-tighter flex items-center gap-1"><span className="h-1.5 w-1.5 bg-green-500 rounded-full animate-pulse"/> Live</span>
                                                 </div>
                                                 <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed italic border-l-2 pl-2 border-primary/10">"{inquiry.message}"</p>
@@ -504,7 +484,7 @@ export default function OwnerDashboardPage() {
                             </div>
                         </CardContent>
                         <CardFooter className="p-3 border-t bg-muted/10">
-                            <Button variant="ghost" size="sm" className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:bg-transparent">View Full Message History</Button>
+                            <Button variant="ghost" size="sm" className="w-full text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary hover:bg-transparent">View Full History</Button>
                         </CardFooter>
                     </Card>
                 </div>
