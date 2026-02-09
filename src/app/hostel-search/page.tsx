@@ -118,7 +118,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
             toast({ title: "Message Sent!", description: `The owner of ${hostel.name} will be notified.` });
             setIsSending(false);
         })
-        .catch(async (error) => {
+        .catch(async () => {
             const permissionError = new FirestorePermissionError({
                 path: "inquiries",
                 operation: 'create',
@@ -219,17 +219,17 @@ function BookingForm({ hostel, onSuccess }: { hostel: Hostel, onSuccess: () => v
                 const userRef = doc(db, "users", user.uid);
                 setDoc(userRef, { 
                     preferences: formData.preferences,
-                    college: "VNIT", // Default for demo
+                    college: "VNIT",
                     role: "student"
                 }, { merge: true }).catch(() => {});
 
                 toast({ 
                     title: "Booking Request Sent!", 
-                    description: "Your preferences have been saved and the owner notified." 
+                    description: "Your request is now visible to the owner." 
                 });
                 onSuccess();
             })
-            .catch(async (error) => {
+            .catch(async () => {
                 const permissionError = new FirestorePermissionError({
                     path: "bookings",
                     operation: 'create',
@@ -359,10 +359,10 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 <Button size="sm">View Details</Button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-                <div className="sr-only">
+                <DialogHeader className="sr-only">
                     <DialogTitle>{hostel.name}</DialogTitle>
                     <DialogDescription>View detailed information and book {hostel.name}.</DialogDescription>
-                </div>
+                </DialogHeader>
                 <ScrollArea className="flex-1">
                     <div className="p-0">
                         <div className="relative group">
@@ -426,7 +426,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                             <Info className="h-5 w-5 text-primary" /> About this Property
                                         </h3>
                                         <p className="text-muted-foreground text-sm leading-relaxed">
-                                            {hostel.description || "A professional student living space designed for comfort and academic focus. Located centrally with easy commute options."}
+                                            {hostel.description || "A professional student living space designed for comfort and academic focus."}
                                         </p>
                                     </div>
 
@@ -437,27 +437,11 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                             </h3>
                                             <div className="flex flex-wrap gap-2">
                                                 {hostel.amenities.map(amenity => (
-                                                    <Badge key={amenity} variant="secondary" className="bg-muted text-foreground">
+                                                    <Badge key={amenity} variant="secondary">
                                                         {amenity}
                                                     </Badge>
                                                 ))}
                                             </div>
-                                        </div>
-                                    )}
-
-                                    {hostel.rules && (
-                                        <div className="space-y-3">
-                                            <h3 className="text-lg font-semibold flex items-center gap-2">
-                                                <XCircle className="h-5 w-5 text-destructive" /> Important Rules
-                                            </h3>
-                                            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground">
-                                                {hostel.rules.map(rule => (
-                                                    <li key={rule} className="flex items-center gap-2">
-                                                        <div className="h-1.5 w-1.5 rounded-full bg-destructive" />
-                                                        {rule}
-                                                    </li>
-                                                ))}
-                                            </ul>
                                         </div>
                                     )}
                                 </>
@@ -468,7 +452,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                 {!isBookingMode && (
                     <div className="p-4 border-t bg-card flex justify-between items-center">
                         <ContactOwnerDialog hostel={hostel} />
-                        <Button onClick={() => setIsBookingMode(true)} className="px-8 bg-primary hover:bg-primary/90 text-primary-foreground">
+                        <Button onClick={() => setIsBookingMode(true)} className="px-8">
                             Initiate Booking
                         </Button>
                     </div>
@@ -500,7 +484,6 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
               e.stopPropagation();
               setIsFavorited(!isFavorited);
           }}
-          aria-label="Save to favorites"
         >
           <Heart
             className={`w-4 h-4 transition-all ${
@@ -516,64 +499,19 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={hostel.rating} />
-          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700">
+          <Badge variant="outline" className="flex items-center gap-1 border-green-500 bg-green-50 text-green-700 text-[10px]">
             <Shield className="h-3 w-3" />
             {hostel.safetyScore}/10
           </Badge>
         </div>
-        <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-muted-foreground">{hostel.type}</span>
+        <div className="flex justify-between items-center text-xs">
+            <span className="font-medium text-muted-foreground">{hostel.type}</span>
             <span className="font-bold text-primary">₹{hostel.price}/mo</span>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between">
+      <CardFooter className="p-4 pt-0 flex justify-between gap-2">
         <ContactOwnerDialog hostel={hostel} />
         <HostelDetailsDialog hostel={hostel} />
-      </CardFooter>
-    </Card>
-  )
-}
-
-function GoogleHostelCard({ hostel }: { hostel: google.maps.places.PlaceResult }) {
-  const demoHostel: Hostel = {
-      id: 0,
-      name: hostel.name || "Unknown",
-      city: "Nagpur",
-      area: hostel.vicinity || "Nagpur",
-      price: 0,
-      rating: hostel.rating || 0,
-      gender: 'Co-ed',
-      imageUrl: "https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Hostel",
-      isFavorited: false,
-      safetyScore: hostel.rating ? hostel.rating * 2 : 0,
-      type: "Hostel",
-      ownerUid: "demo-owner-id"
-  }
-
-  return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
-      <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center relative">
-            <Image
-                src="https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Hostel"
-                alt={hostel.name || "Hostel image"}
-                fill
-                className="object-cover"
-            />
-        </div>
-      </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-headline mb-1">{hostel.name}</CardTitle>
-        <CardDescription className="flex items-center text-sm gap-1 mb-2">
-          <MapPin className="w-4 h-4" /> {hostel.vicinity}
-        </CardDescription>
-        <div className="flex justify-between items-center mb-4">
-          {hostel.rating && <StarRating rating={hostel.rating} />}
-        </div>
-      </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog hostel={demoHostel} />
-        <Button size="sm">View Details</Button>
       </CardFooter>
     </Card>
   )
@@ -583,19 +521,13 @@ const libraries: "places"[] = ["places"];
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [googleHostels, setGoogleHostels] = React.useState<google.maps.places.PlaceResult[]>([]);
   const [filteredLocalHostels, setFilteredLocalHostels] = React.useState<Hostel[]>(localHostels);
   const [map, setMap] = React.useState<google.maps.Map | null>(null);
   const [center] = React.useState({ lat: 21.1458, lng: 79.0882 });
   const [loading, setLoading] = React.useState(false);
   const [loadError, setLoadError] = React.useState<string | null>(null);
-  const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
 
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-
-  const onMapLoad = React.useCallback(function callback(map: google.maps.Map) {
-    setMap(map);
-  }, []);
 
   const performSearch = React.useCallback(() => {
     const lowerSearch = searchTerm.toLowerCase();
@@ -604,28 +536,7 @@ export default function HostelSearchPage() {
         h.area.toLowerCase().includes(lowerSearch)
     );
     setFilteredLocalHostels(filtered);
-
-    if (!map || !searchTerm) return;
-    setLoading(true);
-    
-    const request = {
-        query: `hostels in ${searchTerm} Nagpur`,
-        fields: ['name', 'geometry', 'rating', 'vicinity', 'photos', 'place_id'],
-    };
-
-    const service = new google.maps.places.PlacesService(map);
-    service.textSearch(request, (results, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-            setGoogleHostels(results);
-            if (results[0]?.geometry?.location) {
-                map.panTo(results[0].geometry.location);
-            }
-        } else {
-            setGoogleHostels([]);
-        }
-        setLoading(false);
-    });
-  }, [map, searchTerm]);
+  }, [searchTerm]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -658,7 +569,7 @@ export default function HostelSearchPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
               </div>
               <Button type="submit" disabled={loading} size="icon" className="h-10 w-10">
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
+                  <Search className="h-4 w-4"/>
               </Button>
             </form>
           </header>
@@ -667,7 +578,7 @@ export default function HostelSearchPage() {
             <section>
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xl font-headline font-semibold">Recommended Listings</h2>
-                    <Badge variant="secondary">Local Data</Badge>
+                    <Badge variant="secondary">Nagpur</Badge>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {filteredLocalHostels.map((hostel) => (
@@ -675,86 +586,28 @@ export default function HostelSearchPage() {
                     ))}
                 </div>
             </section>
-
-            <section className="pt-4 border-t">
-                <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-headline font-semibold">Nearby Places (Live)</h2>
-                    <Badge variant="outline">Google Maps</Badge>
-                </div>
-                
-                {loadError === "ProjectDeniedMapError" ? (
-                    <Alert className="bg-muted/50 border-dashed">
-                        <Info className="h-4 w-4" />
-                        <AlertTitle>Live Search Unavailable</AlertTitle>
-                        <AlertDescription className="text-xs mt-1">
-                            Live map search is currently disabled. Please use the recommended listings above.
-                        </AlertDescription>
-                    </Alert>
-                ) : loading ? (
-                    <div className="flex items-center justify-center py-10">
-                        <Loader2 className="h-10 w-10 text-primary animate-spin" />
-                    </div>
-                ) : googleHostels.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {googleHostels.map((hostel) => (
-                            <GoogleHostelCard key={hostel.place_id} hostel={hostel} />
-                        ))}
-                    </div>
-                ) : (
-                    <p className="text-sm text-muted-foreground text-center py-10 border rounded-lg border-dashed">
-                        No additional live results found for "{searchTerm}".
-                    </p>
-                )}
-            </section>
           </main>
         </div>
         
         <div className="hidden lg:block h-full w-full bg-muted/30 relative">
-            {(!apiKey || loadError === "ProjectDeniedMapError") && (
-                <div className="absolute inset-0 flex items-center justify-center bg-muted/50 backdrop-blur-sm z-10">
-                    <div className="max-w-md p-6 bg-background rounded-lg shadow-lg border text-center">
-                        <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-                        <h3 className="text-lg font-bold mb-2">Map Interface Disabled</h3>
-                        <p className="text-sm text-muted-foreground mb-4">
-                            Please check your README.md for instructions on enabling the Maps JavaScript API in your Google Cloud Project.
-                        </p>
-                        <Button variant="outline" onClick={() => window.location.reload()}>Retry Connection</Button>
-                    </div>
-                </div>
-            )}
-            {apiKey && (
+            {apiKey ? (
                 <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     center={center}
                     zoom={12}
-                    onLoad={onMapLoad}
+                    onLoad={setMap}
                     options={{
-                        styles: [
-                            { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
-                        ]
+                        styles: [{ "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }] }]
                     }}
-                >
-                    {googleHostels.map(place => (
-                        <Marker 
-                            key={place.place_id} 
-                            position={place.geometry!.location!}
-                            onClick={() => setSelectedPlace(place)}
-                        />
-                    ))}
-
-                    {selectedPlace && (
-                        <InfoWindow
-                            position={selectedPlace.geometry!.location!}
-                            onCloseClick={() => setSelectedPlace(null)}
-                        >
-                            <div className="p-2 min-w-[150px] text-foreground">
-                                <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
-                                <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
-                                {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
-                            </div>
-                        </InfoWindow>
-                    )}
-                </GoogleMap>
+                />
+            ) : (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted/50 p-8 text-center">
+                    <div className="max-w-md">
+                        <AlertTriangle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                        <h3 className="text-lg font-bold">Interactive Map Preview</h3>
+                        <p className="text-sm text-muted-foreground mt-2">Map view is currently restricted to local coordinates. Local search is fully functional.</p>
+                    </div>
+                </div>
             )}
         </div>
       </div>

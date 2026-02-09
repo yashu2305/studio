@@ -13,14 +13,8 @@ import {
     BarChart2,
     Sparkles,
     CreditCard,
-    Download,
     CalendarDays,
-    BookOpen,
-    ClipboardList,
     Building,
-    ExternalLink,
-    ShieldCheck,
-    HelpCircle,
     Loader2,
     Clock,
     CheckCircle2,
@@ -35,91 +29,36 @@ import {
     DialogTitle,
     DialogTrigger,
   } from "@/components/ui/dialog"
-import Image from "next/image";
-import { Separator } from "@/components/ui/separator";
-import {
-    ChartContainer,
-    ChartTooltip,
-    ChartTooltipContent,
-  } from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import Image from "next/image"
+import { Separator } from "@/components/ui/separator"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, limit } from "firebase/firestore"
+import { collection, query, where } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Booking } from "@/lib/types"
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge"
 
 const dashboardFeatures = [
     {
         id: 'recommendations',
-        title: "Smart Recommendations",
-        description: "AI-powered suggestions to improve your stay.",
+        title: "AI Suggestions",
+        description: "Powered by your profile matching results.",
         icon: Sparkles,
-        dialogContent: {
-            title: "AI-Powered Suggestions",
-            description: "Our AI has analyzed your profile and local data to provide these recommendations.",
-            details: [
-                "Based on your meal ratings, 'Saoji Express' offers similar cuisine and is highly rated by other VNIT students.",
-                "Priya Sharma and Rohan Patel are looking for a roommate in your area and share your cleanliness and study habits.",
-                "Many students who like Shanti Niketan also favor 'Orange City Living' for its larger rooms. It's only 1km away."
-            ],
-        },
         action: "Explore Suggestions"
     },
     {
         id: 'roommate',
-        title: "Roommate Compatibility",
-        description: "Check your compatibility score and connect with your roommate.",
+        title: "Roommate Match",
+        description: "Connect with students sharing your habits.",
         icon: Users,
-        dialogContent: {
-            title: "Your Roommate Match: Priya Sharma",
-            description: "You have a high compatibility score based on your questionnaire.",
-            details: [
-                "Shared Interests: Reading, Gaming, Night Owl schedule.",
-                "Lifestyle Match: Both prefer a quiet and clean environment.",
-                "College: You are both attending VNIT.",
-                "You can message Priya to coordinate move-in details."
-            ],
-        },
-        action: "Message Priya"
+        action: "View Profile"
     },
     {
         id: 'analytics',
-        title: "Area Analytics",
-        description: "Get insights about your locality's safety, student density, and services.",
+        title: "Area Safety",
+        description: "Insights about your chosen locality.",
         icon: BarChart2,
-        action: "View Full Report"
-    },
-    {
-        id: 'community',
-        title: "Peer Community",
-        description: "Connect with peers, join forums, and get local help.",
-        icon: MessageCircle,
-        action: "Join Community"
-    },
-    {
-        id: 'docs',
-        title: "My Docs",
-        description: "Upload and manage your important documents securely.",
-        icon: FileText,
-        action: "Manage Documents"
-    },
-    {
-        id: 'alerts',
-        title: "Alerts & Reminders",
-        description: "Stay on top of important dates and tasks.",
-        icon: Bell,
-        dialogContent: {
-            title: "Your Alerts",
-            description: "All your important notifications and reminders are listed here.",
-            details: [
-                "CRITICAL: Rent payment of ₹8,500 is due in 5 days.",
-                "REMINDER: Your mess plan with Nagpur Tiffins expires on Aug 31st. Renew now to avoid interruption.",
-                "INFO: Your college orientation for VNIT starts in 3 days! Check the college portal for the schedule."
-            ],
-        },
-        action: "View All Alerts"
+        action: "Full Report"
     },
 ];
 
@@ -127,109 +66,30 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="w-full"><CreditCard className="mr-2"/>Pay ₹{amount}</Button>
+                <Button className="w-full"><CreditCard className="mr-2 h-4 w-4"/>Pay ₹{amount}</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription>
-                    Use your favorite payment app to scan the QR code and complete the payment.
+                    Scan the QR code to complete payment for your booking.
                 </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-4">
                     <Image 
                         src={placeholderImages.qrCode.src} 
-                        width={placeholderImages.qrCode.width} 
-                        height={placeholderImages.qrCode.height} 
-                        alt={placeholderImages.qrCode.alt} 
-                        data-ai-hint="qr code"
+                        width={250} 
+                        height={250} 
+                        alt="Payment QR"
                     />
                 </div>
-                <p className="text-center text-sm text-muted-foreground">Waiting for payment confirmation...</p>
+                <p className="text-center text-xs text-muted-foreground italic">Waiting for gateway confirmation...</p>
             </DialogContent>
         </Dialog>
     )
 }
 
-function MenuDialog() {
-    const demoMenu = {
-        Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
-        Tuesday: { Lunch: "Kadhi Pakoda, Rice", Dinner: "Aloo Gobi, Roti" },
-        Wednesday: { Lunch: "Chole Bhature", Dinner: "Mix Veg, Roti" },
-        Thursday: { Lunch: "Veg Pulao, Raita", Dinner: "Dal Makhani, Roti" },
-        Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
-        Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
-        Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
-    }
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full">View Weekly Menu</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><CalendarDays className="text-primary"/> Weekly Menu - Nagpur Tiffins</DialogTitle>
-                    <DialogDescription>
-                        Here's the meal plan for the upcoming week.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="mt-4 space-y-4">
-                    {Object.entries(demoMenu).map(([day, meals]) => (
-                        <div key={day}>
-                             <h4 className="font-semibold text-md mb-2">{day}</h4>
-                             <div className="grid grid-cols-2 gap-4 text-sm p-3 bg-muted/50 rounded-lg">
-                                <div>
-                                    <p className="font-medium">Lunch</p>
-                                    <p className="text-muted-foreground">{meals.Lunch}</p>
-                                </div>
-                                <div>
-                                    <p className="font-medium">Dinner</p>
-                                    <p className="text-muted-foreground">{meals.Dinner}</p>
-                                </div>
-                             </div>
-                        </div>
-                    ))}
-                </div>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
-function FeatureDialog({ feature, actionButton }: { feature: any, actionButton: React.ReactNode }) {
-    if (!feature.dialogContent) return <Button className="w-full">{feature.action}</Button>;
-
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                {actionButton}
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2"><feature.icon className="text-primary"/> {feature.dialogContent.title}</DialogTitle>
-                    <DialogDescription>{feature.dialogContent.description}</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-2 text-sm text-muted-foreground pt-4">
-                    {feature.dialogContent.details.map((detail: string, i: number) => (
-                        <p key={i} className="flex items-start">
-                            <span className="mr-2 mt-1">•</span>
-                            <span>{detail}</span>
-                        </p>
-                    ))}
-                </div>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function getFeatureComponent(feature: any) {
-    const actionButton = <Button className="w-full">{feature.action}</Button>;
-    switch (feature.id) {
-        default:
-            return <FeatureDialog feature={feature} actionButton={actionButton} />;
-    }
-}
-
-export default function StudentDashboardPage() {
+function StudentDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
 
@@ -237,136 +97,118 @@ export default function StudentDashboardPage() {
         if (!db || !user) return null;
         return query(
             collection(db, "bookings"),
-            where("studentUid", "==", user.uid),
-            limit(5)
+            where("studentUid", "==", user.uid)
         );
     }, [db, user]);
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
-    // Get the most recently created booking
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
+        // Sort by timestamp if available
         return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
     }, [latestBookings]);
 
-    const getStatusIcon = (status: string) => {
+    const getStatusUI = (status: string) => {
         switch (status) {
-            case 'confirmed': return <CheckCircle2 className="h-5 w-5 text-green-500" />;
-            case 'rejected': return <XCircle className="h-5 w-5 text-destructive" />;
-            default: return <Clock className="h-5 w-5 text-yellow-500" />;
+            case 'confirmed': 
+                return { icon: <CheckCircle2 className="h-5 w-5 text-green-500" />, badge: "Confirmed", variant: "default" as const };
+            case 'rejected': 
+                return { icon: <XCircle className="h-5 w-5 text-destructive" />, badge: "Rejected", variant: "destructive" as const };
+            default: 
+                return { icon: <Clock className="h-5 w-5 text-yellow-500" />, badge: "Pending Review", variant: "secondary" as const };
         }
     };
 
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8">
-                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Student Dashboard</h1>
-                <p className="text-muted-foreground mt-2">Welcome back! Here's everything you need for a seamless student life.</p>
+                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">My Student Home</h1>
+                <p className="text-muted-foreground mt-2">Track your relocation status and community updates.</p>
             </header>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                 {/* Real-time Accommodation Status */}
-                 <Card className="flex flex-col border-primary/20 shadow-md">
+                 {/* Accommodation Status */}
+                 <Card className="flex flex-col border-primary/20">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3">
                             <Home className="text-primary h-6 w-6"/> 
-                            <span className="font-headline">Accommodation Status</span>
+                            <span className="font-headline">Relocation Hub</span>
                         </CardTitle>
-                        <CardDescription>Your latest booking request and its status.</CardDescription>
+                        <CardDescription>Real-time status of your accommodation.</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-grow space-y-4">
+                    <CardContent className="flex-grow">
                         {loading ? (
                             <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
                         ) : booking ? (
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
                                     <div className="flex items-center gap-2">
-                                        {getStatusIcon(booking.status)}
-                                        <span className="font-semibold capitalize">{booking.status}</span>
+                                        {getStatusUI(booking.status).icon}
+                                        <span className="font-semibold text-sm">{getStatusUI(booking.status).badge}</span>
                                     </div>
-                                    <Badge variant={booking.status === 'confirmed' ? 'default' : 'secondary'}>
-                                        {booking.status === 'confirmed' ? 'Active' : 'Under Review'}
-                                    </Badge>
+                                    <Badge variant={getStatusUI(booking.status).variant} className="text-[10px]">LIVE</Badge>
                                 </div>
-                                <div className="space-y-2 text-sm text-muted-foreground">
-                                    <p className="flex justify-between"><span>Hostel:</span> <b className="text-foreground">{booking.hostelName}</b></p>
+                                <div className="space-y-2 text-xs text-muted-foreground">
+                                    <p className="flex justify-between"><span>Property:</span> <b className="text-foreground">{booking.hostelName}</b></p>
                                     <p className="flex justify-between"><span>Move-in:</span> <b className="text-foreground">{booking.moveInDate || 'TBD'}</b></p>
-                                    <p className="flex justify-between"><span>Duration:</span> <b className="text-foreground">{booking.duration}</b></p>
                                 </div>
                                 <Separator/>
                                 <div>
-                                     <p className="text-sm text-muted-foreground">Monthly Rent</p>
+                                     <p className="text-[10px] text-muted-foreground uppercase font-bold">Monthly Fee</p>
                                      <p className="text-2xl font-bold font-headline text-primary">₹{booking.price?.toLocaleString() || 0}</p>
                                 </div>
                             </div>
                         ) : (
-                            <div className="text-center py-8">
-                                <p className="text-sm text-muted-foreground mb-4">No active bookings found.</p>
+                            <div className="text-center py-8 border-2 border-dashed rounded-lg">
+                                <p className="text-xs text-muted-foreground mb-4">No active relocation found.</p>
                                 <Button asChild variant="outline" size="sm">
-                                    <a href="/hostel-search">Search Hostels</a>
+                                    <a href="/hostel-search">Browse Hostels</a>
                                 </Button>
                             </div>
                         )}
                     </CardContent>
                     {booking?.status === 'confirmed' && (
                         <CardFooter className="flex flex-col gap-2">
-                            <PaymentDialog title="Pay Hostel Fee" amount={booking.price} />
-                            <Button variant="secondary" className="w-full">Download Invoice</Button>
+                            <PaymentDialog title="Secure Your Spot" amount={booking.price} />
                         </CardFooter>
                     )}
                 </Card>
 
-                 {/* My Mess Subscription Card */}
+                 {/* My Mess Subscription */}
                  <Card className="flex flex-col">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-3">
                             <Utensils className="text-primary h-6 w-6"/> 
-                            <span className="font-headline">My Mess Plan</span>
+                            <span className="font-headline">Mess Service</span>
                         </CardTitle>
-                        <CardDescription>Manage your meal plan and view menus.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-4">
-                        <div className="space-y-2 text-sm text-muted-foreground">
-                             <p><b>Provider:</b> Nagpur Tiffins</p>
-                             <p><b>Plan:</b> Standard Veg Thali</p>
-                             <p><b>Valid Until:</b> 31 Aug 2024</p>
-                        </div>
-                         <Separator/>
-                        <div>
-                             <p className="text-sm text-muted-foreground">Next Bill Due: 01 Sep 2024</p>
-                             <p className="text-2xl font-bold font-headline">₹3,500</p>
+                        <div className="p-3 bg-muted/30 rounded-lg text-center">
+                             <p className="text-xs text-muted-foreground">Plan Status</p>
+                             <p className="text-lg font-bold">Nagpur Tiffins - Active</p>
                         </div>
                     </CardContent>
-                    <CardFooter className="flex flex-col gap-2">
-                        <PaymentDialog title="Pay Mess Fee" amount={3500} />
-                        <MenuDialog />
+                    <CardFooter>
+                        <Button variant="secondary" className="w-full">View Menu</Button>
                     </CardFooter>
                 </Card>
 
-                {dashboardFeatures.map((feature, index) => (
-                    <Card key={index} className="flex flex-col">
+                {dashboardFeatures.map((feature) => (
+                    <Card key={feature.id} className="flex flex-col">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3">
                                 <feature.icon className="text-primary h-6 w-6"/> 
                                 <span className="font-headline">{feature.title}</span>
                             </CardTitle>
-                            <CardDescription>{feature.description}</CardDescription>
+                            <CardDescription className="text-xs">{feature.description}</CardDescription>
                         </CardHeader>
-                        <CardContent className="flex-grow space-y-2 text-sm text-muted-foreground">
-                            {('dialogContent' in feature && feature.dialogContent.details ? feature.dialogContent.details : [
-                                "Detailed view available.",
-                                "Click below to explore."
-                            ]).slice(0, 2).map((detail: string, i: number) => (
-                                <p key={i} className="flex items-start">
-                                    <span className="mr-2 mt-1">•</span>
-                                    <span>{detail.split(':')[0]}</span>
-                                </p>
-                            ))}
+                        <CardContent className="flex-grow text-xs text-muted-foreground italic">
+                            Dynamic insights derived from your roommate preferences and search history.
                         </CardContent>
                         <CardFooter>
-                           {getFeatureComponent(feature)}
+                           <Button variant="outline" className="w-full">{feature.action}</Button>
                         </CardFooter>
                     </Card>
                 ))}
@@ -374,3 +216,5 @@ export default function StudentDashboardPage() {
         </div>
     );
 }
+
+export default StudentDashboardPage;
