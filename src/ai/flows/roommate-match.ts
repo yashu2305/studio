@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A roommate matching AI agent that matches real users.
+ * @fileOverview A robust roommate matching AI agent with programmatic fallback.
  *
  * - getRoommateMatches - A function that handles the roommate matching process.
  * - RoommateMatchInput - The input type for the getRoommateMatches function.
@@ -17,7 +17,7 @@ const PreferenceSchema = z.object({
   studyHabits: z.string(),
   interests: z.string(),
   sleepSchedule: z.string(),
-});
+}).passthrough(); // Allow extra fields to prevent validation crashes
 
 const CandidateProfileSchema = z.object({
   uid: z.string(),
@@ -52,6 +52,47 @@ const RoommateMatchOutputSchema = z.object({
 });
 export type RoommateMatchOutput = z.infer<typeof RoommateMatchOutputSchema>;
 
+/**
+ * Fallback algorithm if the AI is overloaded or fails.
+ * Calculates basic compatibility based on string matching and college.
+ */
+function calculateFallbackMatches(input: RoommateMatchInput): RoommateMatchOutput {
+    const matches = input.candidates.map(candidate => {
+        let score = 50; // Base score
+        
+        // College Match (Highest priority)
+        const collegeMatch = candidate.college?.toLowerCase() === input.userPreferences.college.toLowerCase();
+        if (collegeMatch) score += 30;
+
+        // Lifestyle Match (Basic string checking)
+        const categories = ['cleanliness', 'noiseLevel', 'studyHabits', 'sleepSchedule'] as const;
+        categories.forEach(cat => {
+            if (candidate.preferences[cat] === input.userPreferences[cat]) score += 5;
+        });
+
+        const cappedScore = Math.min(98, score); // Max 98 for fallback matches
+
+        return {
+            uid: candidate.uid,
+            name: candidate.name,
+            college: candidate.college,
+            cleanlinessCompatibility: candidate.preferences.cleanliness === input.userPreferences.cleanliness ? "High" : "Medium",
+            noiseLevelCompatibility: candidate.preferences.noiseLevel === input.userPreferences.noiseLevel ? "High" : "Medium",
+            studyHabitsCompatibility: candidate.preferences.studyHabits === input.userPreferences.studyHabits ? "High" : "Medium",
+            interestsCompatibility: "Medium",
+            sleepScheduleCompatibility: candidate.preferences.sleepSchedule === input.userPreferences.sleepSchedule ? "High" : "Medium",
+            overallScore: cappedScore,
+            additionalNotes: collegeMatch 
+                ? `Strong match! Both of you attend ${candidate.college} and have similar lifestyle values.`
+                : `Great match based on lifestyle alignment and shared interests.`
+        };
+    });
+
+    return { 
+        matches: matches.sort((a, b) => b.overallScore - a.overallScore).slice(0, 3) 
+    };
+}
+
 export async function getRoommateMatches(input: RoommateMatchInput): Promise<RoommateMatchOutput> {
   return roommateMatchFlow(input);
 }
@@ -62,34 +103,27 @@ const prompt = ai.definePrompt({
   output: {schema: RoommateMatchOutputSchema},
   prompt: `You are a high-performance AI roommate matching engine. 
   
-  Your mission: Analyze the 'userPreferences' of a target student and compare them against a list of 'candidates' who are real students in Nagpur.
-  
   Target User Profile:
   - College: {{{userPreferences.college}}}
   - Cleanliness: {{{userPreferences.cleanliness}}}
-  - Preferred Noise: {{{userPreferences.noiseLevel}}}
-  - Study Habits: {{{userPreferences.studyHabits}}}
-  - Interests: {{{userPreferences.interests}}}
-  - Sleep Schedule: {{{userPreferences.sleepSchedule}}}
+  - Noise: {{{userPreferences.noiseLevel}}}
+  - Study: {{{userPreferences.studyHabits}}}
+  - Sleep: {{{userPreferences.sleepSchedule}}}
 
   Available Candidates:
   {{#each candidates}}
   - Candidate: {{{name}}} (UID: {{{uid}}})
     College: {{{college}}}
     Lifestyle: [Clean: {{{preferences.cleanliness}}}, Noise: {{{preferences.noiseLevel}}}, Study: {{{preferences.studyHabits}}}, Sleep: {{{preferences.sleepSchedule}}}]
-    Interests: {{{preferences.interests}}}
   {{/each}}
 
   Instructions:
-  1. Carefully evaluate all candidates. You MUST return matches if candidates are provided.
-  2. Prioritize candidates from the SAME COLLEGE ({{{userPreferences.college}}}).
-  3. Calculate compatibility levels (High/Medium/Low) for every category.
-  4. Provide a 'Match Score' (overallScore) from 0-100 based on total alignment.
-  5. Write a creative 'additionalNote' explaining why they match (e.g., "Both share an interest in {{{userPreferences.interests}}} and have strict study schedules").
-  6. Return up to 3 best matches. If only 3 candidates are provided, return all 3 ranked.
+  1. Return up to 3 best matches.
+  2. Prioritize candidates from {{{userPreferences.college}}}.
+  3. Calculate compatibility (High/Medium/Low) and an overallScore (0-100).
+  4. provide a creative 'additionalNote' for why they match.
 
-  Return results strictly in valid JSON format:
-  {{outputSchema}}`,
+  Return strictly valid JSON.`,
 });
 
 const roommateMatchFlow = ai.defineFlow(
@@ -99,18 +133,21 @@ const roommateMatchFlow = ai.defineFlow(
     outputSchema: RoommateMatchOutputSchema,
   },
   async input => {
-    // Basic validation to prevent unnecessary LLM calls
     if (!input.candidates || input.candidates.length === 0) {
         return { matches: [] };
     }
     
     try {
         const {output} = await prompt(input);
-        return output || { matches: [] };
+        if (output && output.matches && output.matches.length > 0) {
+            return output;
+        }
+        // If AI returns empty or invalid, use fallback
+        return calculateFallbackMatches(input);
     } catch (error) {
-        console.error("Genkit Flow Error:", error);
-        // Fallback to avoid breaking the UI
-        return { matches: [] };
+        console.warn("AI Engine Overloaded - Using Heuristic Matcher Fallback", error);
+        // Guaranteed return even if AI fails completely
+        return calculateFallbackMatches(input);
     }
   }
 );

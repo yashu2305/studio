@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, Users, Sparkles, Check, School, Activity, Info, Heart, SearchX } from "lucide-react";
+import { Loader2, Users, Sparkles, Check, School, Activity, Heart, SearchX, RefreshCcw } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection } from "@/firebase"
@@ -40,7 +40,6 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
     return <Badge variant="outline" className={`text-[8px] font-black uppercase px-1.5 h-4 ${color}`}>{level}</Badge>
 }
 
-// Fallback pool to ensure matching works even before DB seeding finishes
 const FALLBACK_CANDIDATES = [
     {
         uid: "demo-priya",
@@ -96,7 +95,6 @@ export default function RoommateFinderPage() {
 
   const { data: allStudents, loading: usersLoading } = useCollection<any>(usersQuery);
 
-  // Auto-seed demo students if community is empty
   React.useEffect(() => {
     if (!usersLoading && allStudents !== null && db && user && !hasAutoSeeded.current) {
         const others = allStudents.filter((s: any) => s.id !== user.uid);
@@ -135,19 +133,24 @@ export default function RoommateFinderPage() {
             college: data.college 
         }, { merge: true });
 
-        // 2. Prepare Candidates (Use DB pool + Fallback to ensure results)
+        // 2. Prepare Candidates
         const dbCandidates = allStudents
             ? allStudents
                 .filter((s: any) => s.id !== user.uid && s.preferences)
                 .map((s: any) => ({
-                    uid: s.id,
-                    name: s.name || "Student",
-                    college: s.college || "Nagpur University",
-                    preferences: s.preferences
+                    uid: String(s.id),
+                    name: String(s.name || "Student"),
+                    college: String(s.college || "Nagpur University"),
+                    preferences: {
+                        cleanliness: String(s.preferences.cleanliness || "Somewhat important"),
+                        noiseLevel: String(s.preferences.noiseLevel || "Moderate"),
+                        studyHabits: String(s.preferences.studyHabits || "Regular study schedule"),
+                        interests: String(s.preferences.interests || "General"),
+                        sleepSchedule: String(s.preferences.sleepSchedule || "Flexible"),
+                    }
                 }))
             : [];
 
-        // Combine DB candidates with fallback to ensure the user ALWAYS gets a result for demo
         const uniqueIds = new Set(dbCandidates.map(c => c.uid));
         const finalCandidates = [...dbCandidates];
         
@@ -157,18 +160,30 @@ export default function RoommateFinderPage() {
             }
         });
 
-        // 3. Perform Matching
-        const result = await findRoommateMatches({ userPreferences: data, candidates: finalCandidates });
+        // 3. Perform Matching (Flow now has internal fallback)
+        const result = await findRoommateMatches({ 
+            userPreferences: {
+                ...data,
+                // Ensure strictly typed for AI schema
+                cleanliness: String(data.cleanliness),
+                noiseLevel: String(data.noiseLevel),
+                studyHabits: String(data.studyHabits),
+                interests: String(data.interests),
+                sleepSchedule: String(data.sleepSchedule),
+                college: String(data.college)
+            }, 
+            candidates: finalCandidates 
+        });
         
-        if (!result || result.matches.length === 0) {
+        if (!result || !result.matches || result.matches.length === 0) {
             setError("No compatible roommates found in the live pool. Try adjusting your preferences.");
         } else {
             setMatches(result);
             toast({ title: "Matching Complete", description: `Found ${result.matches.length} compatible partners.` });
         }
     } catch (e) {
-        console.error(e);
-        setError("The matching engine is temporarily overloaded. Please try again in a few seconds.");
+        console.error("Match Action Error:", e);
+        setError("Unable to process matches. Please try refreshing the page.");
     } finally {
         setIsLoading(false);
     }
@@ -191,7 +206,6 @@ export default function RoommateFinderPage() {
 
       <main className="flex-1 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
-            {/* Sidebar Form */}
             <aside className="lg:col-span-4 border-r bg-card/50 overflow-y-auto p-8">
                 <Card className="border-primary/5 shadow-xl rounded-3xl overflow-hidden bg-card">
                     <CardHeader className="bg-muted/5 border-b p-6">
@@ -277,7 +291,6 @@ export default function RoommateFinderPage() {
                 </Card>
             </aside>
 
-            {/* Main Content Area */}
             <section className="lg:col-span-8 overflow-y-auto p-8 sm:p-12">
                 <div className="max-w-3xl mx-auto space-y-8">
                     {isLoading && (
@@ -288,7 +301,7 @@ export default function RoommateFinderPage() {
                             </div>
                             <div className="space-y-2">
                                 <p className="text-xl font-black text-primary tracking-tight">AI Matching in Progress...</p>
-                                <p className="text-sm font-medium text-muted-foreground">Analyzing lifestyle compatibility and college data.</p>
+                                <p className="text-sm font-medium text-muted-foreground">Analyzing community pool and calculating compatibility.</p>
                             </div>
                         </div>
                     )}
@@ -297,7 +310,9 @@ export default function RoommateFinderPage() {
                         <div className="p-10 bg-destructive/5 border-2 border-dashed border-destructive/20 rounded-3xl text-center space-y-4">
                             <SearchX className="h-10 w-10 text-destructive mx-auto opacity-40" />
                             <p className="text-destructive font-black text-lg">{error}</p>
-                            <Button variant="outline" className="h-10 rounded-xl" onClick={() => window.location.reload()}>Refresh Engine</Button>
+                            <Button variant="outline" className="h-10 rounded-xl" onClick={() => window.location.reload()}>
+                                <RefreshCcw className="mr-2 h-4 w-4" /> Reset Engine
+                            </Button>
                         </div>
                     )}
 
@@ -312,7 +327,7 @@ export default function RoommateFinderPage() {
                     )}
 
                     {matches && matches.matches.length > 0 && (
-                        <div className="space-y-8">
+                        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                             <div className="flex items-center gap-3">
                                 <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                                 <h2 className="text-2xl font-headline font-black text-primary">Compatibility Results</h2>
@@ -365,7 +380,7 @@ export default function RoommateFinderPage() {
                                             <div className="p-5 bg-primary/[0.03] border border-primary/5 rounded-2xl relative">
                                                 <div className="absolute top-0 left-0 h-full w-1 bg-primary rounded-l-2xl" />
                                                 <p className="text-[10px] font-black uppercase text-primary tracking-widest mb-2 flex items-center gap-2">
-                                                    <Sparkles className="h-3 w-3" /> AI Insights
+                                                    <Sparkles className="h-3 w-3" /> Match Insights
                                                 </p>
                                                 <p className="text-xs font-medium text-muted-foreground leading-relaxed italic">"{match.additionalNotes}"</p>
                                             </div>
