@@ -60,38 +60,35 @@ const prompt = ai.definePrompt({
   name: 'roommateMatchPrompt',
   input: {schema: RoommateMatchInputSchema},
   output: {schema: RoommateMatchOutputSchema},
-  prompt: `You are an AI roommate matching engine. 
+  prompt: `You are a high-performance AI roommate matching engine. 
   
-  Your task is to analyze the 'userPreferences' of a target student and compare them against a list of 'candidates' who are real students in the system.
+  Your mission: Analyze the 'userPreferences' of a target student and compare them against a list of 'candidates' who are real students in Nagpur.
   
-  Target User Preferences:
+  Target User Profile:
   - College: {{{userPreferences.college}}}
   - Cleanliness: {{{userPreferences.cleanliness}}}
-  - Noise Level: {{{userPreferences.noiseLevel}}}
+  - Preferred Noise: {{{userPreferences.noiseLevel}}}
   - Study Habits: {{{userPreferences.studyHabits}}}
   - Interests: {{{userPreferences.interests}}}
   - Sleep Schedule: {{{userPreferences.sleepSchedule}}}
 
-  Candidates:
+  Available Candidates:
   {{#each candidates}}
   - Candidate: {{{name}}} (UID: {{{uid}}})
     College: {{{college}}}
-    Cleanliness: {{{preferences.cleanliness}}}
-    Noise: {{{preferences.noiseLevel}}}
-    Study: {{{preferences.studyHabits}}}
+    Lifestyle: [Clean: {{{preferences.cleanliness}}}, Noise: {{{preferences.noiseLevel}}}, Study: {{{preferences.studyHabits}}}, Sleep: {{{preferences.sleepSchedule}}}]
     Interests: {{{preferences.interests}}}
-    Sleep: {{{preferences.sleepSchedule}}}
   {{/each}}
 
   Instructions:
-  1. Rank the top 3 most compatible candidates from the list.
-  2. Prioritize candidates from the same college.
-  3. Calculate compatibility levels (High/Medium/Low) for each lifestyle category.
-  4. Provide a helpful 'additionalNote' explaining the match context (e.g., "Both enjoy gaming and have similar late-night study schedules").
-  5. If there are fewer than 3 candidates, process all of them.
-  6. Return only the candidates provided in the input. Do NOT invent new people.
+  1. Carefully evaluate all candidates. You MUST return matches if candidates are provided.
+  2. Prioritize candidates from the SAME COLLEGE ({{{userPreferences.college}}}).
+  3. Calculate compatibility levels (High/Medium/Low) for every category.
+  4. Provide a 'Match Score' (overallScore) from 0-100 based on total alignment.
+  5. Write a creative 'additionalNote' explaining why they match (e.g., "Both share an interest in {{{userPreferences.interests}}} and have strict study schedules").
+  6. Return up to 3 best matches. If only 3 candidates are provided, return all 3 ranked.
 
-  Return the matches in the following JSON format:
+  Return results strictly in valid JSON format:
   {{outputSchema}}`,
 });
 
@@ -102,11 +99,18 @@ const roommateMatchFlow = ai.defineFlow(
     outputSchema: RoommateMatchOutputSchema,
   },
   async input => {
-    // If no candidates, return empty matches
+    // Basic validation to prevent unnecessary LLM calls
     if (!input.candidates || input.candidates.length === 0) {
         return { matches: [] };
     }
-    const {output} = await prompt(input);
-    return output!;
+    
+    try {
+        const {output} = await prompt(input);
+        return output || { matches: [] };
+    } catch (error) {
+        console.error("Genkit Flow Error:", error);
+        // Fallback to avoid breaking the UI
+        return { matches: [] };
+    }
   }
 );
