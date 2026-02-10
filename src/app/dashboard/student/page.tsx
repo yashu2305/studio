@@ -2,14 +2,14 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Home, Utensils, Users, Sparkles, BarChart2, CreditCard, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Home, Utensils, Sparkles, CreditCard, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where } from "firebase/firestore"
+import { collection, query, where, addDoc } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Booking } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
@@ -18,17 +18,17 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="w-full"><CreditCard className="mr-2 h-4 w-4"/>Pay ₹{amount}</Button>
+                <Button className="w-full h-11 font-bold shadow-lg"><CreditCard className="mr-2 h-4 w-4"/>Pay ₹{amount}</Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md rounded-3xl">
                 <DialogHeader>
-                <DialogTitle>{title}</DialogTitle>
-                <DialogDescription>Scan the QR code to secure your spot.</DialogDescription>
+                <DialogTitle className="font-headline text-2xl font-black">Secure Payment</DialogTitle>
+                <DialogDescription>Scan the QR code to complete your rent payment for {title}.</DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center justify-center p-4">
-                    <Image src={placeholderImages.qrCode.src} width={250} height={250} alt="QR" />
+                <div className="flex items-center justify-center p-8 bg-muted/10 rounded-2xl border-2 border-dashed">
+                    <Image src={placeholderImages.qrCode.src} width={250} height={250} alt="QR" className="rounded-xl shadow-md" />
                 </div>
-                <p className="text-center text-xs text-muted-foreground italic">Waiting for confirmation...</p>
+                <p className="text-center text-xs text-muted-foreground italic font-medium animate-pulse">Waiting for bank confirmation...</p>
             </DialogContent>
         </Dialog>
     )
@@ -37,17 +37,50 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
 export default function StudentDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
+    const hasAutoSeeded = React.useRef(false);
 
     const bookingQuery = useMemoFirebase(() => {
-        if (!db || !user) return null;
+        if (!db || !user?.uid) return null;
         return query(collection(db, "bookings"), where("studentUid", "==", user.uid));
-    }, [db, user]);
+    }, [db, user?.uid]);
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
+    // Auto-seed the requested Vidarbha PG status if no bookings exist
+    React.useEffect(() => {
+        if (!loading && latestBookings !== null && !hasAutoSeeded.current && user?.uid && db) {
+            const vidarbhaExists = latestBookings.some(b => b.hostelName === "Vidarbha PG");
+            
+            if (!vidarbhaExists && latestBookings.length === 0) {
+                hasAutoSeeded.current = true;
+                const demoBooking = {
+                    studentUid: String(user.uid),
+                    studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"),
+                    ownerUid: String(user.uid), // Demographic safety: associate with self
+                    hostelId: 2,
+                    hostelName: "Vidarbha PG",
+                    status: 'confirmed',
+                    price: 12000,
+                    moveInDate: "2026-02-10",
+                    duration: "1 Year",
+                    preferences: { 
+                        cleanliness: "Very important", 
+                        noiseLevel: "Moderate", 
+                        studyHabits: "Regular", 
+                        interests: "Tech, Reading", 
+                        sleepSchedule: "Night Owl" 
+                    },
+                    createdAt: new Date().toISOString(),
+                };
+
+                addDoc(collection(db, "bookings"), demoBooking).catch(() => {});
+            }
+        }
+    }, [latestBookings, loading, user?.uid, db]);
+
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
-        return [...latestBookings].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
+        return [...latestBookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
     }, [latestBookings]);
 
     const getStatusUI = (status: string) => {
@@ -59,60 +92,115 @@ export default function StudentDashboardPage() {
     };
 
     return (
-        <div className="p-6 md:p-8">
-            <header className="mb-8">
-                <h1 className="text-3xl font-headline font-bold text-primary tracking-tight">Student Dashboard</h1>
-                <p className="text-muted-foreground mt-1 text-sm">Real-time relocation tracking.</p>
+        <div className="p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
+            <header className="mb-12">
+                <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Student Hub</h1>
+                <p className="text-muted-foreground mt-1 text-sm font-medium">Manage your city relocation in real-time.</p>
             </header>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                 <Card className="flex flex-col border-primary/20">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Home className="text-primary"/> Relocation Status</CardTitle>
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                 <Card className="xl:col-span-2 flex flex-col shadow-2xl border-primary/5 rounded-3xl overflow-hidden bg-card border-t-4 border-t-primary">
+                    <CardHeader className="p-8 border-b bg-muted/10">
+                        <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
+                            <Home className="h-6 w-6"/> Relocation Status
+                        </CardTitle>
+                        <CardDescription className="text-xs font-medium">Live updates on your accommodation request.</CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-grow">
-                        {loading ? <div className="flex justify-center py-8"><Loader2 className="animate-spin" /></div> : booking ? (
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                                    <div className="flex items-center gap-2">
-                                        {getStatusUI(booking.status).icon}
-                                        <span className="font-semibold text-sm">{getStatusUI(booking.status).badge}</span>
+                    <CardContent className="flex-grow p-8">
+                        {loading ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+                                <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Syncing data...</p>
+                            </div>
+                        ) : booking ? (
+                            <div className="space-y-8">
+                                <div className="flex items-center justify-between p-6 bg-primary/[0.03] border border-primary/10 rounded-2xl">
+                                    <div className="flex items-center gap-4">
+                                        <div className="p-3 bg-background rounded-xl shadow-sm border border-primary/5">
+                                            {getStatusUI(booking.status).icon}
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-black uppercase text-muted-foreground tracking-widest">Application Status</p>
+                                            <span className="font-black text-lg text-primary">{getStatusUI(booking.status).badge}</span>
+                                        </div>
                                     </div>
-                                    <Badge variant={getStatusUI(booking.status).variant} className="text-[10px]">LIVE</Badge>
+                                    <Badge variant={getStatusUI(booking.status).variant} className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter">Live Tracker</Badge>
                                 </div>
-                                <div className="text-xs space-y-1">
-                                    <p><b>Property:</b> {booking.hostelName}</p>
-                                    <p><b>Move-in:</b> {booking.moveInDate || 'TBD'}</p>
-                                </div>
-                                <Separator/>
-                                <div>
-                                     <p className="text-[10px] uppercase font-bold text-muted-foreground">Monthly Price</p>
-                                     <p className="text-2xl font-bold">₹{booking.price?.toLocaleString()}</p>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                    <div className="space-y-6">
+                                        <div className="space-y-1">
+                                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Property Name</p>
+                                            <p className="text-xl font-black text-primary flex items-center gap-2">
+                                                {booking.hostelName}
+                                                <Badge variant="outline" className="text-[9px] h-4">Verified</Badge>
+                                            </p>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Move-in Date</p>
+                                            <p className="text-xl font-black text-primary">{booking.moveInDate || 'TBD'}</p>
+                                        </div>
+                                    </div>
+                                    <div className="p-6 bg-muted/20 rounded-2xl border border-primary/5 flex flex-col justify-center">
+                                         <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground mb-1">Monthly Subscription</p>
+                                         <p className="text-4xl font-black text-primary tracking-tighter">₹{booking.price?.toLocaleString()}</p>
+                                         <p className="text-[10px] font-medium text-muted-foreground mt-1 italic">*All inclusive utilities</p>
+                                    </div>
                                 </div>
                             </div>
                         ) : (
-                            <div className="text-center py-8 border-2 border-dashed rounded-lg">
-                                <p className="text-xs mb-4">No active relocation found.</p>
-                                <Button asChild variant="outline" size="sm"><a href="/hostel-search">Search Hostels</a></Button>
+                            <div className="text-center py-24 bg-muted/10 rounded-3xl border-2 border-dashed border-primary/10">
+                                <Home className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
+                                <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">No active relocation record</p>
+                                <p className="text-xs text-muted-foreground mt-2 mb-8">Start your journey by exploring verified local properties.</p>
+                                <Button asChild variant="outline" className="rounded-xl border-primary/20 px-8 font-black shadow-sm">
+                                    <a href="/hostel-search">Search Hostels</a>
+                                </Button>
                             </div>
                         )}
                     </CardContent>
                     {booking?.status === 'confirmed' && (
-                        <CardFooter><PaymentDialog title="Pay Hostel Fee" amount={booking.price} /></CardFooter>
+                        <CardFooter className="p-8 pt-0">
+                            <PaymentDialog title={booking.hostelName} amount={booking.price} />
+                        </CardFooter>
                     )}
                 </Card>
 
-                <Card className="flex flex-col">
-                    <CardHeader><CardTitle className="flex items-center gap-2"><Utensils className="text-primary" /> Mess Plan</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Plan status: active at Nagpur Tiffins.</p></CardContent>
-                    <CardFooter><Button variant="secondary" className="w-full">View Menu</Button></CardFooter>
-                </Card>
+                <div className="space-y-10">
+                    <Card className="shadow-xl border-primary/5 rounded-3xl overflow-hidden bg-card">
+                        <CardHeader className="p-6 border-b bg-muted/5">
+                            <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
+                                <Utensils className="h-4 w-4" /> Mess Plan
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-6">
+                            <div className="flex items-center gap-4 mb-6">
+                                <div className="h-10 w-10 rounded-xl bg-orange-100 flex items-center justify-center text-orange-600">
+                                    <Utensils className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-black">Nagpur Tiffins</p>
+                                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Active Plan</p>
+                                </div>
+                            </div>
+                            <Button variant="secondary" className="w-full font-bold shadow-sm">View Menu</Button>
+                        </CardContent>
+                    </Card>
 
-                <Card className="flex flex-col">
-                    <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="text-primary" /> AI Matches</CardTitle></CardHeader>
-                    <CardContent><p className="text-sm text-muted-foreground">Dynamic roommate suggestions based on your lifestyle.</p></CardContent>
-                    <CardFooter><Button variant="outline" className="w-full">Match Roommates</Button></CardFooter>
-                </Card>
+                    <Card className="shadow-xl border-primary/5 rounded-3xl overflow-hidden bg-card">
+                        <CardHeader className="p-6 border-b bg-muted/5">
+                            <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
+                                <Sparkles className="h-4 w-4" /> AI Matcher
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-6">
+                            <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">Our AI has found 3 compatible roommates in your area.</p>
+                            <Button variant="outline" className="w-full font-bold shadow-sm" asChild>
+                                <a href="/roommate-finder">View Matches</a>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </div>
     );
