@@ -40,7 +40,6 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
     return <Badge variant="outline" className={`text-[8px] font-black uppercase px-1.5 h-4 ${color}`}>{level}</Badge>
 }
 
-// Updated candidates to match user's specific request
 const FALLBACK_CANDIDATES = [
     {
         uid: "demo-rohan",
