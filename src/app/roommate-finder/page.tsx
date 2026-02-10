@@ -56,25 +56,61 @@ const FALLBACK_CANDIDATES = [
     {
         uid: "demo-rohan",
         name: "Rohan Patel",
-        college: "Raisoni",
+        college: "Jhulelal Institute (JIT)",
         preferences: {
             cleanliness: "Somewhat important",
-            noiseLevel: "Social",
-            studyHabits: "Prefer to study in groups",
-            interests: "Gaming, Cricket, Coding",
+            noiseLevel: "Moderate",
+            studyHabits: "Regular study schedule",
+            interests: "Coding, Cricket, Tech",
             sleepSchedule: "Night owl"
         }
     },
     {
         uid: "demo-sneha",
         name: "Sneha Reddy",
-        college: "YCCE",
+        college: "G.H. Raisoni",
         preferences: {
             cleanliness: "Very important",
-            noiseLevel: "Moderate",
-            studyHabits: "Regular study schedule",
-            interests: "Cooking, Music, Travel",
+            noiseLevel: "Social",
+            studyHabits: "Prefer to study in groups",
+            interests: "Gaming, Music, Travel",
             sleepSchedule: "Flexible"
+        }
+    },
+    {
+        uid: "demo-amit",
+        name: "Amit Kumar",
+        college: "VNIT",
+        preferences: {
+            cleanliness: "Somewhat important",
+            noiseLevel: "Moderate",
+            studyHabits: "Study as needed",
+            interests: "Photography, Hiking",
+            sleepSchedule: "Flexible"
+        }
+    },
+    {
+        uid: "demo-ananya",
+        name: "Ananya Desai",
+        college: "G.H. Raisoni",
+        preferences: {
+            cleanliness: "Very important",
+            noiseLevel: "Quiet",
+            studyHabits: "Regular study schedule",
+            interests: "Baking, Literature",
+            sleepSchedule: "Early bird"
+        }
+    },
+    {
+        uid: "demo-vikram",
+        name: "Vikram Singh",
+        college: "Jhulelal Institute (JIT)",
+        preferences: {
+            cleanliness: "Not important",
+            noiseLevel: "Social",
+            studyHabits: "Prefer to study in groups",
+            interests: "Football, E-sports",
+            sleepSchedule: "Night owl"
         }
     }
 ];
@@ -151,6 +187,7 @@ export default function RoommateFinderPage() {
                 }))
             : [];
 
+        // Ensure we always have candidates for demonstration
         const uniqueIds = new Set(dbCandidates.map(c => c.uid));
         const finalCandidates = [...dbCandidates];
         
@@ -160,11 +197,10 @@ export default function RoommateFinderPage() {
             }
         });
 
-        // 3. Perform Matching (Flow now has internal fallback)
+        // 3. Perform Matching
         const result = await findRoommateMatches({ 
             userPreferences: {
                 ...data,
-                // Ensure strictly typed for AI schema
                 cleanliness: String(data.cleanliness),
                 noiseLevel: String(data.noiseLevel),
                 studyHabits: String(data.studyHabits),
@@ -199,7 +235,7 @@ export default function RoommateFinderPage() {
             <Badge variant="secondary" className="flex items-center gap-2 h-9 px-4 rounded-full border-primary/10">
                 <Activity className="h-3 w-3 text-green-500 animate-pulse" /> 
                 <span className="font-black text-[10px] uppercase tracking-widest">
-                    Community Active: {Math.max(3, allStudents?.filter((s: any) => s.preferences).length || 0)} Students
+                    Community Active: {Math.max(6, allStudents?.filter((s: any) => s.preferences).length || 0)} Students
                 </span>
             </Badge>
         </header>
@@ -223,9 +259,9 @@ export default function RoommateFinderPage() {
                                             <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="VNIT">VNIT Nagpur</SelectItem>
-                                                <SelectItem value="Raisoni">G.H. Raisoni</SelectItem>
-                                                <SelectItem value="YCCE">YCCE</SelectItem>
-                                                <SelectItem value="Jhulelal Institute">Jhulelal Institute (JIT)</SelectItem>
+                                                <SelectItem value="G.H. Raisoni">G.H. Raisoni</SelectItem>
+                                                <SelectItem value="Jhulelal Institute (JIT)">Jhulelal Institute (JIT)</SelectItem>
+                                                <SelectItem value="YCCE">YCCE Nagpur</SelectItem>
                                                 <SelectItem value="Other">Other / Nagpur University</SelectItem>
                                             </SelectContent>
                                         </Select>
@@ -300,8 +336,8 @@ export default function RoommateFinderPage() {
                                 <Sparkles className="h-8 w-8 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" />
                             </div>
                             <div className="space-y-2">
-                                <p className="text-xl font-black text-primary tracking-tight">AI Matching in Progress...</p>
-                                <p className="text-sm font-medium text-muted-foreground">Analyzing community pool and calculating compatibility.</p>
+                                <p className="text-xl font-black text-primary tracking-tight">Scanning Community...</p>
+                                <p className="text-sm font-medium text-muted-foreground">Finding compatible roommates from VNIT, GH Raisoni, and Jhulelal.</p>
                             </div>
                         </div>
                     )}
@@ -330,7 +366,7 @@ export default function RoommateFinderPage() {
                         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
                             <div className="flex items-center gap-3">
                                 <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                <h2 className="text-2xl font-headline font-black text-primary">Compatibility Results</h2>
+                                <h2 className="text-2xl font-headline font-black text-primary">Found {matches.matches.length} Compatibility Matches</h2>
                             </div>
                             <div className="space-y-6">
                                 {matches.matches.map((match, i) => (
@@ -358,7 +394,7 @@ export default function RoommateFinderPage() {
                                                     <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-black text-[9px] h-5 px-2">
                                                         <School className="h-3 w-3 mr-1" /> {match.college}
                                                     </Badge>
-                                                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Verified Student</span>
+                                                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Active Member</span>
                                                 </div>
                                             </div>
                                         </CardHeader>
@@ -380,7 +416,7 @@ export default function RoommateFinderPage() {
                                             <div className="p-5 bg-primary/[0.03] border border-primary/5 rounded-2xl relative">
                                                 <div className="absolute top-0 left-0 h-full w-1 bg-primary rounded-l-2xl" />
                                                 <p className="text-[10px] font-black uppercase text-primary tracking-widest mb-2 flex items-center gap-2">
-                                                    <Sparkles className="h-3 w-3" /> Match Insights
+                                                    <Sparkles className="h-3 w-3" /> AI Insight
                                                 </p>
                                                 <p className="text-xs font-medium text-muted-foreground leading-relaxed italic">"{match.additionalNotes}"</p>
                                             </div>
