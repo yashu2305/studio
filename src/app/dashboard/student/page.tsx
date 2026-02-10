@@ -57,26 +57,26 @@ function MenuDialog() {
                     <CalendarDays className="mr-2 h-4 w-4" /> Weekly Menu
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 overflow-hidden rounded-3xl">
-                <DialogHeader className="p-8 border-b bg-muted/10">
-                    <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
+            <DialogContent className="sm:max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-3xl mx-4">
+                <DialogHeader className="p-6 sm:p-8 border-b bg-muted/10">
+                    <DialogTitle className="flex items-center gap-3 font-headline text-xl sm:text-2xl font-black text-primary">
                         <Utensils className="h-6 w-6 text-primary"/> Nagpur Tiffins Menu
                     </DialogTitle>
                     <DialogDescription className="text-sm font-medium">Standard Veg Thali - Weekly Rotation</DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="flex-1 p-8">
-                    <div className="space-y-4">
+                <ScrollArea className="flex-1 p-6 sm:p-8">
+                    <div className="space-y-6">
                         {Object.entries(demoMenu).map(([day, meals]) => (
                             <div key={day} className="group">
                                  <h4 className="font-black text-[10px] uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
                                     <div className="h-1.5 w-1.5 rounded-full bg-primary" /> {day}
                                  </h4>
-                                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/20 border border-primary/5 rounded-2xl group-hover:bg-muted/30 transition-colors">
+                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-muted/20 border border-primary/5 rounded-2xl group-hover:bg-muted/30 transition-colors">
                                     <div>
                                         <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Lunch</p>
                                         <p className="text-sm font-bold text-primary">{meals.Lunch}</p>
                                     </div>
-                                    <div className="border-l border-primary/10 pl-4">
+                                    <div className="border-t sm:border-t-0 sm:border-l border-primary/10 pt-4 sm:pt-0 sm:pl-4">
                                         <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Dinner</p>
                                         <p className="text-sm font-bold text-primary">{meals.Dinner}</p>
                                     </div>
@@ -86,7 +86,7 @@ function MenuDialog() {
                     </div>
                 </ScrollArea>
                 <DialogFooter className="p-6 border-t bg-muted/5">
-                    <DialogClose asChild><Button variant="outline" className="font-black">Close Menu</Button></DialogClose>
+                    <DialogClose asChild><Button variant="outline" className="w-full sm:w-auto font-black">Close Menu</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -98,16 +98,16 @@ function MessDetailsDialog() {
         <Dialog>
             <DialogTrigger asChild>
                 <Button variant="outline" className="flex-1 font-black shadow-sm h-10 border-primary/10">
-                    <Info className="mr-2 h-4 w-4" /> View Details
+                    <Info className="mr-2 h-4 w-4" /> Details
                 </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl shadow-2xl">
+            <DialogContent className="rounded-3xl shadow-2xl mx-4">
                 <DialogHeader className="pb-4">
                     <DialogTitle className="font-headline text-2xl font-black text-primary">Mess Subscription</DialogTitle>
                     <DialogDescription>Overview of your active meal plan at Nagpur Tiffins.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-6 py-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="p-4 bg-muted/20 rounded-2xl border border-primary/5">
                             <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Starting Date</p>
                             <p className="font-bold text-primary">01 Aug 2024</p>
@@ -118,7 +118,7 @@ function MessDetailsDialog() {
                         </div>
                     </div>
 
-                    <div className="p-5 bg-primary/[0.03] border border-primary/10 rounded-2xl flex items-center justify-between">
+                    <div className="p-5 bg-primary/[0.03] border border-primary/10 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-green-100 rounded-full text-green-600">
                                 <Receipt className="h-5 w-5" />
@@ -138,11 +138,11 @@ function MessDetailsDialog() {
                         <div className="space-y-2">
                             <div className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-100 rounded-xl">
                                 <Clock className="h-4 w-4 text-yellow-600 shrink-0" />
-                                <p className="text-xs font-bold text-yellow-800 leading-tight">Plan Renewal due in 5 days. Secure your spot now!</p>
+                                <p className="text-xs font-bold text-yellow-800 leading-tight">Plan Renewal due in 5 days.</p>
                             </div>
                             <div className="flex items-center gap-3 p-3 bg-muted/10 border border-primary/5 rounded-xl">
                                 <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                                <p className="text-xs font-medium text-muted-foreground leading-tight">Rate Monday's special Rajma Chawal to earn Nest Points.</p>
+                                <p className="text-xs font-medium text-muted-foreground leading-tight">Rate Monday's special to earn Nest Points.</p>
                             </div>
                         </div>
                     </div>
@@ -161,7 +161,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
             <DialogTrigger asChild>
                 <Button className="w-full h-11 font-bold shadow-lg"><CreditCard className="mr-2 h-4 w-4"/>Pay Monthly Rent (₹{amount})</Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md rounded-3xl">
+            <DialogContent className="sm:max-w-md rounded-3xl mx-4">
                 <DialogHeader>
                 <DialogTitle className="font-headline text-2xl font-black text-primary">Secure Payment</DialogTitle>
                 <DialogDescription>Scan the UPI QR code to complete your payment for {title}.</DialogDescription>
@@ -169,7 +169,7 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
                 <div className="flex items-center justify-center p-8 bg-muted/10 rounded-2xl border-2 border-dashed border-primary/10">
                     <Image src={placeholderImages.qrCode.src} width={250} height={250} alt="QR" className="rounded-xl shadow-md" />
                 </div>
-                <p className="text-center text-xs text-muted-foreground italic font-medium animate-pulse">Encryption active. Waiting for bank confirmation...</p>
+                <p className="text-center text-xs text-muted-foreground italic font-medium animate-pulse">Encryption active. Waiting for confirmation...</p>
             </DialogContent>
         </Dialog>
     )
@@ -232,17 +232,17 @@ export default function StudentDashboardPage() {
     };
 
     return (
-        <div className="p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
-            <header className="mb-12">
+        <div className="p-4 sm:p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
+            <header className="mb-8 sm:mb-12">
                 <div className="space-y-1">
-                    <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Student Dashboard</h1>
+                    <h1 className="text-3xl sm:text-4xl font-headline font-black text-primary tracking-tight">Student Dashboard</h1>
                     <p className="text-muted-foreground text-sm font-medium">Tracking your transition to a new city.</p>
                 </div>
             </header>
             
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 sm:gap-10">
                  <Card className="xl:col-span-2 flex flex-col shadow-2xl border-primary/5 rounded-3xl overflow-hidden bg-card border-t-4 border-t-primary">
-                    <CardHeader className="p-8 border-b bg-muted/5 flex flex-row items-center justify-between">
+                    <CardHeader className="p-6 sm:p-8 border-b bg-muted/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                 <Home className="h-6 w-6"/> Relocation Tracker
@@ -251,7 +251,7 @@ export default function StudentDashboardPage() {
                         </div>
                         <Badge variant="outline" className="animate-pulse bg-green-50 text-green-700 border-green-200 text-[10px] font-black">ACTIVE</Badge>
                     </CardHeader>
-                    <CardContent className="flex-grow p-8">
+                    <CardContent className="flex-grow p-6 sm:p-8">
                         {loading ? (
                             <div className="flex flex-col items-center justify-center py-20 gap-4">
                                 <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
@@ -259,7 +259,7 @@ export default function StudentDashboardPage() {
                             </div>
                         ) : booking ? (
                             <div className="space-y-8">
-                                <div className="flex items-center justify-between p-6 bg-primary/[0.03] border border-primary/10 rounded-2xl">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 bg-primary/[0.03] border border-primary/10 rounded-2xl gap-4">
                                     <div className="flex items-center gap-4">
                                         <div className="p-3 bg-background rounded-xl shadow-sm border border-primary/5">
                                             {getStatusUI(booking.status).icon}
@@ -269,13 +269,13 @@ export default function StudentDashboardPage() {
                                             <span className="font-black text-xl text-primary">{getStatusUI(booking.status).badge}</span>
                                         </div>
                                     </div>
-                                    <div className="text-right">
+                                    <div className="sm:text-right">
                                         <p className="text-[9px] font-black text-muted-foreground uppercase mb-1">Stay Length</p>
                                         <Badge variant="secondary" className="px-3 py-1 font-black">{booking.duration}</Badge>
                                     </div>
                                 </div>
                                 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
                                     <div className="space-y-8">
                                         <div className="space-y-2">
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
@@ -296,7 +296,7 @@ export default function StudentDashboardPage() {
                                     </div>
                                     <div className="p-8 bg-muted/20 rounded-3xl border border-primary/5 flex flex-col justify-center text-center">
                                          <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground mb-2">Monthly Subscription</p>
-                                         <p className="text-5xl font-black text-primary tracking-tighter">₹{booking.price?.toLocaleString()}</p>
+                                         <p className="text-4xl sm:text-5xl font-black text-primary tracking-tighter">₹{booking.price?.toLocaleString()}</p>
                                          <div className="mt-4 space-y-1">
                                             <p className="text-[9px] font-bold text-muted-foreground uppercase">Includes: Wi-Fi, Water, Power</p>
                                             <p className="text-[10px] font-medium text-primary italic">No hidden charges</p>
@@ -305,24 +305,24 @@ export default function StudentDashboardPage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="text-center py-24 bg-muted/10 rounded-3xl border-2 border-dashed border-primary/10">
+                            <div className="text-center py-20 sm:py-24 bg-muted/10 rounded-3xl border-2 border-dashed border-primary/10">
                                 <Home className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
                                 <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">No Active Relocation</p>
                                 <p className="text-xs text-muted-foreground mt-2 mb-8">Ready to find your perfect student home?</p>
-                                <Button asChild variant="outline" className="rounded-xl border-primary/20 px-10 font-black shadow-sm h-12">
+                                <Button asChild variant="outline" className="rounded-xl border-primary/20 px-6 sm:px-10 font-black shadow-sm h-12">
                                     <a href="/hostel-search">Explore Verified Hostels</a>
                                 </Button>
                             </div>
                         )}
                     </CardContent>
                     {booking?.status === 'confirmed' && (
-                        <CardFooter className="p-8 pt-0">
+                        <CardFooter className="p-6 sm:p-8 pt-0">
                             <PaymentDialog title={booking.hostelName} amount={booking.price} />
                         </CardFooter>
                     )}
                 </Card>
 
-                <div className="space-y-10">
+                <div className="space-y-8 sm:space-y-10">
                     <Card className="shadow-xl border-primary/5 rounded-3xl overflow-hidden bg-card border-l-4 border-l-orange-400">
                         <CardHeader className="p-6 border-b bg-muted/5 flex items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
@@ -332,7 +332,7 @@ export default function StudentDashboardPage() {
                         </CardHeader>
                         <CardContent className="p-6">
                             <div className="flex items-center gap-4 mb-6">
-                                <div className="h-12 w-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600 shadow-inner">
+                                <div className="h-12 w-12 rounded-2xl bg-orange-100 flex items-center justify-center text-orange-600 shadow-inner shrink-0">
                                     <Utensils className="h-6 w-6" />
                                 </div>
                                 <div>
@@ -340,7 +340,7 @@ export default function StudentDashboardPage() {
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Standard Veg Thali</p>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col sm:flex-row gap-3">
                                 <MenuDialog />
                                 <MessDetailsDialog />
                             </div>
