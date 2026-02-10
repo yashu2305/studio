@@ -42,27 +42,15 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
 
 const FALLBACK_CANDIDATES = [
     {
-        uid: "demo-priya",
-        name: "Priya Sharma",
-        college: "VNIT",
-        preferences: {
-            cleanliness: "Very important",
-            noiseLevel: "Quiet",
-            studyHabits: "Regular study schedule",
-            interests: "Reading, Art, Yoga",
-            sleepSchedule: "Early bird"
-        }
-    },
-    {
         uid: "demo-rohan",
         name: "Rohan Patel",
         college: "Jhulelal Institute (JIT)",
         preferences: {
-            cleanliness: "Somewhat important",
+            cleanliness: "Very important",
             noiseLevel: "Moderate",
             studyHabits: "Regular study schedule",
-            interests: "Coding, Cricket, Tech",
-            sleepSchedule: "Night owl"
+            interests: "Gaming, Music, Reading",
+            sleepSchedule: "Flexible"
         }
     },
     {
@@ -72,9 +60,21 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Very important",
             noiseLevel: "Social",
-            studyHabits: "Prefer to study in groups",
-            interests: "Gaming, Music, Travel",
+            studyHabits: "Regular study schedule",
+            interests: "Gaming, Music, Reading",
             sleepSchedule: "Flexible"
+        }
+    },
+    {
+        uid: "demo-priya",
+        name: "Priya Sharma",
+        college: "VNIT",
+        preferences: {
+            cleanliness: "Very important",
+            noiseLevel: "Quiet",
+            studyHabits: "Regular study schedule",
+            interests: "Reading, Art, Yoga",
+            sleepSchedule: "Early bird"
         }
     },
     {
@@ -134,7 +134,7 @@ export default function RoommateFinderPage() {
   React.useEffect(() => {
     if (!usersLoading && allStudents !== null && db && user && !hasAutoSeeded.current) {
         const others = allStudents.filter((s: any) => s.id !== user.uid);
-        if (others.length === 0) {
+        if (others.length <= 1) { // Seed if empty or only current user
             hasAutoSeeded.current = true;
             FALLBACK_CANDIDATES.forEach(s => {
                 const { uid, ...data } = s;
@@ -147,7 +147,7 @@ export default function RoommateFinderPage() {
   const { control, handleSubmit } = useForm<QuestionnaireForm>({
     resolver: zodResolver(questionnaireSchema),
     defaultValues: { 
-        cleanliness: "Somewhat important", 
+        cleanliness: "Very important", 
         noiseLevel: "Moderate", 
         studyHabits: "Regular study schedule", 
         interests: "Gaming, Music, Reading", 
