@@ -2,9 +2,33 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Home, Utensils, Sparkles, CreditCard, Clock, CheckCircle2, XCircle, Loader2, MapPin, CalendarDays } from "lucide-react";
+import { 
+    Home, 
+    Utensils, 
+    Sparkles, 
+    CreditCard, 
+    Clock, 
+    CheckCircle2, 
+    XCircle, 
+    Loader2, 
+    MapPin, 
+    CalendarDays, 
+    Info, 
+    Bell, 
+    Receipt,
+    ChevronRight
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { 
+    Dialog, 
+    DialogContent, 
+    DialogDescription, 
+    DialogHeader, 
+    DialogTitle, 
+    DialogTrigger,
+    DialogFooter,
+    DialogClose
+} from "@/components/ui/dialog"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import placeholderImages from "@/app/lib/placeholder-images.json"
@@ -13,6 +37,123 @@ import { collection, query, where, addDoc } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { Booking } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
+import { ScrollArea } from "@/components/ui/scroll-area"
+
+const demoMenu = {
+    Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
+    Tuesday: { Lunch: "Kadhi Pakoda, Rice", Dinner: "Aloo Gobi, Roti" },
+    Wednesday: { Lunch: "Chole Bhature", Dinner: "Mix Veg, Roti" },
+    Thursday: { Lunch: "Veg Pulao, Raita", Dinner: "Dal Makhani, Roti" },
+    Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
+    Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
+    Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
+}
+
+function MenuDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="secondary" className="flex-1 font-black shadow-sm h-10">
+                    <CalendarDays className="mr-2 h-4 w-4" /> Weekly Menu
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col p-0 overflow-hidden rounded-3xl">
+                <DialogHeader className="p-8 border-b bg-muted/10">
+                    <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
+                        <Utensils className="h-6 w-6 text-primary"/> Nagpur Tiffins Menu
+                    </DialogTitle>
+                    <DialogDescription className="text-sm font-medium">Standard Veg Thali - Weekly Rotation</DialogDescription>
+                </DialogHeader>
+                <ScrollArea className="flex-1 p-8">
+                    <div className="space-y-4">
+                        {Object.entries(demoMenu).map(([day, meals]) => (
+                            <div key={day} className="group">
+                                 <h4 className="font-black text-[10px] uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
+                                    <div className="h-1.5 w-1.5 rounded-full bg-primary" /> {day}
+                                 </h4>
+                                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/20 border border-primary/5 rounded-2xl group-hover:bg-muted/30 transition-colors">
+                                    <div>
+                                        <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Lunch</p>
+                                        <p className="text-sm font-bold text-primary">{meals.Lunch}</p>
+                                    </div>
+                                    <div className="border-l border-primary/10 pl-4">
+                                        <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Dinner</p>
+                                        <p className="text-sm font-bold text-primary">{meals.Dinner}</p>
+                                    </div>
+                                 </div>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+                <DialogFooter className="p-6 border-t bg-muted/5">
+                    <DialogClose asChild><Button variant="outline" className="font-black">Close Menu</Button></DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function MessDetailsDialog() {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="outline" className="flex-1 font-black shadow-sm h-10 border-primary/10">
+                    <Info className="mr-2 h-4 w-4" /> View Details
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-3xl shadow-2xl">
+                <DialogHeader className="pb-4">
+                    <DialogTitle className="font-headline text-2xl font-black text-primary">Mess Subscription</DialogTitle>
+                    <DialogDescription>Overview of your active meal plan at Nagpur Tiffins.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-6 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="p-4 bg-muted/20 rounded-2xl border border-primary/5">
+                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Starting Date</p>
+                            <p className="font-bold text-primary">01 Aug 2024</p>
+                        </div>
+                        <div className="p-4 bg-muted/20 rounded-2xl border border-primary/5">
+                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Ending Date</p>
+                            <p className="font-bold text-primary">31 Aug 2024</p>
+                        </div>
+                    </div>
+
+                    <div className="p-5 bg-primary/[0.03] border border-primary/10 rounded-2xl flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-green-100 rounded-full text-green-600">
+                                <Receipt className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <p className="text-xs font-black text-primary">Payment Status</p>
+                                <p className="text-[10px] text-muted-foreground">ID: TXN-99281023</p>
+                            </div>
+                        </div>
+                        <Badge className="bg-green-600 font-black text-[10px]">PAID & VERIFIED</Badge>
+                    </div>
+
+                    <div className="space-y-3">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest flex items-center gap-2">
+                            <Bell className="h-3 w-3 text-primary" /> Upcoming Reminders
+                        </p>
+                        <div className="space-y-2">
+                            <div className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-100 rounded-xl">
+                                <Clock className="h-4 w-4 text-yellow-600 shrink-0" />
+                                <p className="text-xs font-bold text-yellow-800 leading-tight">Plan Renewal due in 5 days. Secure your spot now!</p>
+                            </div>
+                            <div className="flex items-center gap-3 p-3 bg-muted/10 border border-primary/5 rounded-xl">
+                                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                                <p className="text-xs font-medium text-muted-foreground leading-tight">Rate Monday's special Rajma Chawal to earn Nest Points.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button className="w-full h-11 font-black">Close Portal</Button></DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
@@ -46,7 +187,6 @@ export default function StudentDashboardPage() {
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
-    // Auto-seed the requested Vidarbha PG status if no bookings exist
     React.useEffect(() => {
         if (!loading && latestBookings !== null && !hasAutoSeeded.current && user?.uid && db) {
             const vidarbhaExists = latestBookings.some(b => b.hostelName === "Vidarbha PG");
@@ -56,12 +196,12 @@ export default function StudentDashboardPage() {
                 const demoBooking = {
                     studentUid: String(user.uid),
                     studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"),
-                    ownerUid: String(user.uid), // DEMO: Associated with self for testing visibility
+                    ownerUid: String(user.uid),
                     hostelId: 2,
                     hostelName: "Vidarbha PG",
                     status: 'confirmed',
                     price: 12000,
-                    moveInDate: "2026-02-10", // 10-02-2026
+                    moveInDate: "2026-02-10",
                     duration: "1 Year",
                     preferences: { 
                         cleanliness: "Very important", 
@@ -184,10 +324,11 @@ export default function StudentDashboardPage() {
 
                 <div className="space-y-10">
                     <Card className="shadow-xl border-primary/5 rounded-3xl overflow-hidden bg-card border-l-4 border-l-orange-400">
-                        <CardHeader className="p-6 border-b bg-muted/5">
+                        <CardHeader className="p-6 border-b bg-muted/5 flex items-center justify-between">
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary">
                                 <Utensils className="h-4 w-4" /> Active Mess Plan
                             </CardTitle>
+                            <Badge className="bg-orange-100 text-orange-700 hover:bg-orange-100 border-none font-black text-[8px] h-4">VEG</Badge>
                         </CardHeader>
                         <CardContent className="p-6">
                             <div className="flex items-center gap-4 mb-6">
@@ -199,7 +340,10 @@ export default function StudentDashboardPage() {
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Standard Veg Thali</p>
                                 </div>
                             </div>
-                            <Button variant="secondary" className="w-full font-black shadow-sm h-10">View Weekly Menu</Button>
+                            <div className="grid grid-cols-2 gap-3">
+                                <MenuDialog />
+                                <MessDetailsDialog />
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -211,8 +355,10 @@ export default function StudentDashboardPage() {
                         </CardHeader>
                         <CardContent className="p-6">
                             <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">Our AI found 3 compatible roommates at Vidarbha PG sharing your study habits.</p>
-                            <Button variant="outline" className="w-full font-black shadow-sm h-10 border-primary/20" asChild>
-                                <a href="/roommate-finder">View AI Matches</a>
+                            <Button variant="outline" className="w-full font-black shadow-sm h-10 border-primary/20 group" asChild>
+                                <a href="/roommate-finder">
+                                    View AI Matches <ChevronRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                                </a>
                             </Button>
                         </CardContent>
                     </Card>
