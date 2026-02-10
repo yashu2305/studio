@@ -46,6 +46,7 @@ export default function RoommateFinderPage() {
   const [matches, setMatches] = React.useState<RoommateMatchOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const hasAutoSeeded = React.useRef(false);
 
   const usersQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -54,7 +55,66 @@ export default function RoommateFinderPage() {
 
   const { data: allStudents, loading: usersLoading } = useCollection<any>(usersQuery);
 
-  const { control, handleSubmit, setValue } = useForm<QuestionnaireForm>({
+  // Auto-seed demo students if community is empty
+  React.useEffect(() => {
+    if (!usersLoading && allStudents !== null && db && user && !hasAutoSeeded.current) {
+        const others = allStudents.filter((s: any) => s.id !== user.uid);
+        if (others.length === 0) {
+            hasAutoSeeded.current = true;
+            const demoPool = [
+                {
+                    id: "demo-priya",
+                    name: "Priya Sharma",
+                    email: "priya.s@vnit.edu",
+                    role: "student",
+                    college: "VNIT",
+                    preferences: {
+                        cleanliness: "Very important",
+                        noiseLevel: "Quiet",
+                        studyHabits: "Regular study schedule",
+                        interests: "Reading, Art, Yoga",
+                        sleepSchedule: "Early bird"
+                    }
+                },
+                {
+                    id: "demo-rohan",
+                    name: "Rohan Patel",
+                    email: "rohan.p@raisoni.net",
+                    role: "student",
+                    college: "Raisoni",
+                    preferences: {
+                        cleanliness: "Somewhat important",
+                        noiseLevel: "Social",
+                        studyHabits: "Prefer to study in groups",
+                        interests: "Gaming, Cricket, Coding",
+                        sleepSchedule: "Night owl"
+                    }
+                },
+                {
+                    id: "demo-sneha",
+                    name: "Sneha Reddy",
+                    email: "sneha.r@ycce.edu",
+                    role: "student",
+                    college: "YCCE",
+                    preferences: {
+                        cleanliness: "Very important",
+                        noiseLevel: "Moderate",
+                        studyHabits: "Regular study schedule",
+                        interests: "Cooking, Music, Travel",
+                        sleepSchedule: "Flexible"
+                    }
+                }
+            ];
+
+            demoPool.forEach(s => {
+                const { id, ...data } = s;
+                setDoc(doc(db, "users", id), data).catch(() => {});
+            });
+        }
+    }
+  }, [allStudents, usersLoading, db, user]);
+
+  const { control, handleSubmit } = useForm<QuestionnaireForm>({
     resolver: zodResolver(questionnaireSchema),
     defaultValues: { 
         cleanliness: "Somewhat important", 
@@ -72,34 +132,34 @@ export default function RoommateFinderPage() {
     setError(null);
     setMatches(null);
 
-    // Save preferences to user profile
-    await setDoc(doc(db, "users", user.uid), { 
-        preferences: data,
-        college: data.college 
-    }, { merge: true });
-
-    const candidates = allStudents
-        .filter((s: any) => s.id !== user.uid && s.preferences)
-        .map((s: any) => ({
-            uid: s.id,
-            name: s.name || "Student",
-            college: s.college || "Nagpur University",
-            preferences: s.preferences
-        }));
-
-    if (candidates.length === 0) {
-        setError("No other live matches available in Nagpur yet. Try again later!");
-        setIsLoading(false);
-        return;
-    }
-
     try {
-      const result = await findRoommateMatches({ userPreferences: data, candidates });
-      setMatches(result);
+        // Save user preferences first
+        await setDoc(doc(db, "users", user.uid), { 
+            preferences: data,
+            college: data.college 
+        }, { merge: true });
+
+        const candidates = allStudents
+            .filter((s: any) => s.id !== user.uid && s.preferences)
+            .map((s: any) => ({
+                uid: s.id,
+                name: s.name || "Student",
+                college: s.college || "Nagpur University",
+                preferences: s.preferences
+            }));
+
+        if (candidates.length === 0) {
+            setError("No other live matches available in Nagpur yet. Try again later!");
+            setIsLoading(false);
+            return;
+        }
+
+        const result = await findRoommateMatches({ userPreferences: data, candidates });
+        setMatches(result);
     } catch (e) {
-      setError("Matching system is temporarily offline. Please try again.");
+        setError("The matching service encountered an error. Please try again.");
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
   };
 
