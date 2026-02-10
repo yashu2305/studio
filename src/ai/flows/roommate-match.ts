@@ -36,8 +36,8 @@ export type RoommateMatchInput = z.infer<typeof RoommateMatchInputSchema>;
 
 const MatchResultSchema = z.object({
   uid: z.string().describe('The unique ID of the matched user.'),
-  name: z.string(),
-  college: z.string().optional(),
+  name: z.string().describe('The FULL NAME of the student.'),
+  college: z.string().optional().describe('The college name.'),
   cleanlinessCompatibility: z.string().describe('High, Medium, or Low'),
   noiseLevelCompatibility: z.string().describe('High, Medium, or Low'),
   studyHabitsCompatibility: z.string().describe('High, Medium, or Low'),
@@ -72,6 +72,9 @@ function calculateFallbackMatches(input: RoommateMatchInput): RoommateMatchOutpu
         categories.forEach(cat => {
             if (candidate.preferences[cat] === input.userPreferences[cat]) score += 5;
         });
+
+        // 3. Interest Matching
+        if (candidate.preferences.interests.toLowerCase().includes(input.userPreferences.interests.toLowerCase())) score += 5;
 
         const cappedScore = Math.min(99, score);
 
@@ -109,22 +112,25 @@ const prompt = ai.definePrompt({
   User Profile:
   - College: {{{userPreferences.college}}}
   - Lifestyle: [Clean: {{{userPreferences.cleanliness}}}, Noise: {{{userPreferences.noiseLevel}}}, Study: {{{userPreferences.studyHabits}}}, Sleep: {{{userPreferences.sleepSchedule}}}]
+  - Interests: {{{userPreferences.interests}}}
 
   Available Candidates from Community:
   {{#each candidates}}
   - Student: {{{name}}} (ID: {{{uid}}})
     College: {{{college}}}
     Lifestyle: [Clean: {{{preferences.cleanliness}}}, Noise: {{{preferences.noiseLevel}}}, Study: {{{preferences.studyHabits}}}, Sleep: {{{preferences.sleepSchedule}}}]
+    Interests: {{{preferences.interests}}}
   {{/each}}
 
   CRITICAL INSTRUCTIONS:
-  1. Return up to 3 best matches from the list above.
-  2. PRIORITIZE candidates from the SAME COLLEGE ({{{userPreferences.college}}}).
-  3. Calculate compatibility (High/Medium/Low) for every category.
-  4. provide a helpful 'additionalNote' explaining the compatibility.
-  5. If no candidates are provided, return an empty array of matches.
+  1. Return exactly the matches from the list provided above.
+  2. YOU MUST INCLUDE THE EXACT 'name' AND 'uid' FOR EVERY MATCH.
+  3. PRIORITIZE candidates from the SAME COLLEGE ({{{userPreferences.college}}}).
+  4. Calculate compatibility (High/Medium/Low) for every category based on alignment.
+  5. provide a helpful 'additionalNote' explaining why the match is good.
+  6. If no candidates are provided, return an empty array of matches.
 
-  Output valid JSON only.`,
+  Output valid JSON matching the schema precisely.`,
 });
 
 const roommateMatchFlow = ai.defineFlow(
@@ -141,7 +147,9 @@ const roommateMatchFlow = ai.defineFlow(
     try {
         const {output} = await prompt(input);
         if (output && output.matches && output.matches.length > 0) {
-            return output;
+            // Ensure names are present
+            const validatedMatches = output.matches.filter(m => m.name && m.name.length > 0);
+            if (validatedMatches.length > 0) return { matches: validatedMatches };
         }
         return calculateFallbackMatches(input);
     } catch (error) {

@@ -48,7 +48,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Very important",
             noiseLevel: "Moderate",
-            studyHabits: "Regular study schedule",
+            studyHabits: "Strict and regular",
             interests: "Gaming, Music, Reading",
             sleepSchedule: "Flexible"
         }
@@ -60,7 +60,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Very important",
             noiseLevel: "Social",
-            studyHabits: "Regular study schedule",
+            studyHabits: "Strict and regular",
             interests: "Gaming, Music, Reading",
             sleepSchedule: "Flexible"
         }
@@ -72,7 +72,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Very important",
             noiseLevel: "Quiet",
-            studyHabits: "Regular study schedule",
+            studyHabits: "Strict and regular",
             interests: "Reading, Art, Yoga",
             sleepSchedule: "Early bird"
         }
@@ -84,7 +84,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Somewhat important",
             noiseLevel: "Moderate",
-            studyHabits: "Study as needed",
+            studyHabits: "Flexible / Before Exams",
             interests: "Photography, Hiking",
             sleepSchedule: "Flexible"
         }
@@ -96,7 +96,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Very important",
             noiseLevel: "Quiet",
-            studyHabits: "Regular study schedule",
+            studyHabits: "Strict and regular",
             interests: "Baking, Literature",
             sleepSchedule: "Early bird"
         }
@@ -108,7 +108,7 @@ const FALLBACK_CANDIDATES = [
         preferences: {
             cleanliness: "Not important",
             noiseLevel: "Social",
-            studyHabits: "Prefer to study in groups",
+            studyHabits: "Group Oriented",
             interests: "Football, E-sports",
             sleepSchedule: "Night owl"
         }
@@ -149,7 +149,7 @@ export default function RoommateFinderPage() {
     defaultValues: { 
         cleanliness: "Very important", 
         noiseLevel: "Moderate", 
-        studyHabits: "Regular study schedule", 
+        studyHabits: "Strict and regular", 
         interests: "Gaming, Music, Reading", 
         sleepSchedule: "Flexible", 
         college: "Jhulelal Institute (JIT)" 
@@ -178,7 +178,7 @@ export default function RoommateFinderPage() {
                     preferences: {
                         cleanliness: String(s.preferences.cleanliness || "Somewhat important"),
                         noiseLevel: String(s.preferences.noiseLevel || "Moderate"),
-                        studyHabits: String(s.preferences.studyHabits || "Regular study schedule"),
+                        studyHabits: String(s.preferences.studyHabits || "Strict and regular"),
                         interests: String(s.preferences.interests || "General"),
                         sleepSchedule: String(s.preferences.sleepSchedule || "Flexible"),
                     }
@@ -284,9 +284,9 @@ export default function RoommateFinderPage() {
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="Regular study schedule">Strict & Regular</SelectItem>
-                                                <SelectItem value="Study as needed">Flexible / Before Exams</SelectItem>
-                                                <SelectItem value="Prefer to study in groups">Group Oriented</SelectItem>
+                                                <SelectItem value="Strict and regular">Strict and regular</SelectItem>
+                                                <SelectItem value="Flexible / Before Exams">Flexible / Before Exams</SelectItem>
+                                                <SelectItem value="Group Oriented">Group Oriented</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     )} />
@@ -300,7 +300,7 @@ export default function RoommateFinderPage() {
                                             <SelectContent>
                                                 <SelectItem value="Early bird">Early Bird</SelectItem>
                                                 <SelectItem value="Night owl">Night Owl</SelectItem>
-                                                <SelectItem value="Flexible">Flexible / Irregular</SelectItem>
+                                                <SelectItem value="Flexible">Flexible</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     )} />
@@ -371,7 +371,7 @@ export default function RoommateFinderPage() {
                                             <div className="relative">
                                                 <Avatar className="h-16 w-16 sm:h-20 sm:w-20 border-4 border-background shadow-lg">
                                                     <AvatarFallback className="bg-primary/5 text-primary font-black text-2xl uppercase">
-                                                        {match.name[0]}
+                                                        {match.name ? match.name[0] : 'S'}
                                                     </AvatarFallback>
                                                 </Avatar>
                                                 <div className="absolute -bottom-1 -right-1 h-8 w-8 bg-green-500 rounded-full border-4 border-background flex items-center justify-center shadow-sm">
@@ -380,7 +380,7 @@ export default function RoommateFinderPage() {
                                             </div>
                                             <div className="flex-1 space-y-1">
                                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                                                    <CardTitle className="text-2xl font-black text-primary tracking-tight">{match.name}</CardTitle>
+                                                    <CardTitle className="text-2xl font-black text-primary tracking-tight">{match.name || "Student Name"}</CardTitle>
                                                     <div className="flex flex-col items-end">
                                                         <span className="text-3xl font-black text-primary tracking-tighter">{match.overallScore}%</span>
                                                         <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Match Score</span>
@@ -388,7 +388,7 @@ export default function RoommateFinderPage() {
                                                 </div>
                                                 <div className="flex items-center gap-3">
                                                     <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-black text-[9px] h-5 px-2">
-                                                        <School className="h-3 w-3 mr-1" /> {match.college}
+                                                        <School className="h-3 w-3 mr-1" /> {match.college || "Nagpur University"}
                                                     </Badge>
                                                     <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Active Member</span>
                                                 </div>
@@ -419,9 +419,9 @@ export default function RoommateFinderPage() {
                                         </CardContent>
                                         <CardFooter className="bg-muted/5 border-t p-6 sm:p-8 flex gap-4">
                                             <Button className="flex-1 h-12 font-black shadow-md rounded-2xl bg-primary text-primary-foreground group-hover:bg-primary/90">
-                                                <Check className="mr-2 h-4 w-4" /> Connect with {match.name.split(' ')[0]}
+                                                <Check className="mr-2 h-4 w-4" /> Connect with {match.name ? match.name.split(' ')[0] : 'Student'}
                                             </Button>
-                                            <Button variant="outline" size="icon" className="h-12 w-12 rounded-2xl border-primary/10 shadow-sm text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors">
+                                            <Button variant="outline" size="icon" className="h-12 w-12 rounded-2xl border-primary/10 shadow-sm text-muted-foreground hover:text-red-50 hover:bg-red-50 transition-colors">
                                                 <Heart className="h-5 w-5" />
                                             </Button>
                                         </CardFooter>
