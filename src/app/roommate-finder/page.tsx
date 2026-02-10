@@ -9,25 +9,36 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
-import { Loader2, Users, Sparkles, Check, School, Activity } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Loader2, Users, Sparkles, Check, School, Activity, Info, Heart } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge";
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where } from "firebase/firestore"
+import { collection, query, where, doc, setDoc } from "firebase/firestore"
 import { useMemoFirebase } from "@/firebase/use-memo-firebase"
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const questionnaireSchema = z.object({
-  cleanliness: z.string().min(1),
-  noiseLevel: z.string().min(1),
-  studyHabits: z.string().min(1),
-  interests: z.string().min(1),
-  sleepSchedule: z.string().min(1),
-  college: z.string().min(1),
+  cleanliness: z.string().min(1, "Required"),
+  noiseLevel: z.string().min(1, "Required"),
+  studyHabits: z.string().min(1, "Required"),
+  interests: z.string().min(1, "Required"),
+  sleepSchedule: z.string().min(1, "Required"),
+  college: z.string().min(1, "Required"),
 });
 
 type QuestionnaireForm = z.infer<typeof questionnaireSchema>;
+
+const CompatibilityBadge = ({ level }: { level: string }) => {
+    const levelLower = level.toLowerCase();
+    let color = "bg-muted text-muted-foreground";
+    if (levelLower === 'high') color = "bg-green-100 text-green-700 border-green-200";
+    if (levelLower === 'medium') color = "bg-yellow-100 text-yellow-700 border-yellow-200";
+    if (levelLower === 'low') color = "bg-red-100 text-red-700 border-red-200";
+
+    return <Badge variant="outline" className={`text-[8px] font-black uppercase px-1.5 h-4 ${color}`}>{level}</Badge>
+}
 
 export default function RoommateFinderPage() {
   const { user } = useUser();
@@ -43,26 +54,41 @@ export default function RoommateFinderPage() {
 
   const { data: allStudents, loading: usersLoading } = useCollection<any>(usersQuery);
 
-  const { control, handleSubmit } = useForm<QuestionnaireForm>({
+  const { control, handleSubmit, setValue } = useForm<QuestionnaireForm>({
     resolver: zodResolver(questionnaireSchema),
-    defaultValues: { cleanliness: "Somewhat important", noiseLevel: "Moderate", studyHabits: "Regular study schedule", interests: "Gaming, Reading", sleepSchedule: "Flexible", college: "VNIT" }
+    defaultValues: { 
+        cleanliness: "Somewhat important", 
+        noiseLevel: "Moderate", 
+        studyHabits: "Regular study schedule", 
+        interests: "Gaming, Music, Reading", 
+        sleepSchedule: "Flexible", 
+        college: "VNIT" 
+    }
   });
 
   const onSubmit = async (data: QuestionnaireForm) => {
-    if (!user || !allStudents) return;
+    if (!user || !allStudents || !db) return;
     setIsLoading(true);
     setError(null);
     setMatches(null);
 
-    const candidates = allStudents.filter((s: any) => s.id !== user.uid && s.preferences).map((s: any) => ({
-        uid: s.id,
-        name: s.name,
-        college: s.college,
-        preferences: s.preferences
-    }));
+    // Save preferences to user profile
+    await setDoc(doc(db, "users", user.uid), { 
+        preferences: data,
+        college: data.college 
+    }, { merge: true });
+
+    const candidates = allStudents
+        .filter((s: any) => s.id !== user.uid && s.preferences)
+        .map((s: any) => ({
+            uid: s.id,
+            name: s.name || "Student",
+            college: s.college || "Nagpur University",
+            preferences: s.preferences
+        }));
 
     if (candidates.length === 0) {
-        setError("No other students have preferences set yet.");
+        setError("No other live matches available in Nagpur yet. Try again later!");
         setIsLoading(false);
         return;
     }
@@ -71,63 +97,223 @@ export default function RoommateFinderPage() {
       const result = await findRoommateMatches({ userPreferences: data, candidates });
       setMatches(result);
     } catch (e) {
-      setError("Failed to match.");
+      setError("Matching system is temporarily offline. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="w-full">
-        <header className="bg-card border-b p-6 flex justify-between items-center">
+    <div className="flex flex-col h-[calc(100vh-60px)] bg-muted/[0.03]">
+        <header className="p-8 border-b bg-card shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
             <div>
-                <h1 className="text-3xl font-headline font-bold text-primary tracking-tight">Roommate Match</h1>
-                <p className="text-muted-foreground text-sm">Find real partners sharing your lifestyle.</p>
+                <h1 className="text-3xl font-headline font-black text-primary tracking-tight">Smart Matcher</h1>
+                <p className="text-muted-foreground text-sm font-medium">AI-powered roommate discovery for Nagpur students.</p>
             </div>
-            <Badge variant="outline" className="flex items-center gap-2"><Activity className="h-3 w-3" /> Live Users: {allStudents?.filter((s: any) => s.preferences).length || 0}</Badge>
+            <Badge variant="secondary" className="flex items-center gap-2 h-9 px-4 rounded-full border-primary/10">
+                <Activity className="h-3 w-3 text-green-500 animate-pulse" /> 
+                <span className="font-black text-[10px] uppercase tracking-widest">Live Pool: {allStudents?.filter((s: any) => s.preferences).length || 0} Students</span>
+            </Badge>
         </header>
-      <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="h-fit">
-          <CardHeader><CardTitle>My Profile</CardTitle></CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <Label>Cleanliness</Label>
-              <Controller name="cleanliness" control={control} render={({ field }) => (
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="Very important">Very important</SelectItem><SelectItem value="Somewhat important">Somewhat important</SelectItem></SelectContent>
-                </Select>
-              )} />
-              <Button type="submit" disabled={isLoading || usersLoading} className="w-full">
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                Match Live Pool
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
 
-        <div className="lg:col-span-2 space-y-4">
-          {isLoading && <div className="p-12 border-2 border-dashed rounded-lg text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" /><p className="mt-4 font-semibold">Scanning community...</p></div>}
-          {error && <div className="p-8 bg-destructive/10 text-destructive rounded-lg text-center font-medium">{error}</div>}
-          {matches?.matches.map((match, i) => (
-            <Card key={i} className="overflow-hidden border-primary/10">
-                <CardHeader className="flex flex-row items-center gap-4 bg-muted/30">
-                    <Avatar className="h-12 w-12 border-2 border-background"><AvatarFallback>{match.name[0]}</AvatarFallback></Avatar>
-                    <div className="flex-1">
-                        <div className="flex justify-between items-center"><CardTitle className="text-lg">{match.name}</CardTitle><p className="text-xl font-black text-primary">{match.overallScore}%</p></div>
-                        <CardDescription className="flex items-center gap-1"><School className="h-3 w-3" /> {match.college}</CardDescription>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-4">
-                    <p className="text-xs text-muted-foreground italic">"{match.additionalNotes}"</p>
-                </CardContent>
-                <CardFooter className="bg-muted/10 border-t p-3">
-                    <Button className="w-full" size="sm"><Check className="mr-2 h-4 w-4" /> Connect</Button>
-                </CardFooter>
-            </Card>
-          ))}
+      <main className="flex-1 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 h-full">
+            {/* Sidebar Form */}
+            <aside className="lg:col-span-4 border-r bg-card/50 overflow-y-auto p-8">
+                <Card className="border-primary/5 shadow-xl rounded-3xl overflow-hidden bg-card">
+                    <CardHeader className="bg-muted/5 border-b p-6">
+                        <CardTitle className="text-lg font-black text-primary flex items-center gap-2">
+                            <Users className="h-5 w-5" /> My Lifestyle Profile
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Select Your College</Label>
+                                    <Controller name="college" control={control} render={({ field }) => (
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="VNIT">VNIT Nagpur</SelectItem>
+                                                <SelectItem value="Raisoni">G.H. Raisoni</SelectItem>
+                                                <SelectItem value="YCCE">YCCE</SelectItem>
+                                                <SelectItem value="Jhulelal Institute">Jhulelal Institute (JIT)</SelectItem>
+                                                <SelectItem value="Other">Other / Nagpur University</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Cleanliness Priority</Label>
+                                    <Controller name="cleanliness" control={control} render={({ field }) => (
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Very important">Very important</SelectItem>
+                                                <SelectItem value="Somewhat important">Somewhat important</SelectItem>
+                                                <SelectItem value="Not important">Not important</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Study Habits</Label>
+                                    <Controller name="studyHabits" control={control} render={({ field }) => (
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Regular study schedule">Strict & Regular</SelectItem>
+                                                <SelectItem value="Study as needed">Flexible / Before Exams</SelectItem>
+                                                <SelectItem value="Prefer to study in groups">Group Oriented</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Sleep Schedule</Label>
+                                    <Controller name="sleepSchedule" control={control} render={({ field }) => (
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Early bird">Early Bird</SelectItem>
+                                                <SelectItem value="Night owl">Night Owl</SelectItem>
+                                                <SelectItem value="Flexible">Flexible / Irregular</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Interests (Comma separated)</Label>
+                                    <Controller name="interests" control={control} render={({ field }) => (
+                                        <Input {...field} className="h-11 rounded-xl border-primary/10 shadow-sm" placeholder="Gaming, Coding, Music..." />
+                                    )} />
+                                </div>
+                            </div>
+
+                            <Button type="submit" disabled={isLoading || usersLoading} className="w-full h-12 font-black shadow-lg bg-primary text-primary-foreground group">
+                                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />}
+                                Match Me Now
+                            </Button>
+                        </form>
+                    </CardContent>
+                </Card>
+            </aside>
+
+            {/* Main Content Area */}
+            <section className="lg:col-span-8 overflow-y-auto p-8 sm:p-12">
+                <div className="max-w-3xl mx-auto space-y-8">
+                    {isLoading && (
+                        <div className="flex flex-col items-center justify-center py-32 text-center gap-6">
+                            <div className="relative">
+                                <Loader2 className="h-16 w-16 animate-spin text-primary opacity-20" />
+                                <Sparkles className="h-8 w-8 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" />
+                            </div>
+                            <div className="space-y-2">
+                                <p className="text-xl font-black text-primary tracking-tight">AI Matching in Progress...</p>
+                                <p className="text-sm font-medium text-muted-foreground">Analyzing compatibility factors and college data.</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {error && (
+                        <div className="p-10 bg-destructive/5 border-2 border-dashed border-destructive/20 rounded-3xl text-center space-y-4">
+                            <Info className="h-10 w-10 text-destructive mx-auto opacity-40" />
+                            <p className="text-destructive font-black text-lg">{error}</p>
+                            <Button variant="outline" className="h-10 rounded-xl" onClick={() => window.location.reload()}>Refresh Community</Button>
+                        </div>
+                    )}
+
+                    {!isLoading && !matches && !error && (
+                        <div className="flex flex-col items-center justify-center py-32 text-center bg-card rounded-3xl border-2 border-dashed border-primary/5 shadow-sm space-y-6">
+                            <Users className="h-16 w-16 text-muted-foreground/10" />
+                            <div className="space-y-2">
+                                <p className="text-lg font-black text-primary">Your matches will appear here</p>
+                                <p className="text-xs font-medium text-muted-foreground max-w-xs mx-auto">Update your profile on the left to scan the Student Nest community for compatible partners.</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {matches && (
+                        <div className="space-y-8">
+                            <div className="flex items-center gap-3">
+                                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                                <h2 className="text-2xl font-headline font-black text-primary">Top Compatibility Results</h2>
+                            </div>
+                            <div className="space-y-6">
+                                {matches.matches.map((match, i) => (
+                                    <Card key={i} className="overflow-hidden border-primary/5 shadow-xl hover:shadow-2xl transition-all duration-500 rounded-3xl group">
+                                        <CardHeader className="flex flex-row items-center gap-6 bg-muted/5 p-6 sm:p-8">
+                                            <div className="relative">
+                                                <Avatar className="h-16 w-16 sm:h-20 sm:w-20 border-4 border-background shadow-lg">
+                                                    <AvatarFallback className="bg-primary/5 text-primary font-black text-2xl uppercase">
+                                                        {match.name[0]}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <div className="absolute -bottom-1 -right-1 h-8 w-8 bg-green-500 rounded-full border-4 border-background flex items-center justify-center shadow-sm">
+                                                    <Check className="h-4 w-4 text-white" />
+                                                </div>
+                                            </div>
+                                            <div className="flex-1 space-y-1">
+                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                                    <CardTitle className="text-2xl font-black text-primary tracking-tight">{match.name}</CardTitle>
+                                                    <div className="flex flex-col items-end">
+                                                        <span className="text-3xl font-black text-primary tracking-tighter">{match.overallScore}%</span>
+                                                        <span className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">Match Score</span>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-3">
+                                                    <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-black text-[9px] h-5 px-2">
+                                                        <School className="h-3 w-3 mr-1" /> {match.college}
+                                                    </Badge>
+                                                    <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Verified Student</span>
+                                                </div>
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="p-6 sm:p-8 space-y-6">
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                                {[
+                                                    { label: "Cleanliness", level: match.cleanlinessCompatibility },
+                                                    { label: "Noise", level: match.noiseLevelCompatibility },
+                                                    { label: "Study Habits", level: match.studyHabitsCompatibility },
+                                                    { label: "Interests", level: match.interestsCompatibility },
+                                                    { label: "Sleep", level: match.sleepScheduleCompatibility },
+                                                ].map((stat, idx) => (
+                                                    <div key={idx} className="p-3 bg-muted/20 rounded-2xl border border-primary/5 flex flex-col gap-1">
+                                                        <p className="text-[8px] font-black uppercase text-muted-foreground tracking-tighter">{stat.label}</p>
+                                                        <CompatibilityBadge level={stat.level} />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="p-5 bg-primary/[0.03] border border-primary/5 rounded-2xl relative">
+                                                <div className="absolute top-0 left-0 h-full w-1 bg-primary rounded-l-2xl" />
+                                                <p className="text-[10px] font-black uppercase text-primary tracking-widest mb-2 flex items-center gap-2">
+                                                    <Sparkles className="h-3 w-3" /> AI Insights
+                                                </p>
+                                                <p className="text-xs font-medium text-muted-foreground leading-relaxed italic">"{match.additionalNotes}"</p>
+                                            </div>
+                                        </CardContent>
+                                        <CardFooter className="bg-muted/5 border-t p-6 sm:p-8 flex gap-4">
+                                            <Button className="flex-1 h-12 font-black shadow-md rounded-2xl bg-primary text-primary-foreground group-hover:bg-primary/90">
+                                                <Check className="mr-2 h-4 w-4" /> Connect with {match.name.split(' ')[0]}
+                                            </Button>
+                                            <Button variant="outline" size="icon" className="h-12 w-12 rounded-2xl border-primary/10 shadow-sm text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors">
+                                                <Heart className="h-5 w-5" />
+                                            </Button>
+                                        </CardFooter>
+                                    </Card>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
