@@ -58,7 +58,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
         if (!db) return;
         const ref = doc(db, "bookings", id);
         updateDoc(ref, { status })
-            .then(() => toast({ title: `Booking ${status === 'confirmed' ? 'Accepted' : 'Denied'}` }))
+            .then(() => toast({ title: `Request ${status === 'confirmed' ? 'Accepted' : 'Denied'}` }))
             .catch(async () => {
                 const err = new FirestorePermissionError({ path: ref.path, operation: 'update', requestResourceData: { status } });
                 errorEmitter.emit('permission-error', err);
@@ -68,7 +68,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full shadow-md font-bold">
+                <Button variant="secondary" className="w-full shadow-md font-black">
                     <FileText className="mr-2 h-4 w-4" />
                     Review Requests ({pending.length})
                 </Button>
@@ -76,20 +76,20 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
             <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl">
                 <DialogHeader className="p-8 border-b bg-muted/10">
                     <DialogTitle className="flex items-center gap-3 font-headline text-2xl font-black text-primary">
-                        <FileText className="h-6 w-6 text-primary" /> Booking Requests
+                        <FileText className="h-6 w-6 text-primary" /> Pending Requests
                     </DialogTitle>
-                    <DialogDescription className="text-sm font-medium">Manage incoming student residency applications.</DialogDescription>
+                    <DialogDescription className="text-sm font-medium">Verify incoming residency applications for your properties.</DialogDescription>
                 </DialogHeader>
                 <ScrollArea className="flex-1 p-8">
                     <div className="space-y-6">
                         {loading && <div className="flex justify-center py-16"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>}
                         {!loading && pending.length === 0 && (
-                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed">
-                                <p className="text-sm font-bold text-muted-foreground">No pending requests at the moment.</p>
+                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed border-primary/10">
+                                <p className="text-sm font-bold text-muted-foreground">All caught up! No pending requests.</p>
                             </div>
                         )}
                         {pending.map((req) => (
-                            <Card key={req.id} className="overflow-hidden border-primary/10 shadow-lg">
+                            <Card key={req.id} className="overflow-hidden border-primary/10 shadow-lg bg-card">
                                 <CardHeader className="bg-primary/5 p-5 flex flex-row items-center justify-between">
                                     <div className="flex items-center gap-4">
                                         <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
@@ -100,33 +100,33 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground mt-1">{req.hostelName}</p>
                                         </div>
                                     </div>
-                                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">Pending</Badge>
+                                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200 font-black text-[10px]">IN REVIEW</Badge>
                                 </CardHeader>
-                                <CardContent className="p-6 space-y-4">
-                                    <div className="grid grid-cols-2 gap-6 border-b pb-4">
-                                        <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground">Requested Move-in</p>
-                                            <p className="text-sm font-bold">{req.moveInDate}</p>
+                                <CardContent className="p-6 space-y-4 text-sm font-medium">
+                                    <div className="grid grid-cols-2 gap-6 border-b border-dashed pb-4">
+                                        <div>
+                                            <p className="text-[9px] font-black uppercase text-muted-foreground tracking-tighter">Requested Move-in</p>
+                                            <p className="font-bold text-primary">{req.moveInDate}</p>
                                         </div>
-                                        <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground">Stay Length</p>
-                                            <p className="text-sm font-bold">{req.duration}</p>
+                                        <div>
+                                            <p className="text-[9px] font-black uppercase text-muted-foreground tracking-tighter">Stay Length</p>
+                                            <p className="font-bold text-primary">{req.duration}</p>
                                         </div>
                                     </div>
                                     {req.preferences && (
                                         <div className="space-y-2">
-                                            <p className="text-[10px] font-black uppercase text-primary tracking-widest">Lifestyle Preferences</p>
+                                            <p className="text-[9px] font-black uppercase text-primary tracking-widest">Student Lifestyle Profile</p>
                                             <div className="flex flex-wrap gap-2">
-                                                <Badge variant="outline" className="text-[10px]">Clean: {req.preferences.cleanliness}</Badge>
-                                                <Badge variant="outline" className="text-[10px]">Noise: {req.preferences.noiseLevel}</Badge>
-                                                <Badge variant="outline" className="text-[10px]">Study: {req.preferences.studyHabits}</Badge>
+                                                <Badge variant="outline" className="text-[9px] border-primary/10">Clean: {req.preferences.cleanliness}</Badge>
+                                                <Badge variant="outline" className="text-[9px] border-primary/10">Noise: {req.preferences.noiseLevel}</Badge>
+                                                <Badge variant="outline" className="text-[9px] border-primary/10">Study: {req.preferences.studyHabits}</Badge>
                                             </div>
                                         </div>
                                     )}
                                 </CardContent>
                                 <CardFooter className="p-4 gap-3 bg-muted/5 border-t">
-                                    <Button size="sm" className="flex-1 h-10 bg-green-600 hover:bg-green-700 font-bold" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
-                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-50 font-bold" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Reject</Button>
+                                    <Button size="sm" className="flex-1 h-10 bg-green-600 hover:bg-green-700 font-black" onClick={() => handleAction(req.id!, 'confirmed')}><CheckCircle className="mr-2 h-4 w-4"/>Accept</Button>
+                                    <Button size="sm" variant="outline" className="flex-1 h-10 border-red-200 text-red-700 hover:bg-red-50 font-black" onClick={() => handleAction(req.id!, 'rejected')}><XCircle className="mr-2 h-4 w-4"/>Reject</Button>
                                 </CardFooter>
                             </Card>
                         ))}
@@ -145,7 +145,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="secondary" className="w-full shadow-md font-bold">
+                <Button variant="secondary" className="w-full shadow-md font-black">
                     <Users className="mr-2 h-4 w-4" />
                     Resident Roster ({confirmed.length})
                 </Button>
@@ -161,12 +161,12 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     <div className="space-y-4">
                         {loading && <div className="flex justify-center py-16"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>}
                         {!loading && confirmed.length === 0 && (
-                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed">
-                                <p className="text-sm font-bold text-muted-foreground">No active residents recorded.</p>
+                            <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed border-primary/10">
+                                <p className="text-sm font-bold text-muted-foreground">Your roster is currently empty.</p>
                             </div>
                         )}
                         {confirmed.map((resident) => (
-                            <Card key={resident.id} className="border-primary/10 shadow-sm hover:shadow-md transition-shadow">
+                            <Card key={resident.id} className="border-primary/10 shadow-sm hover:shadow-md transition-shadow bg-card">
                                 <CardContent className="p-6 flex items-center justify-between">
                                     <div className="flex items-center gap-5">
                                         <Avatar className="h-14 w-14 border-2 border-primary/10 shadow-inner">
@@ -174,8 +174,9 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                                         </Avatar>
                                         <div className="space-y-1">
                                             <p className="font-black text-xl text-primary tracking-tight">{resident.studentName}</p>
-                                            <div className="flex items-center gap-2 text-[10px] uppercase font-black text-muted-foreground tracking-widest">
-                                                <Badge variant="secondary" className="text-[9px] h-4 px-1.5">{resident.hostelName}</Badge>
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant="secondary" className="text-[9px] h-4 px-1.5 font-black">{resident.hostelName}</Badge>
+                                                <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Duration: {resident.duration}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -184,9 +185,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                                             <CalendarDays className="h-4 w-4 text-primary" />
                                             <span>Move-in: <b>{resident.moveInDate}</b></span>
                                         </div>
-                                        <Badge variant="outline" className="text-[10px] uppercase font-black px-3 py-1 border-primary/20">
-                                            Period: {resident.duration}
-                                        </Badge>
+                                        <Badge variant="outline" className="text-[9px] uppercase font-black px-3 py-1 border-primary/20 text-primary">VERIFIED RESIDENT</Badge>
                                     </div>
                                 </CardContent>
                             </Card>
@@ -194,7 +193,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                     </div>
                 </ScrollArea>
                 <DialogFooter className="p-6 border-t bg-muted/5">
-                    <DialogClose asChild><Button variant="outline" className="font-bold">Close Portal</Button></DialogClose>
+                    <DialogClose asChild><Button variant="outline" className="font-black">Close Portal</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
