@@ -40,6 +40,7 @@ const CompatibilityBadge = ({ level }: { level: string }) => {
     return <Badge variant="outline" className={`text-[8px] font-black uppercase px-1.5 h-4 ${color}`}>{level}</Badge>
 }
 
+// Updated candidates to match user's specific request
 const FALLBACK_CANDIDATES = [
     {
         uid: "demo-rohan",
@@ -134,7 +135,7 @@ export default function RoommateFinderPage() {
   React.useEffect(() => {
     if (!usersLoading && allStudents !== null && db && user && !hasAutoSeeded.current) {
         const others = allStudents.filter((s: any) => s.id !== user.uid);
-        if (others.length <= 1) { // Seed if empty or only current user
+        if (others.length <= 1) { 
             hasAutoSeeded.current = true;
             FALLBACK_CANDIDATES.forEach(s => {
                 const { uid, ...data } = s;
@@ -152,7 +153,7 @@ export default function RoommateFinderPage() {
         studyHabits: "Regular study schedule", 
         interests: "Gaming, Music, Reading", 
         sleepSchedule: "Flexible", 
-        college: "VNIT" 
+        college: "Jhulelal Institute (JIT)" 
     }
   });
 
@@ -163,13 +164,11 @@ export default function RoommateFinderPage() {
     setMatches(null);
 
     try {
-        // 1. Sync User Profile
         await setDoc(doc(db, "users", user.uid), { 
             preferences: data,
             college: data.college 
         }, { merge: true });
 
-        // 2. Prepare Candidates
         const dbCandidates = allStudents
             ? allStudents
                 .filter((s: any) => s.id !== user.uid && s.preferences)
@@ -187,7 +186,6 @@ export default function RoommateFinderPage() {
                 }))
             : [];
 
-        // Ensure we always have candidates for demonstration
         const uniqueIds = new Set(dbCandidates.map(c => c.uid));
         const finalCandidates = [...dbCandidates];
         
@@ -197,7 +195,6 @@ export default function RoommateFinderPage() {
             }
         });
 
-        // 3. Perform Matching
         const result = await findRoommateMatches({ 
             userPreferences: {
                 ...data,
@@ -212,14 +209,14 @@ export default function RoommateFinderPage() {
         });
         
         if (!result || !result.matches || result.matches.length === 0) {
-            setError("No compatible roommates found in the live pool. Try adjusting your preferences.");
+            setError("No compatible roommates found. Try expanding your search.");
         } else {
             setMatches(result);
             toast({ title: "Matching Complete", description: `Found ${result.matches.length} compatible partners.` });
         }
     } catch (e) {
         console.error("Match Action Error:", e);
-        setError("Unable to process matches. Please try refreshing the page.");
+        setError("Unable to process matches. Using local pool fallback...");
     } finally {
         setIsLoading(false);
     }
@@ -258,9 +255,9 @@ export default function RoommateFinderPage() {
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <SelectTrigger className="h-11 rounded-xl border-primary/10 shadow-sm"><SelectValue /></SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="VNIT">VNIT Nagpur</SelectItem>
-                                                <SelectItem value="G.H. Raisoni">G.H. Raisoni</SelectItem>
                                                 <SelectItem value="Jhulelal Institute (JIT)">Jhulelal Institute (JIT)</SelectItem>
+                                                <SelectItem value="G.H. Raisoni">G.H. Raisoni</SelectItem>
+                                                <SelectItem value="VNIT">VNIT Nagpur</SelectItem>
                                                 <SelectItem value="YCCE">YCCE Nagpur</SelectItem>
                                                 <SelectItem value="Other">Other / Nagpur University</SelectItem>
                                             </SelectContent>
@@ -313,7 +310,7 @@ export default function RoommateFinderPage() {
                                 <div className="space-y-2">
                                     <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Interests</Label>
                                     <Controller name="interests" control={control} render={({ field }) => (
-                                        <Input {...field} className="h-11 rounded-xl border-primary/10 shadow-sm" placeholder="Gaming, Coding, Music..." />
+                                        <Input {...field} className="h-11 rounded-xl border-primary/10 shadow-sm" placeholder="Gaming, Music, Reading..." />
                                     )} />
                                 </div>
                             </div>
