@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -98,17 +97,17 @@ export default function RequestToBookPage() {
                             <div className="space-y-2">
                                 <h2 className="text-2xl font-black text-foreground">Message the host</h2>
                                 <p className="text-sm text-muted-foreground font-medium">
-                                    Before you can continue, let Student Nest know a little about your trip and why their place is a good fit.
+                                    Before you can continue, let Neat Easy know a little about your trip and why their place is a good fit.
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-4 py-4">
                                 <Avatar className="h-14 w-14">
                                     <AvatarImage src={placeholderImages.avatar.src} />
-                                    <AvatarFallback>SN</AvatarFallback>
+                                    <AvatarFallback>NE</AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <p className="font-black text-base">Student Nest</p>
+                                    <p className="font-black text-base">Neat Easy</p>
                                     <p className="text-xs text-muted-foreground font-medium">Hosting since 2022</p>
                                 </div>
                             </div>

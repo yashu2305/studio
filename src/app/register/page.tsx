@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -75,7 +74,7 @@ export default function RegisterPage() {
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
-                    <CardDescription>Enter your details to register on Student Nest.</CardDescription>
+                    <CardDescription>Enter your details to register on Neat Easy.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleRegister}>
                     <CardContent className="space-y-4">

@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -142,7 +141,7 @@ function MessDetailsDialog() {
                             </div>
                             <div className="flex items-center gap-3 p-3 bg-muted/10 border border-primary/5 rounded-xl">
                                 <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                                <p className="text-xs font-medium text-muted-foreground leading-tight">Rate Monday's special to earn Nest Points.</p>
+                                <p className="text-xs font-medium text-muted-foreground leading-tight">Rate Monday's special to earn Neat Points.</p>
                             </div>
                         </div>
                     </div>

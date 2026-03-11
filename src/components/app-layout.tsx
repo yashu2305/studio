@@ -110,7 +110,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Bird className="h-5 w-5 text-primary-foreground" />
             </div>
             <div className="flex flex-col">
-              <h2 className="text-lg font-semibold font-headline tracking-tight">Student Nest</h2>
+              <h2 className="text-lg font-semibold font-headline tracking-tight">Neat Easy</h2>
             </div>
           </div>
         </SidebarHeader>

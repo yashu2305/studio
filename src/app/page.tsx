@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -16,7 +15,6 @@ import {
   Home as HomeIcon,
   Utensils,
   Briefcase,
-  Sparkles,
   Tag
 } from "lucide-react"
 
@@ -48,7 +46,7 @@ export default function WelcomePage() {
         <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-primary">
             <Bird className="h-8 w-8 stroke-[3px]" />
-            <h1 className="text-xl font-black tracking-tighter hidden md:block">studentnest</h1>
+            <h1 className="text-xl font-black tracking-tighter hidden md:block">neateasy</h1>
           </Link>
 
           {/* Category Navigation */}
@@ -276,7 +274,7 @@ export default function WelcomePage() {
           </div>
         </div>
         <div className="container mx-auto px-6 lg:px-20 mt-16 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-muted-foreground uppercase tracking-tight">
-          <p>© 2024 Student Nest Nagpur · Privacy · Terms · Sitemap</p>
+          <p>© 2024 Neat Easy Nagpur · Privacy · Terms · Sitemap</p>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2 cursor-pointer hover:underline text-foreground"><Globe className="h-4 w-4"/> English (IN)</div>
             <div className="flex items-center gap-2 cursor-pointer hover:underline text-foreground">₹ INR</div>
