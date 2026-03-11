@@ -276,7 +276,7 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                                     alt={hostel.name} 
                                     fill 
                                     className="object-cover" 
-                                    data-ai-hint="bedroom decor"
+                                    data-ai-hint={placeholderImages.hostelRoom.hint}
                                 />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -318,11 +318,11 @@ function LocalHostelCard({ hostel, index }: { hostel: Hostel, index: number }) {
     <Card className="flex flex-col overflow-hidden border-border/50 transition-all duration-300 hover:shadow-xl group hover:-translate-y-1 bg-card">
       <div className="relative h-48 overflow-hidden">
         <Image 
-            src={`https://picsum.photos/seed/hostel-${index + 10}/600/400`} 
+            src={placeholderImages.hostel.src} 
             alt={hostel.name} 
             fill 
             className="object-cover group-hover:scale-105 transition-transform duration-700" 
-            data-ai-hint="modern bedroom"
+            data-ai-hint={placeholderImages.hostel.hint}
         />
         <div className="absolute top-3 left-3 flex flex-col gap-2">
             <Badge variant="secondary" className="bg-white/90 backdrop-blur text-foreground text-[10px] font-black border-none px-2 shadow-sm">

@@ -106,12 +106,12 @@ function LocalMessCard({ mess, index }: { mess: Mess, index: number }) {
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
       <CardHeader className="p-0 relative">
         <Image
-          src={`https://picsum.photos/seed/mess-${index + 20}/600/400`}
+          src={placeholderImages.mess.src}
           alt={mess.name}
           width={400}
           height={250}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
-          data-ai-hint="indian food"
+          data-ai-hint={placeholderImages.mess.hint}
         />
         <Button
           size="icon"

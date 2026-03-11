@@ -148,11 +148,11 @@ export default function WelcomePage() {
               <div key={hostel.id} className="group cursor-pointer">
                 <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={`https://picsum.photos/seed/interior-${index + 1}/600/600`} 
+                    src={placeholderImages.hostel.src} 
                     alt={hostel.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
-                    data-ai-hint="bedroom interior"
+                    data-ai-hint={placeholderImages.hostel.hint}
                   />
                   <div className="absolute top-3 left-3">
                     <Badge variant="secondary" className="bg-white/95 text-foreground font-semibold text-[12px] border-none shadow-sm px-2 py-1 rounded-sm">
@@ -194,11 +194,11 @@ export default function WelcomePage() {
               <div key={mess.id} className="group cursor-pointer">
                 <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={`https://picsum.photos/seed/food-${index + 1}/600/600`} 
+                    src={placeholderImages.mess.src} 
                     alt={mess.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
-                    data-ai-hint="indian food"
+                    data-ai-hint={placeholderImages.mess.hint}
                   />
                   <button className="absolute top-3 right-3 text-white/80 hover:text-white transition-colors">
                     <Heart className="h-6 w-6 stroke-[2px] drop-shadow-md" />
@@ -237,7 +237,7 @@ export default function WelcomePage() {
                 alt={placeholderImages.community.alt} 
                 fill 
                 className="object-cover" 
-                data-ai-hint="students study"
+                data-ai-hint={placeholderImages.community.hint}
               />
             </div>
           </div>
