@@ -76,42 +76,6 @@ const FALLBACK_CANDIDATES = [
             interests: "Reading, Art, Yoga",
             sleepSchedule: "Early bird"
         }
-    },
-    {
-        uid: "demo-amit",
-        name: "Amit Kumar",
-        college: "VNIT",
-        preferences: {
-            cleanliness: "Somewhat important",
-            noiseLevel: "Moderate",
-            studyHabits: "Flexible / Before Exams",
-            interests: "Photography, Hiking",
-            sleepSchedule: "Flexible"
-        }
-    },
-    {
-        uid: "demo-ananya",
-        name: "Ananya Desai",
-        college: "G.H. Raisoni",
-        preferences: {
-            cleanliness: "Very important",
-            noiseLevel: "Quiet",
-            studyHabits: "Strict and regular",
-            interests: "Baking, Literature",
-            sleepSchedule: "Early bird"
-        }
-    },
-    {
-        uid: "demo-vikram",
-        name: "Vikram Singh",
-        college: "Jhulelal Institute (JIT)",
-        preferences: {
-            cleanliness: "Not important",
-            noiseLevel: "Social",
-            studyHabits: "Group Oriented",
-            interests: "Football, E-sports",
-            sleepSchedule: "Night owl"
-        }
     }
 ];
 
@@ -122,7 +86,6 @@ export default function RoommateFinderPage() {
   const [matches, setMatches] = React.useState<RoommateMatchOutput | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const hasAutoSeeded = React.useRef(false);
 
   const usersQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -130,19 +93,6 @@ export default function RoommateFinderPage() {
   }, [db, user]);
 
   const { data: allStudents, loading: usersLoading } = useCollection<any>(usersQuery);
-
-  React.useEffect(() => {
-    if (!usersLoading && allStudents !== null && db && user && !hasAutoSeeded.current) {
-        const others = allStudents.filter((s: any) => s.id !== user.uid);
-        if (others.length <= 1) { 
-            hasAutoSeeded.current = true;
-            FALLBACK_CANDIDATES.forEach(s => {
-                const { uid, ...data } = s;
-                setDoc(doc(db, "users", uid), { ...data, role: 'student' }, { merge: true }).catch(() => {});
-            });
-        }
-    }
-  }, [allStudents, usersLoading, db, user]);
 
   const { control, handleSubmit } = useForm<QuestionnaireForm>({
     resolver: zodResolver(questionnaireSchema),
@@ -215,7 +165,7 @@ export default function RoommateFinderPage() {
         }
     } catch (e) {
         console.error("Match Action Error:", e);
-        setError("Unable to process matches. Using local pool fallback...");
+        setError("Unable to process matches. Please try again.");
     } finally {
         setIsLoading(false);
     }
@@ -333,7 +283,7 @@ export default function RoommateFinderPage() {
                             </div>
                             <div className="space-y-2">
                                 <p className="text-xl font-black text-primary tracking-tight">Scanning Community...</p>
-                                <p className="text-sm font-medium text-muted-foreground">Finding compatible roommates from VNIT, GH Raisoni, and Jhulelal.</p>
+                                <p className="text-sm font-medium text-muted-foreground">Finding compatible roommates from the Student Nest community.</p>
                             </div>
                         </div>
                     )}

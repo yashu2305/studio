@@ -20,11 +20,12 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get, write: if isOwner(userId) || isAdmin();
+      allow get, list: if isSignedIn();
+      allow write: if isOwner(userId) || isAdmin();
     }
 
     match /students/{studentId} {
-      allow get, list: if isOwner(studentId) || isAdmin();
+      allow get, list: if isSignedIn();
       allow create: if isOwner(studentId);
       allow update: if isOwner(studentId) || isAdmin();
       allow delete: if isAdmin();
@@ -39,9 +40,9 @@ service cloud.firestore {
     }
 
     match /bookings/{bookingId} {
-      allow get, list: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
+      allow get, list: if isSignedIn() && (request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.ownerId) || isAdmin();
       allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
-      allow update: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
+      allow update: if isSignedIn() && (request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.ownerId) || isAdmin();
       allow delete: if isAdmin();
     }
 
