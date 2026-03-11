@@ -48,12 +48,5 @@
     "height": 500,
     "alt": "Community placeholder",
     "hint": "white background"
-  },
-  "grid": [
-    "https://placehold.co/800x600/f8fafc/cbd5e1?text=Empty+Box",
-    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Empty+Box",
-    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Empty+Box",
-    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Empty+Box",
-    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Empty+Box"
-  ]
+  }
 }

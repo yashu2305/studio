@@ -117,49 +117,17 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
 
 function ReservationCard({ hostel }: { hostel: Hostel }) {
     const { user } = useUser();
-    const db = useFirestore();
-    const { toast } = useToast();
     const router = useRouter();
-    const [isSubmitting, setIsSubmitting] = React.useState(false);
+    const { toast } = useToast();
 
     const handleReserve = () => {
-        if (!user || !db) {
+        if (!user) {
             toast({ title: "Sign in required", description: "Please log in to reserve a room." });
             router.push("/login");
             return;
         }
-        setIsSubmitting(true);
-        
-        const bookingData = { 
-            studentId: String(user.uid), 
-            studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"), 
-            ownerId: String(hostel.ownerUid || "demo-owner-id"),
-            hostelId: Number(hostel.id), 
-            hostelName: String(hostel.name), 
-            status: 'pending', 
-            price: Number(hostel.price), 
-            moveInDate: "2026-04-03", 
-            duration: "1 Year", 
-            preferences: {
-                cleanliness: "Very important",
-                noiseLevel: "Moderate",
-                studyHabits: "Strict",
-                interests: "Reading",
-                sleepSchedule: "Early bird",
-            }, 
-            createdAt: new Date().toISOString() 
-        };
-
-        addDoc(collection(db, "bookings"), bookingData)
-            .then(() => {
-                toast({ title: "Reservation Sent!", description: "Redirecting to your dashboard..." });
-                setTimeout(() => router.push("/dashboard/student"), 1500);
-            })
-            .catch(async () => {
-                const error = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: bookingData });
-                errorEmitter.emit('permission-error', error);
-            })
-            .finally(() => setIsSubmitting(false));
+        // Redirect to the new "Request to book" page
+        router.push(`/book/${hostel.id}`);
     };
 
     return (
@@ -191,8 +159,8 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                         </Select>
                     </div>
                 </div>
-                <Button className="w-full h-12 text-md font-bold bg-[#FF385C] hover:bg-[#FF385C]/90 text-white rounded-lg shadow-sm" onClick={handleReserve} disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Reserve"}
+                <Button className="w-full h-12 text-md font-bold bg-[#FF385C] hover:bg-[#FF385C]/90 text-white rounded-lg shadow-sm" onClick={handleReserve}>
+                    Reserve
                 </Button>
                 <p className="text-center text-xs text-muted-foreground font-medium">You won't be charged yet</p>
                 
