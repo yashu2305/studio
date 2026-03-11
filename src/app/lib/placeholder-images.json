@@ -47,5 +47,12 @@
     "height": 500,
     "alt": "Students in a bright library",
     "hint": "white background"
-  }
+  },
+  "grid": [
+    "https://picsum.photos/seed/h1/800/600",
+    "https://picsum.photos/seed/h2/400/300",
+    "https://picsum.photos/seed/h3/400/300",
+    "https://picsum.photos/seed/h4/400/300",
+    "https://picsum.photos/seed/h5/400/300"
+  ]
 }
