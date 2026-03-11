@@ -3,396 +3,62 @@
 
 import * as React from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { 
   Search, 
   Star, 
-  MessageCircle, 
   MapPin, 
-  Loader2, 
   Sparkles, 
-  ChevronRight,
-  ShieldCheck,
-  Building,
-  Share,
-  Heart,
-  Wifi,
-  Shield,
-  Zap,
-  Coffee,
-  Calendar,
-  Flag,
-  User
+  Heart
 } from "lucide-react"
 import { 
   Card, 
   CardContent, 
   CardDescription, 
-  CardFooter, 
-  CardHeader, 
   CardTitle 
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger, 
-  DialogClose
-} from "@/components/ui/dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
-import { useUser, useFirestore } from "@/firebase"
-import { collection, addDoc } from "firebase/firestore"
-import { useToast } from "@/hooks/use-toast"
-import { errorEmitter } from '@/firebase/error-emitter'
-import { FirestorePermissionError } from '@/firebase/errors'
 import placeholderImages from "@/app/lib/placeholder-images.json"
-
-// --- Components ---
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex items-center gap-1">
-      <Star className="w-3.5 h-3.5 text-foreground fill-foreground" />
-      <span className="text-sm font-bold text-foreground">{rating.toFixed(1)}</span>
-    </div>
-  )
-}
-
-function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
-  const { user } = useUser();
-  const db = useFirestore();
-  const { toast } = useToast();
-  const [message, setMessage] = React.useState(`Hi! I'm interested in ${hostel.name}.`);
-  const [isSending, setIsSending] = React.useState(false);
-  const [open, setOpen] = React.useState(false);
-
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !db) return;
-    setIsSending(true);
-    
-    const inquiryData = { 
-        senderUid: String(user.uid), 
-        senderName: String(user.displayName || user.email || "Student User"), 
-        ownerUid: String(hostel.ownerUid || user.uid),
-        hostelId: Number(hostel.id), 
-        hostelName: String(hostel.name), 
-        message: String(message), 
-        createdAt: new Date().toISOString() 
-    };
-
-    addDoc(collection(db, "inquiries"), inquiryData)
-        .then(() => { 
-            toast({ title: "Message Sent", description: "Expect a reply shortly!" }); 
-            setOpen(false);
-        })
-        .catch(async () => {
-            const error = new FirestorePermissionError({ path: 'inquiries', operation: 'create', requestResourceData: inquiryData });
-            errorEmitter.emit('permission-error', error);
-        })
-        .finally(() => setIsSending(false));
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="flex-1 h-9" onClick={(e) => e.stopPropagation()}>
-            <MessageCircle className="mr-2 h-4 w-4" /> 
-            Contact
-        </Button>
-      </DialogTrigger>
-      <DialogContent onClick={(e) => e.stopPropagation()}>
-        <DialogHeader>
-            <DialogTitle className="font-headline">Quick Inquiry</DialogTitle>
-            <DialogDescription>Direct message for {hostel.name}.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSendMessage} className="space-y-4 pt-4">
-            <Textarea 
-                value={message} 
-                onChange={e => setMessage(e.target.value)} 
-                className="min-h-[100px]"
-                required 
-            />
-            <Button type="submit" disabled={isSending} className="w-full">
-                {isSending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send Inquiry"}
-            </Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-function ReservationCard({ hostel }: { hostel: Hostel }) {
-    const { user } = useUser();
-    const db = useFirestore();
-    const { toast } = useToast();
-    const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-    const handleReserve = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (!user || !db) return;
-        setIsSubmitting(true);
-        
-        const bookingData = { 
-            studentUid: String(user.uid), 
-            studentName: String(user.displayName || user.email || "Student User"), 
-            ownerUid: String(hostel.ownerUid || user.uid),
-            hostelId: Number(hostel.id), 
-            hostelName: String(hostel.name), 
-            status: 'pending', 
-            price: Number(hostel.price), 
-            moveInDate: "2026-04-03", 
-            duration: "1 Year", 
-            preferences: {
-                cleanliness: "Very important",
-                noiseLevel: "Moderate",
-                studyHabits: "Strict",
-                interests: "Reading",
-                sleepSchedule: "Early bird",
-            }, 
-            createdAt: new Date().toISOString() 
-        };
-
-        addDoc(collection(db, "bookings"), bookingData)
-            .then(() => {
-                toast({ title: "Reservation Sent!", description: "Live tracking active on dashboard." });
-            })
-            .catch(async () => {
-                const error = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: bookingData });
-                errorEmitter.emit('permission-error', error);
-            })
-            .finally(() => setIsSubmitting(false));
-    };
-
-    return (
-        <Card className="sticky top-24 shadow-2xl border-border rounded-2xl overflow-hidden bg-card" onClick={(e) => e.stopPropagation()}>
-            <CardHeader className="p-6 pb-2">
-                <div className="flex justify-between items-baseline">
-                    <p className="text-2xl font-black text-foreground tracking-tighter">₹{hostel.price.toLocaleString()}</p>
-                    <span className="text-sm font-medium text-muted-foreground">/ month</span>
-                </div>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-                <div className="grid grid-cols-2 border rounded-xl overflow-hidden border-border/60">
-                    <div className="p-3 border-r border-b space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-foreground">Move-in</Label>
-                        <Input type="date" defaultValue="2026-04-03" className="h-6 border-none p-0 focus-visible:ring-0 text-xs font-medium" />
-                    </div>
-                    <div className="p-3 border-b space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-foreground">Duration</Label>
-                        <Select defaultValue="1 Year">
-                            <SelectTrigger className="h-6 border-none p-0 focus:ring-0 text-xs font-medium shadow-none"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value="6 Months">6 Months</SelectItem><SelectItem value="1 Year">1 Year</SelectItem></SelectContent>
-                        </Select>
-                    </div>
-                    <div className="col-span-2 p-3 space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-foreground">Guests</Label>
-                        <Select defaultValue="1 guest">
-                            <SelectTrigger className="h-6 border-none p-0 focus:ring-0 text-xs font-medium shadow-none"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value="1 guest">1 guest</SelectItem><SelectItem value="2 guests">2 guests (shared)</SelectItem></SelectContent>
-                        </Select>
-                    </div>
-                </div>
-                <Button className="w-full h-12 text-md font-bold bg-[#FF385C] hover:bg-[#FF385C]/90 text-white rounded-lg shadow-sm" onClick={handleReserve} disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Reserve"}
-                </Button>
-                <p className="text-center text-xs text-muted-foreground font-medium">You won't be charged yet</p>
-            </CardContent>
-            <CardFooter className="p-6 pt-0 border-t bg-muted/5">
-                <div className="w-full space-y-3 pt-4">
-                    <div className="flex justify-between text-sm">
-                        <span className="underline text-muted-foreground">Service fee</span>
-                        <span>₹0</span>
-                    </div>
-                    <Separator />
-                    <div className="flex justify-between font-bold text-base">
-                        <span>Total</span>
-                        <span>₹{hostel.price.toLocaleString()}</span>
-                    </div>
-                </div>
-            </CardFooter>
-        </Card>
-    );
-}
-
-function HostelDetailsDialog({ hostel, trigger }: { hostel: Hostel, trigger: React.ReactNode }) {
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                {trigger}
-            </DialogTrigger>
-            <DialogContent className="max-w-[1120px] max-h-[95vh] p-0 overflow-hidden rounded-3xl border-none shadow-2xl">
-                <ScrollArea className="h-full">
-                    <div className="p-6 sm:p-10 lg:p-12 space-y-8">
-                        {/* Header */}
-                        <div className="flex flex-col gap-2">
-                            <h2 className="text-3xl font-black font-headline text-foreground tracking-tight">{hostel.name}</h2>
-                            <div className="flex flex-wrap items-center justify-between gap-4">
-                                <div className="flex items-center gap-2 text-sm font-bold text-foreground underline decoration-2">
-                                    <StarRating rating={hostel.rating} />
-                                    <span>·</span>
-                                    <span>{hostel.area}, Nagpur</span>
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <Button variant="ghost" size="sm" className="font-bold underline"><Share className="h-4 w-4 mr-2" /> Share</Button>
-                                    <Button variant="ghost" size="sm" className="font-bold underline"><Heart className="h-4 w-4 mr-2" /> Save</Button>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Photo Grid */}
-                        <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative">
-                            <div className="col-span-2 row-span-2 relative">
-                                <Image src={placeholderImages.grid[0]} fill className="object-cover" alt="H1" />
-                            </div>
-                            <div className="relative">
-                                <Image src={placeholderImages.grid[1]} fill className="object-cover" alt="H2" />
-                            </div>
-                            <div className="relative">
-                                <Image src={placeholderImages.grid[2]} fill className="object-cover" alt="H3" />
-                            </div>
-                            <div className="relative">
-                                <Image src={placeholderImages.grid[3]} fill className="object-cover" alt="H4" />
-                            </div>
-                            <div className="relative">
-                                <Image src={placeholderImages.grid[4]} fill className="object-cover" alt="H5" />
-                            </div>
-                            <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all photos</Button>
-                        </div>
-
-                        {/* Main Layout */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 pb-20">
-                            {/* Content Column */}
-                            <div className="lg:col-span-7 space-y-8">
-                                <div className="space-y-1">
-                                    <h3 className="text-2xl font-black text-foreground">Entire room in {hostel.area}, Nagpur</h3>
-                                    <p className="text-base text-foreground font-medium">1 guest · 1 bedroom · 1 bed · shared bath</p>
-                                </div>
-
-                                <div className="flex items-center gap-4 py-4 border-b">
-                                    <Avatar className="h-12 w-12 border">
-                                        <AvatarFallback className="bg-muted font-bold">OS</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="text-base font-black">Hosted by Student Nest</p>
-                                        <p className="text-sm text-muted-foreground font-medium">Verified Owner · 3 years hosting</p>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-6">
-                                    <div className="flex gap-4">
-                                        <Zap className="h-6 w-6 mt-1 text-foreground" />
-                                        <div>
-                                            <p className="font-black text-base text-foreground">Designed for staying cool</p>
-                                            <p className="text-sm text-muted-foreground font-medium">Beat the heat with modern AC and ventilation.</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-4">
-                                        <ShieldCheck className="h-6 w-6 mt-1 text-foreground" />
-                                        <div>
-                                            <p className="font-black text-base text-foreground">Self check-in</p>
-                                            <p className="text-sm text-muted-foreground font-medium">Check in with the building staff any time.</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <Separator />
-
-                                <div className="space-y-4">
-                                    <p className="text-base text-foreground font-medium leading-relaxed">
-                                        Step in and take a break in this minimalist and stylish home, surrounded by the serenity of Nagpur. Perfect for students looking for a focused study environment.
-                                    </p>
-                                </div>
-
-                                <Separator />
-
-                                <div className="space-y-6">
-                                    <h3 className="text-2xl font-black text-foreground">What this place offers</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
-                                        <div className="flex items-center gap-4 font-medium"><Wifi className="h-5 w-5 text-muted-foreground" /> <span>High speed Wifi</span></div>
-                                        <div className="flex items-center gap-4 font-medium"><Shield className="h-5 w-5 text-muted-foreground" /> <span>24/7 Security</span></div>
-                                        <div className="flex items-center gap-4 font-medium"><Coffee className="h-5 w-5 text-muted-foreground" /> <span>Mess included</span></div>
-                                        <div className="flex items-center gap-4 font-medium"><Building className="h-5 w-5 text-muted-foreground" /> <span>Library access</span></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Reservation Column */}
-                            <div className="lg:col-span-5 relative">
-                                <ReservationCard hostel={hostel} />
-                            </div>
-                        </div>
-                    </div>
-                </ScrollArea>
-            </DialogContent>
-        </Dialog>
-    )
-}
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   return (
-    <HostelDetailsDialog 
-        hostel={hostel}
-        trigger={
-            <Card className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
-                <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
-                    <Image 
-                        src={placeholderImages.hostel.src} 
-                        alt={hostel.name} 
-                        fill 
-                        className="object-cover group-hover:scale-105 transition-transform duration-700" 
-                    />
-                    <div className="absolute top-3 left-3">
-                        <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
-                            Guest favourite
-                        </Badge>
-                    </div>
-                    <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.stopPropagation(); }}>
-                        <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
-                    </button>
+    <Link href={`/hostels/${hostel.id}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
+        <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
+            <Image 
+                src={placeholderImages.hostel.src} 
+                alt={hostel.name} 
+                fill 
+                className="object-cover group-hover:scale-105 transition-transform duration-700" 
+            />
+            <div className="absolute top-3 left-3">
+                <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
+                    Guest favourite
+                </Badge>
+            </div>
+            <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
+            </button>
+        </div>
+        <CardContent className="p-0 flex-grow">
+            <div className="flex justify-between items-start">
+                <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
+                <div className="flex items-center gap-1 shrink-0">
+                    <Star className="h-3 w-3 fill-foreground" />
+                    <span className="text-xs font-medium">{hostel.rating}</span>
                 </div>
-                <CardContent className="p-0 flex-grow">
-                    <div className="flex justify-between items-start">
-                        <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
-                        <div className="flex items-center gap-1 shrink-0">
-                            <Star className="h-3 w-3 fill-foreground" />
-                            <span className="text-xs font-medium">{hostel.rating}</span>
-                        </div>
-                    </div>
-                    <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area}, Nagpur</CardDescription>
-                    <p className="text-sm mt-1 text-foreground">
-                        <span className="font-black">₹{hostel.price.toLocaleString()}</span>
-                        <span className="text-muted-foreground font-medium"> /month</span>
-                    </p>
-                </CardContent>
-                <CardFooter className="p-0 mt-3 flex gap-3">
-                    <ContactOwnerDialog hostel={hostel} />
-                    <Button size="sm" className="flex-1 h-9 shadow-sm" onClick={(e) => e.stopPropagation()}>View Details</Button>
-                </CardFooter>
-            </Card>
-        }
-    />
+            </div>
+            <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area}, Nagpur</CardDescription>
+            <p className="text-sm mt-1 text-foreground">
+                <span className="font-black">₹{hostel.price.toLocaleString()}</span>
+                <span className="text-muted-foreground font-medium"> /month</span>
+            </p>
+        </CardContent>
+    </Link>
   )
 }
-
-// --- Page ---
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
