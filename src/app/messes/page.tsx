@@ -169,7 +169,7 @@ export default function MessSearchPage() {
     };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)] bg-muted/[0.03]">
+    <div className="flex flex-col h-[calc(100vh-60px)] bg-background">
         <header className="p-8 md:p-12 border-b bg-card shadow-sm">
             <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="space-y-1">

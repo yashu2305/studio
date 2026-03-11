@@ -101,7 +101,7 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-muted/10 p-4">
+        <div className="flex items-center justify-center min-h-screen bg-background p-4">
             <Card className="w-full max-w-sm shadow-2xl border-primary/5">
                 <CardHeader className="space-y-1">
                     <CardTitle className="text-2xl font-headline font-black text-primary">Student Nest</CardTitle>

@@ -271,7 +271,7 @@ export default function OwnerDashboardPage() {
     }, [bookings, bookingsLoading, user?.uid, db]);
 
     return (
-        <div className="p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
+        <div className="p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">
             <header className="mb-12">
                 <div className="space-y-1">
                     <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Owner Control Hub</h1>

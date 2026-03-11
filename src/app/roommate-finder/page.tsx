@@ -172,7 +172,7 @@ export default function RoommateFinderPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)] bg-muted/[0.03]">
+    <div className="flex flex-col h-[calc(100vh-60px)] bg-background">
         <header className="p-8 border-b bg-card shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
             <div>
                 <h1 className="text-3xl font-headline font-black text-primary tracking-tight">Smart Matcher</h1>

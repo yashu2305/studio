@@ -232,7 +232,7 @@ export default function StudentDashboardPage() {
     };
 
     return (
-        <div className="p-4 sm:p-8 md:p-12 bg-muted/[0.03] min-h-[calc(100vh-60px)]">
+        <div className="p-4 sm:p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">
             <header className="mb-8 sm:mb-12">
                 <div className="space-y-1">
                     <h1 className="text-3xl sm:text-4xl font-headline font-black text-primary tracking-tight">Student Dashboard</h1>
