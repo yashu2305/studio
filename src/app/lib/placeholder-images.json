@@ -1,58 +1,58 @@
 {
   "hero": {
-    "src": "https://picsum.photos/seed/hostel-bright/1200/600",
+    "src": "https://picsum.photos/seed/white-hero-space/1200/600",
     "width": 1200,
     "height": 600,
-    "alt": "Modern student co-living space",
+    "alt": "Modern student space",
     "hint": "white background"
   },
   "hostel": {
-    "src": "https://picsum.photos/seed/clean-room-white/600/600",
+    "src": "https://picsum.photos/seed/white-room-bright/600/600",
     "width": 600,
     "height": 600,
-    "alt": "Minimalist student bedroom",
+    "alt": "Clean hostel room",
     "hint": "white background"
   },
   "hostelRoom": {
-    "src": "https://picsum.photos/seed/white-interior-hostel/600/400",
+    "src": "https://picsum.photos/seed/white-bed-minimal/600/400",
     "width": 600,
     "height": 400,
-    "alt": "Bright hostel interior",
+    "alt": "Minimalist bedroom",
     "hint": "white background"
   },
   "mess": {
-    "src": "https://picsum.photos/seed/clean-food-plate/600/600",
+    "src": "https://picsum.photos/seed/white-plate-food/600/600",
     "width": 600,
     "height": 600,
-    "alt": "Healthy meal on white plate",
+    "alt": "Fresh healthy meal",
     "hint": "white background"
   },
   "avatar": {
-    "src": "https://picsum.photos/seed/student-portrait/100/100",
+    "src": "https://picsum.photos/seed/white-avatar-person/100/100",
     "width": 100,
     "height": 100,
-    "alt": "Student profile",
-    "hint": "person portrait"
+    "alt": "User profile",
+    "hint": "white background"
   },
   "qrCode": {
-    "src": "https://picsum.photos/seed/qr-clean-white/250/250",
+    "src": "https://picsum.photos/seed/white-qr-payment/250/250",
     "width": 250,
     "height": 250,
-    "alt": "Payment QR code",
-    "hint": "qr code"
+    "alt": "Payment QR",
+    "hint": "white background"
   },
   "community": {
-    "src": "https://picsum.photos/seed/bright-study-hall/800/500",
+    "src": "https://picsum.photos/seed/white-study-students/800/500",
     "width": 800,
     "height": 500,
-    "alt": "Students in a bright library",
+    "alt": "Student community",
     "hint": "white background"
   },
   "grid": [
-    "https://picsum.photos/seed/h1/800/600",
-    "https://picsum.photos/seed/h2/400/300",
-    "https://picsum.photos/seed/h3/400/300",
-    "https://picsum.photos/seed/h4/400/300",
-    "https://picsum.photos/seed/h5/400/300"
+    "https://picsum.photos/seed/white-grid-1/800/600",
+    "https://picsum.photos/seed/white-grid-2/400/300",
+    "https://picsum.photos/seed/white-grid-3/400/300",
+    "https://picsum.photos/seed/white-grid-4/400/300",
+    "https://picsum.photos/seed/white-grid-5/400/300"
   ]
 }

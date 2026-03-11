@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, doc, updateDoc, addDoc } from "firebase/firestore";
@@ -29,6 +29,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import placeholderImages from "@/app/lib/placeholder-images.json";
 
 const chartData = [
     { month: "Jan", occupancy: 65 },
@@ -362,7 +363,10 @@ export default function OwnerDashboardPage() {
                         </CardHeader>
                         <CardContent className="p-6 text-center">
                             <div className="py-10 space-y-3">
-                                <MessageSquare className="h-10 w-10 text-muted-foreground/10 mx-auto" />
+                                <Avatar className="h-12 w-12 mx-auto border-2 border-primary/10 mb-4">
+                                    <AvatarImage src={placeholderImages.avatar.src} />
+                                    <AvatarFallback><MessageSquare className="h-6 w-6 text-muted-foreground/20" /></AvatarFallback>
+                                </Avatar>
                                 <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Inquiries from students will appear here.</p>
                             </div>
                         </CardContent>
