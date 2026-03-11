@@ -1,58 +1,59 @@
+
 {
   "hero": {
-    "src": "https://picsum.photos/seed/white-hero-space/1200/600",
+    "src": "https://placehold.co/1200x600/f8fafc/cbd5e1?text=Hero+Image",
     "width": 1200,
     "height": 600,
-    "alt": "Modern student space",
+    "alt": "Empty placeholder",
     "hint": "white background"
   },
   "hostel": {
-    "src": "https://picsum.photos/seed/white-room-bright/600/600",
+    "src": "https://placehold.co/600x600/f8fafc/cbd5e1?text=Hostel+Photo",
     "width": 600,
     "height": 600,
-    "alt": "Clean hostel room",
+    "alt": "Empty placeholder",
     "hint": "white background"
   },
   "hostelRoom": {
-    "src": "https://picsum.photos/seed/white-bed-minimal/600/400",
+    "src": "https://placehold.co/600x400/f8fafc/cbd5e1?text=Room+Photo",
     "width": 600,
     "height": 400,
-    "alt": "Minimalist bedroom",
+    "alt": "Empty placeholder",
     "hint": "white background"
   },
   "mess": {
-    "src": "https://picsum.photos/seed/white-plate-food/600/600",
+    "src": "https://placehold.co/600x600/f8fafc/cbd5e1?text=Mess+Photo",
     "width": 600,
     "height": 600,
-    "alt": "Fresh healthy meal",
+    "alt": "Empty placeholder",
     "hint": "white background"
   },
   "avatar": {
-    "src": "https://picsum.photos/seed/white-avatar-person/100/100",
+    "src": "https://placehold.co/100x100/f1f5f9/94a3b8?text=User",
     "width": 100,
     "height": 100,
-    "alt": "User profile",
+    "alt": "User placeholder",
     "hint": "white background"
   },
   "qrCode": {
-    "src": "https://picsum.photos/seed/white-qr-payment/250/250",
+    "src": "https://placehold.co/250x250/f8fafc/cbd5e1?text=QR+Code",
     "width": 250,
     "height": 250,
-    "alt": "Payment QR",
+    "alt": "QR placeholder",
     "hint": "white background"
   },
   "community": {
-    "src": "https://picsum.photos/seed/white-study-students/800/500",
+    "src": "https://placehold.co/800x500/f8fafc/cbd5e1?text=Community+Space",
     "width": 800,
     "height": 500,
-    "alt": "Student community",
+    "alt": "Community placeholder",
     "hint": "white background"
   },
   "grid": [
-    "https://picsum.photos/seed/white-grid-1/800/600",
-    "https://picsum.photos/seed/white-grid-2/400/300",
-    "https://picsum.photos/seed/white-grid-3/400/300",
-    "https://picsum.photos/seed/white-grid-4/400/300",
-    "https://picsum.photos/seed/white-grid-5/400/300"
+    "https://placehold.co/800x600/f8fafc/cbd5e1?text=Main+Photo",
+    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Interior+1",
+    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Interior+2",
+    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Exterior",
+    "https://placehold.co/400x300/f8fafc/cbd5e1?text=Common+Area"
   ]
 }

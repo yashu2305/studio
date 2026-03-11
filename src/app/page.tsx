@@ -138,7 +138,7 @@ export default function WelcomePage() {
           <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
-                Popular hostels in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
+                Available hostels in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
               </h2>
             </div>
             
@@ -147,7 +147,7 @@ export default function WelcomePage() {
                 <Link key={hostel.id} href={`/hostels/${hostel.id}`} className="group cursor-pointer">
                     <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border border-border/50">
                         <Image 
-                            src={placeholderImages.hostel?.src || "https://picsum.photos/seed/hostel/600/600"} 
+                            src={placeholderImages.hostel.src} 
                             alt={hostel.name} 
                             fill 
                             className="object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -158,7 +158,7 @@ export default function WelcomePage() {
                             </Badge>
                         </div>
                         <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => e.preventDefault()}>
-                            <Heart className="h-6 w-6 stroke-[2px] opacity-90 fill-black/20" />
+                            <Heart className={`h-6 w-6 stroke-[2px] opacity-90 ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
                         </button>
                     </div>
                     <div className="flex justify-between items-start">
@@ -183,7 +183,7 @@ export default function WelcomePage() {
           <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
-                Available next month in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
+                Available meal services in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
               </h2>
             </div>
             
@@ -192,7 +192,7 @@ export default function WelcomePage() {
                 <div key={mess.id} className="group cursor-pointer">
                   <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border border-border/50">
                     <Image 
-                      src={placeholderImages.mess?.src || "https://picsum.photos/seed/mess/600/600"} 
+                      src={placeholderImages.mess.src} 
                       alt={mess.name} 
                       fill 
                       className="object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -203,7 +203,7 @@ export default function WelcomePage() {
                       </Badge>
                     </div>
                     <button className="absolute top-3 right-3 text-white drop-shadow-lg">
-                      <Heart className="h-6 w-6 stroke-[2px] opacity-90 fill-black/20" />
+                      <Heart className={`h-6 w-6 stroke-[2px] opacity-90 ${mess.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
                     </button>
                   </div>
                   <div className="flex justify-between items-start">
@@ -237,9 +237,9 @@ export default function WelcomePage() {
                   <Link href="/roommate-finder">Try Smart Matcher</Link>
                 </Button>
               </div>
-              <div className="flex-1 relative aspect-video w-full rounded-2xl overflow-hidden shadow-2xl border">
+              <div className="flex-1 relative aspect-video w-full rounded-2xl overflow-hidden shadow-2xl border bg-muted">
                 <Image 
-                  src={placeholderImages.community?.src || "https://picsum.photos/seed/community/800/600"} 
+                  src={placeholderImages.community.src} 
                   alt="Community" 
                   fill 
                   className="object-cover" 
