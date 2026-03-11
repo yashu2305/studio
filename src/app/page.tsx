@@ -82,15 +82,15 @@ export default function WelcomePage() {
         {/* --- Floating Search Bar --- */}
         <div className="container mx-auto px-6 pb-6 pt-2 flex justify-center">
           <div className="w-full max-w-3xl flex items-center border rounded-full shadow-lg bg-card hover:bg-muted/50 transition-colors cursor-pointer group">
-            <div className="flex-1 px-8 py-3 border-r group-hover:border-transparent">
+            <div className="flex-1 px-8 py-3 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest">Where</p>
               <p className="text-sm text-muted-foreground">Search destinations</p>
             </div>
-            <div className="flex-1 px-8 py-3 border-r group-hover:border-transparent">
+            <div className="flex-1 px-8 py-3 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest">When</p>
               <p className="text-sm text-muted-foreground">Add dates</p>
             </div>
-            <div className="flex-1 px-8 py-3 flex items-center justify-between">
+            <div className="flex-1 px-8 py-3 flex items-center justify-between text-left">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest">Who</p>
                 <p className="text-sm text-muted-foreground">Add guests</p>
@@ -104,6 +104,29 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1 container mx-auto px-6 py-12">
+        {/* --- Hero / Category Section --- */}
+        <section className="mb-16">
+          <div className="relative w-full aspect-[21/9] rounded-3xl overflow-hidden mb-12 shadow-2xl">
+            <Image 
+              src={placeholderImages.hero.src} 
+              alt={placeholderImages.hero.alt} 
+              fill 
+              className="object-cover" 
+              data-ai-hint="student accommodation"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex items-center p-12">
+              <div className="max-w-md space-y-4">
+                <Badge className="bg-primary text-primary-foreground font-black uppercase tracking-widest text-[10px] px-3 py-1">New Listings</Badge>
+                <h2 className="text-4xl md:text-5xl font-black text-white tracking-tighter leading-none">Find your perfect student nest in Nagpur.</h2>
+                <p className="text-white/80 font-medium">Safe, affordable, and vetted student housing at your fingertips.</p>
+                <Button size="lg" className="h-12 px-8 font-black rounded-full shadow-xl" asChild>
+                  <Link href="/hostel-search">Start Searching</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* --- Listing Section 1 --- */}
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
@@ -114,14 +137,15 @@ export default function WelcomePage() {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {hostels.slice(0, 4).map((hostel) => (
+            {hostels.slice(0, 4).map((hostel, index) => (
               <div key={hostel.id} className="group cursor-pointer">
-                <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
+                <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={placeholderImages.hostel.src} 
+                    src={`https://picsum.photos/seed/h${index + 10}/600/600`} 
                     alt={hostel.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
+                    data-ai-hint="bedroom interior"
                   />
                   <div className="absolute top-3 left-3">
                     <Badge variant="secondary" className="bg-white/95 text-foreground font-black text-[10px] border-none shadow-sm px-2">
@@ -129,7 +153,7 @@ export default function WelcomePage() {
                     </Badge>
                   </div>
                   <button className="absolute top-3 right-3 text-white/80 hover:text-white transition-colors">
-                    <Heart className="h-6 w-6 stroke-[2px]" />
+                    <Heart className="h-6 w-6 stroke-[2px] drop-shadow-md" />
                   </button>
                 </div>
                 <div className="flex justify-between items-start">
@@ -159,17 +183,18 @@ export default function WelcomePage() {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {messes.slice(0, 4).map((mess) => (
+            {messes.slice(0, 4).map((mess, index) => (
               <div key={mess.id} className="group cursor-pointer">
-                <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
+                <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={placeholderImages.mess.src} 
+                    src={`https://picsum.photos/seed/m${index + 20}/600/600`} 
                     alt={mess.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
+                    data-ai-hint="indian thali"
                   />
                   <button className="absolute top-3 right-3 text-white/80 hover:text-white transition-colors">
-                    <Heart className="h-6 w-6 stroke-[2px]" />
+                    <Heart className="h-6 w-6 stroke-[2px] drop-shadow-md" />
                   </button>
                 </div>
                 <div className="flex justify-between items-start">
@@ -186,6 +211,28 @@ export default function WelcomePage() {
                 </p>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* --- Community Section --- */}
+        <section className="mb-16">
+          <div className="bg-muted/20 rounded-3xl p-12 flex flex-col md:flex-row items-center gap-12 border border-primary/5">
+            <div className="flex-1 space-y-6">
+              <h2 className="text-4xl font-black tracking-tight">Meet your next roommate.</h2>
+              <p className="text-muted-foreground font-medium">Our AI-powered matcher connects you with students sharing your habits and college. From VNIT to JIT, we've got you covered.</p>
+              <Button size="lg" className="rounded-full font-black px-10 h-12 shadow-xl" asChild>
+                <Link href="/roommate-finder">Try Smart Matcher</Link>
+              </Button>
+            </div>
+            <div className="flex-1 relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-2xl">
+              <Image 
+                src={placeholderImages.community.src} 
+                alt={placeholderImages.community.alt} 
+                fill 
+                className="object-cover" 
+                data-ai-hint="students study"
+              />
+            </div>
           </div>
         </section>
 
@@ -213,7 +260,7 @@ export default function WelcomePage() {
           <div className="space-y-4">
             <h4 className="text-xs font-black uppercase tracking-widest">Community</h4>
             <ul className="text-sm space-y-3 text-muted-foreground font-medium">
-              <li><Link href="#" className="hover:underline">Roommate Finder</Link></li>
+              <li><Link href="/roommate-finder" className="hover:underline">Roommate Finder</Link></li>
               <li><Link href="#" className="hover:underline">Peer Community</Link></li>
               <li><Link href="#" className="hover:underline">Student Events</Link></li>
             </ul>
@@ -221,7 +268,7 @@ export default function WelcomePage() {
           <div className="space-y-4">
             <h4 className="text-xs font-black uppercase tracking-widest">Hosting</h4>
             <ul className="text-sm space-y-3 text-muted-foreground font-medium">
-              <li><Link href="#" className="hover:underline">List your hostel</Link></li>
+              <li><Link href="/login" className="hover:underline">List your hostel</Link></li>
               <li><Link href="#" className="hover:underline">Owner resources</Link></li>
               <li><Link href="#" className="hover:underline">Trust & Safety</Link></li>
             </ul>

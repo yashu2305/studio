@@ -1,38 +1,44 @@
 {
   "hero": {
-    "src": "https://placehold.co/600x400/FFFFFF/64748b.png?text=Demo+Hero+Image",
-    "width": 600,
-    "height": 400,
-    "alt": "Hero"
+    "src": "https://picsum.photos/seed/101/1200/600",
+    "width": 1200,
+    "height": 600,
+    "alt": "Modern student co-living space"
   },
   "hostel": {
-    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Hostel+Demo",
-    "width": 400,
-    "height": 250,
-    "alt": "Hostel"
+    "src": "https://picsum.photos/seed/102/600/400",
+    "width": 600,
+    "height": 400,
+    "alt": "Clean and cozy student room"
   },
   "hostelRoom": {
-    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Room+Demo",
-    "width": 400,
-    "height": 250,
-    "alt": "Hostel Room"
+    "src": "https://picsum.photos/seed/103/600/400",
+    "width": 600,
+    "height": 400,
+    "alt": "Well-lit hostel interior"
   },
   "mess": {
-    "src": "https://placehold.co/400x250/FFFFFF/64748b.png?text=Mess+Demo",
-    "width": 400,
-    "height": 250,
-    "alt": "Mess"
+    "src": "https://picsum.photos/seed/104/600/400",
+    "width": 600,
+    "height": 400,
+    "alt": "Delicious and healthy Indian thali"
   },
   "avatar": {
-    "src": "https://placehold.co/100x100/FFFFFF/64748b.png?text=User",
+    "src": "https://picsum.photos/seed/105/100/100",
     "width": 100,
     "height": 100,
-    "alt": "User"
+    "alt": "Student profile picture"
   },
   "qrCode": {
-    "src": "https://placehold.co/250x250/FFFFFF/64748b.png?text=QR+Code",
+    "src": "https://picsum.photos/seed/106/250/250",
     "width": 250,
     "height": 250,
-    "alt": "QR Code"
+    "alt": "Payment QR code"
+  },
+  "community": {
+    "src": "https://picsum.photos/seed/107/800/500",
+    "width": 800,
+    "height": 500,
+    "alt": "Students studying together"
   }
 }
