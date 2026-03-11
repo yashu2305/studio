@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -41,14 +42,16 @@ export default function WelcomePage() {
   const [activeCategory, setActiveCategory] = React.useState("Hostel");
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <header className="sticky top-0 z-50 w-full bg-background border-b shadow-sm">
+    <div className="flex flex-col min-h-screen bg-white">
+      {/* Airbnb Style Top Header */}
+      <header className="sticky top-0 z-50 w-full bg-white border-b">
         <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-primary">
             <Bird className="h-8 w-8 stroke-[3px]" />
             <h1 className="text-xl font-black tracking-tighter hidden md:block">studentnest</h1>
           </Link>
 
+          {/* Category Navigation */}
           <nav className="flex items-center gap-8">
             {categories.map((cat) => (
               <button
@@ -80,14 +83,14 @@ export default function WelcomePage() {
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-card">
+                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
                   <Menu className="h-4 w-4" />
                   <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
                     <UserIcon className="h-5 w-5 text-white" />
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-card border-none">
+              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-white border-none">
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer">
                   <Link href="#" className="w-full flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-primary" /> Help Centre
@@ -109,11 +112,12 @@ export default function WelcomePage() {
           </div>
         </div>
 
+        {/* Pill Search Bar */}
         <div className="container mx-auto px-6 lg:px-20 pb-6 pt-2 flex justify-center">
-          <div className="w-full max-w-3xl flex items-center border rounded-full shadow-lg bg-card hover:bg-muted/50 transition-colors cursor-pointer group">
+          <div className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-white hover:bg-muted/30 transition-colors cursor-pointer group">
             <div className="flex-[1.5] px-8 py-3.5 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest">Where</p>
-              <p className="text-sm text-muted-foreground font-medium">Search Nagpur</p>
+              <p className="text-sm text-muted-foreground font-medium">Search Nagpur destinations</p>
             </div>
             <div className="flex-1 px-8 py-3.5 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest">When</p>
@@ -132,19 +136,20 @@ export default function WelcomePage() {
         </div>
       </header>
 
+      {/* Main Content Area */}
       <main className="flex-1 container mx-auto px-6 lg:px-20 py-12">
         {activeCategory === "Hostel" && (
           <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
-                Available hostels in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
+                Popular homes in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
               </h2>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
               {hostels.slice(0, 10).map((hostel) => (
                 <Link key={hostel.id} href={`/hostels/${hostel.id}`} className="group cursor-pointer">
-                    <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border border-border/50">
+                    <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none">
                         <Image 
                             src={placeholderImages.hostel.src} 
                             alt={hostel.name} 
@@ -170,7 +175,7 @@ export default function WelcomePage() {
                     <p className="text-sm text-muted-foreground font-medium">{hostel.area}, Nagpur</p>
                     <p className="text-sm mt-1">
                         <span className="font-black">₹{hostel.price.toLocaleString()}</span>
-                        <span className="text-muted-foreground font-medium"> /month</span>
+                        <span className="text-muted-foreground font-medium"> per month</span>
                     </p>
                 </Link>
               ))}
@@ -189,7 +194,7 @@ export default function WelcomePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
               {messes.slice(0, 10).map((mess) => (
                 <div key={mess.id} className="group cursor-pointer">
-                  <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border border-border/50">
+                  <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none">
                     <Image 
                       src={placeholderImages.mess.src} 
                       alt={mess.name} 
@@ -215,7 +220,7 @@ export default function WelcomePage() {
                   <p className="text-sm text-muted-foreground font-medium">{mess.distance}km away</p>
                   <p className="text-sm mt-1">
                     <span className="font-black">₹{mess.price.toLocaleString()}</span>
-                    <span className="text-muted-foreground font-medium"> /month</span>
+                    <span className="text-muted-foreground font-medium"> per month</span>
                   </p>
                 </div>
               ))}
@@ -223,31 +228,7 @@ export default function WelcomePage() {
           </section>
         )}
 
-        {activeCategory === "Services" && (
-          <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-            <div className="bg-muted/20 rounded-3xl p-12 flex flex-col md:flex-row items-center gap-12 border border-primary/5">
-              <div className="flex-1 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full text-primary text-[10px] font-black uppercase tracking-widest">
-                  <Sparkles className="h-3 w-3" /> Smart Matching
-                </div>
-                <h2 className="text-4xl font-black tracking-tight">Your perfect roommate is one match away.</h2>
-                <p className="text-muted-foreground font-medium text-lg leading-relaxed max-w-md">Our AI analysis habits, college, and social preferences to find the best co-living partner for your student journey.</p>
-                <Button size="lg" className="rounded-full font-black px-10 h-14 shadow-xl bg-primary text-white hover:bg-primary/90" asChild>
-                  <Link href="/roommate-finder">Try Smart Matcher</Link>
-                </Button>
-              </div>
-              <div className="flex-1 relative aspect-video w-full rounded-2xl overflow-hidden shadow-2xl border bg-muted">
-                <Image 
-                  src={placeholderImages.community.src} 
-                  alt="Community" 
-                  fill 
-                  className="object-cover" 
-                />
-              </div>
-            </div>
-          </section>
-        )}
-
+        {/* Floating Price Tooltip */}
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-40">
           <div className="bg-white text-foreground px-6 py-3 rounded-full shadow-2xl border flex items-center gap-3">
             <div className="p-1.5 bg-primary rounded-full">
@@ -258,7 +239,8 @@ export default function WelcomePage() {
         </div>
       </main>
 
-      <footer className="bg-[#F7F7F7] border-t py-16">
+      {/* Clean Airbnb Footer */}
+      <footer className="bg-white border-t py-16">
         <div className="container mx-auto px-6 lg:px-20 grid grid-cols-1 md:grid-cols-4 gap-12">
           <div className="space-y-4">
             <h4 className="text-sm font-bold">Support</h4>

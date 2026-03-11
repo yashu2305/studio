@@ -42,7 +42,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
                 <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
             </button>
         </div>
-        <CardContent className="p-0 flex-grow">
+        <CardContent className="p-0 flex-grow bg-white">
             <div className="flex justify-between items-start">
                 <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
                 <div className="flex items-center gap-1 shrink-0">
@@ -75,8 +75,8 @@ export default function HostelSearchPage() {
   }, [searchTerm]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)] bg-background">
-        <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-card">
+    <div className="flex flex-col min-h-screen bg-white">
+        <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
             <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-black text-foreground tracking-tight">Discover Your Nest</h1>
@@ -85,7 +85,7 @@ export default function HostelSearchPage() {
                 <div className="relative w-full max-w-md">
                     <Input 
                         placeholder="Search areas or property names..." 
-                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-background" 
+                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
                     />
@@ -93,7 +93,7 @@ export default function HostelSearchPage() {
                 </div>
             </div>
         </header>
-        <main className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-20 py-12">
+        <main className="flex-1 px-6 sm:px-10 lg:px-20 py-12 bg-white">
             <div className="max-w-[1120px] mx-auto">
                 <div className="flex items-center justify-between mb-10">
                     <h2 className="text-2xl font-black flex items-center gap-3">
