@@ -209,7 +209,7 @@ export default function OwnerDashboardPage() {
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
-        return query(collection(db, "bookings"), where("ownerUid", "==", user.uid));
+        return query(collection(db, "bookings"), where("ownerId", "==", user.uid));
     }, [db, user?.uid]);
 
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
@@ -225,9 +225,9 @@ export default function OwnerDashboardPage() {
                 // Add Yash Mahadik (Pending)
                 if (!yashExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: `demo-yash-${user.uid}`, 
+                        studentId: `demo-yash-${user.uid}`, 
                         studentName: "Yash Mahadik",
-                        ownerUid: user.uid,
+                        ownerId: user.uid,
                         hostelId: 2,
                         hostelName: "Vidarbha PG",
                         status: 'pending',
@@ -248,9 +248,9 @@ export default function OwnerDashboardPage() {
                 // Add Priya Sharma (Confirmed)
                 if (!priyaExists) {
                     addDoc(collection(db, "bookings"), {
-                        studentUid: `demo-priya-${user.uid}`,
+                        studentId: `demo-priya-${user.uid}`,
                         studentName: "Priya Sharma",
-                        ownerUid: user.uid,
+                        ownerId: user.uid,
                         hostelId: 1,
                         hostelName: "Shanti Niketan",
                         status: 'confirmed',

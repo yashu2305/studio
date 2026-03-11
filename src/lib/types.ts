@@ -41,9 +41,9 @@ export interface RoommatePreferences {
 
 export interface Inquiry {
   id?: string;
-  senderUid: string;
+  senderId: string;
   senderName: string;
-  ownerUid: string;
+  ownerId: string;
   hostelId: number;
   hostelName: string;
   message: string;
@@ -52,9 +52,9 @@ export interface Inquiry {
 
 export interface Booking {
   id?: string;
-  studentUid: string;
+  studentId: string;
   studentName: string;
-  ownerUid: string;
+  ownerId: string;
   hostelId: number;
   hostelName: string;
   status: 'pending' | 'confirmed' | 'rejected';

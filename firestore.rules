@@ -1,221 +1,59 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * Core Philosophy: 
-     * This ruleset implements a robust, multi-tenant security model for a student-hostel marketplace. 
-     * It prioritizes Authorization Independence through data denormalization, ensuring that 
-     * security checks for shared entities (like Bookings and ChatThreads) are performant 
-     * and do not require expensive cross-document lookups.
-     *
-     * Data Structure:
-     * - User profiles (Students/Owners) and Favorites are nested under specific user-owned paths.
-     * - Public assets (Hostels/Messes) are top-level for easy discovery.
-     * - Shared transactional data (Bookings/Chats) are top-level but secured by internal UIDs.
-     *
-     * Key Security Decisions:
-     * - Strict ownership for personal data (Students, Owners, Favorites).
-     * - Public visibility for service listings (Hostels, Messes, Colleges, Localities).
-     * - Shared access for Bookings and ChatThreads based on internal 'studentId' and 'ownerId' fields.
-     * - Admin overrides are handled via the /roles_admin/{userId} collection.
-     *
-     * Denormalization for Authorization:
-     * - Bookings and ChatMessages include 'studentId' and 'ownerId' to allow single-document 
-     *   authorization without parent-document 'get()' calls.
-     */
-
-    // --- Helper Functions ---
-
-    /** @description Checks if the user is authenticated. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the user's UID matches the provided ID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if the user's UID matches the owner ID of an existing document. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** @description Checks if the user exists in the admin roles collection. */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    /** @description Checks if the current user is either the student or the owner of a document. */
     function isStudentOrOwner(studentId, ownerId) {
       return isSignedIn() && (request.auth.uid == studentId || request.auth.uid == ownerId);
     }
 
-    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get, write: if isOwner(userId) || isAdmin();
+    }
 
-    /**
-     * @description Rules for student profiles. Access is limited to the student themselves or admins.
-     * @path /students/{studentId}
-     * @allow get, list, create, update: if isOwner(studentId) || isAdmin();
-     * @deny delete: if !isOwner(studentId);
-     * @principle Path-based ownership for root user documents.
-     */
     match /students/{studentId} {
       allow get, list: if isOwner(studentId) || isAdmin();
       allow create: if isOwner(studentId);
-      allow update: if isExistingOwner(studentId) || isAdmin();
+      allow update: if isOwner(studentId) || isAdmin();
       allow delete: if isAdmin();
-
-      /**
-       * @description Rules for a student's favorite items.
-       * @path /students/{studentId}/favorites/{favoriteId}
-       * @allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-       * @deny list: if !isOwner(studentId);
-       * @principle Restricts access to a user's own data tree and ensures relational integrity.
-       */
-      match /favorites/{favoriteId} {
-        allow get, list: if isOwner(studentId) || isAdmin();
-        allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-        allow update: if isExistingOwner(studentId) && request.resource.data.studentId == studentId;
-        allow delete: if isExistingOwner(studentId) || isAdmin();
-      }
     }
 
-    /**
-     * @description Rules for owner profiles.
-     * @path /owners/{ownerId}
-     * @allow get: if isSignedIn();
-     * @deny update: if !isOwner(ownerId);
-     * @principle Path-based ownership for owner profile management.
-     */
     match /owners/{ownerId} {
       allow get: if isSignedIn();
       allow list: if isAdmin();
       allow create: if isOwner(ownerId);
-      allow update: if isExistingOwner(ownerId) || isAdmin();
+      allow update: if isOwner(ownerId) || isAdmin();
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Publicly readable hostel listings. Writes restricted to the owner.
-     * @path /hostels/{hostelId}
-     * @allow get, list: if true;
-     * @deny update: if request.auth.uid != resource.data.ownerId;
-     * @principle Public read with owner-only writes via denormalized ownerId.
-     */
-    match /hostels/{hostelId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
-      allow delete: if (resource != null && resource.data.ownerId == request.auth.uid) || isAdmin();
-    }
-
-    /**
-     * @description Publicly readable mess service listings. Writes restricted to the owner.
-     * @path /messes/{messId}
-     * @allow get, list: if true;
-     * @deny create: if request.resource.data.ownerId != request.auth.uid;
-     * @principle Public read with owner-only writes via denormalized ownerId.
-     */
-    match /messes/{messId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
-      allow delete: if (resource != null && resource.data.ownerId == request.auth.uid) || isAdmin();
-    }
-
-    /**
-     * @description Roommate profiles for matching. Owners can manage; others can read for matching.
-     * @path /roommateProfiles/{studentId}
-     * @allow get, list: if isSignedIn();
-     * @deny create: if !isOwner(studentId);
-     * @principle Enforces document ownership while allowing authenticated discovery.
-     */
-    match /roommateProfiles/{studentId} {
-      allow get, list: if isSignedIn();
-      allow create: if isOwner(studentId) && request.resource.data.studentId == studentId;
-      allow update: if isExistingOwner(studentId) && request.resource.data.studentId == studentId;
-      allow delete: if isExistingOwner(studentId) || isAdmin();
-    }
-
-    /**
-     * @description Shared booking records between students and owners.
-     * @path /bookings/{bookingId}
-     * @allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
-     * @deny get: if !isStudentOrOwner(resource.data.studentId, resource.data.ownerId);
-     * @principle Authorization Independence using denormalized studentId and ownerId.
-     */
     match /bookings/{bookingId} {
       allow get, list: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
       allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
-      allow update: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) && request.resource.data.studentId == resource.data.studentId;
+      allow update: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Conversation threads between students and owners.
-     * @path /chatThreads/{chatThreadId}
-     * @allow get: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId);
-     * @deny create: if request.resource.data.studentId != request.auth.uid && request.resource.data.ownerId != request.auth.uid;
-     * @principle Shared access pattern using participant UIDs within the document.
-     */
-    match /chatThreads/{chatThreadId} {
-      allow get, list: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
-      allow create: if isSignedIn() && (request.resource.data.studentId == request.auth.uid || request.resource.data.ownerId == request.auth.uid);
-      allow update: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId);
-      allow delete: if isAdmin();
-
-      /**
-       * @description Individual messages within a thread.
-       * @path /chatThreads/{chatThreadId}/messages/{messageId}
-       * @allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
-       * @deny list: if !isStudentOrOwner(resource.data.studentId, resource.data.ownerId);
-       * @principle Avoids parent 'get()' calls by using denormalized studentId and ownerId.
-       */
-      match /messages/{messageId} {
-        allow get, list: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId) || isAdmin();
-        allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && (request.resource.data.studentId == request.auth.uid || request.resource.data.ownerId == request.auth.uid);
-        allow update: if isStudentOrOwner(resource.data.studentId, resource.data.ownerId);
-        allow delete: if isAdmin();
-      }
+    match /inquiries/{inquiryId} {
+      allow get, list: if isSignedIn() && (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.ownerId) || isAdmin();
+      allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid;
+      allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description System data: Colleges.
-     * @path /colleges/{collegeId}
-     * @allow get, list: if true;
-     * @deny write: if !isAdmin();
-     * @principle Role-based write access for system metadata.
-     */
-    match /colleges/{collegeId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description System data: Localities and safety scores.
-     * @path /localities/{localityId}
-     * @allow get, list: if true;
-     * @deny write: if !isAdmin();
-     * @principle Role-based write access for system metadata.
-     */
-    match /localities/{localityId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
-    }
-
-    /**
-     * @description Database-Backed Access Control (DBAC) for admin roles.
-     * @path /roles_admin/{userId}
-     * @allow get: if isOwner(userId);
-     * @deny create, update, delete: if !isAdmin();
-     * @principle Existence-over-content pattern for designating administrative privileges.
-     */
     match /roles_admin/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow list, create, update, delete: if isAdmin();
     }
   }
 }

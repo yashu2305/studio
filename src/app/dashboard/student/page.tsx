@@ -183,7 +183,7 @@ export default function StudentDashboardPage() {
 
     const bookingQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
-        return query(collection(db, "bookings"), where("studentUid", "==", user.uid));
+        return query(collection(db, "bookings"), where("studentId", "==", user.uid));
     }, [db, user?.uid]);
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
@@ -195,9 +195,9 @@ export default function StudentDashboardPage() {
             if (!vidarbhaExists && latestBookings.length === 0) {
                 hasAutoSeeded.current = true;
                 const demoBooking = {
-                    studentUid: String(user.uid),
+                    studentId: String(user.uid),
                     studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"),
-                    ownerUid: "demo-owner-id",
+                    ownerId: "demo-owner-id",
                     hostelId: 2,
                     hostelName: "Vidarbha PG",
                     status: 'confirmed',

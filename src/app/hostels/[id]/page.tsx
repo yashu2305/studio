@@ -66,9 +66,9 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     setIsSending(true);
     
     const inquiryData = { 
-        senderUid: String(user.uid), 
+        senderId: String(user.uid), 
         senderName: String(user.displayName || user.email || "Student User"), 
-        ownerUid: String(hostel.ownerUid || "demo-owner-id"),
+        ownerId: String(hostel.ownerUid || "demo-owner-id"),
         hostelId: Number(hostel.id), 
         hostelName: String(hostel.name), 
         message: String(message), 
@@ -131,9 +131,9 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
         setIsSubmitting(true);
         
         const bookingData = { 
-            studentUid: String(user.uid), 
+            studentId: String(user.uid), 
             studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"), 
-            ownerUid: String(hostel.ownerUid || "demo-owner-id"),
+            ownerId: String(hostel.ownerUid || "demo-owner-id"),
             hostelId: Number(hostel.id), 
             hostelName: String(hostel.name), 
             status: 'pending', 
