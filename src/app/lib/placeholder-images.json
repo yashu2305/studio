@@ -1,44 +1,52 @@
+
 {
   "hero": {
-    "src": "https://picsum.photos/seed/101/1200/600",
+    "src": "https://picsum.photos/seed/hostel-hero/1200/600",
     "width": 1200,
     "height": 600,
-    "alt": "Modern student co-living space"
+    "alt": "Modern student co-living space",
+    "hint": "modern bedroom"
   },
   "hostel": {
-    "src": "https://picsum.photos/seed/102/600/400",
+    "src": "https://picsum.photos/seed/room-interior/600/400",
     "width": 600,
     "height": 400,
-    "alt": "Clean and cozy student room"
+    "alt": "Cozy student bedroom",
+    "hint": "cozy room"
   },
   "hostelRoom": {
-    "src": "https://picsum.photos/seed/103/600/400",
+    "src": "https://picsum.photos/seed/bed-decor/600/400",
     "width": 600,
     "height": 400,
-    "alt": "Well-lit hostel interior"
+    "alt": "Well-lit hostel interior",
+    "hint": "bedroom decor"
   },
   "mess": {
-    "src": "https://picsum.photos/seed/104/600/400",
+    "src": "https://picsum.photos/seed/indian-food/600/400",
     "width": 600,
     "height": 400,
-    "alt": "Delicious and healthy Indian thali"
+    "alt": "Delicious and healthy Indian thali",
+    "hint": "indian food"
   },
   "avatar": {
-    "src": "https://picsum.photos/seed/105/100/100",
+    "src": "https://picsum.photos/seed/student-avatar/100/100",
     "width": 100,
     "height": 100,
-    "alt": "Student profile picture"
+    "alt": "Student profile picture",
+    "hint": "person portrait"
   },
   "qrCode": {
-    "src": "https://picsum.photos/seed/106/250/250",
+    "src": "https://picsum.photos/seed/upi-qr/250/250",
     "width": 250,
     "height": 250,
-    "alt": "Payment QR code"
+    "alt": "Payment QR code",
+    "hint": "qr code"
   },
   "community": {
-    "src": "https://picsum.photos/seed/107/800/500",
+    "src": "https://picsum.photos/seed/students-study/800/500",
     "width": 800,
     "height": 500,
-    "alt": "Students studying together"
+    "alt": "Students studying together",
+    "hint": "students studying"
   }
 }
