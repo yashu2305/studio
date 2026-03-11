@@ -45,12 +45,13 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { hostels as localHostels } from "@/lib/data"
-import type { Hostel, RoommatePreferences } from "@/lib/types"
+import type { Hostel } from "@/lib/types"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc, doc, setDoc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 // --- Components ---
 
@@ -84,7 +85,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     const inquiryData = { 
         senderUid: String(user.uid), 
         senderName: String(user.displayName || user.email || "Student User"), 
-        ownerUid: String(user.uid), // DEMO: Send to self to see real-time updates
+        ownerUid: String(hostel.ownerUid || user.uid),
         hostelId: Number(hostel.id), 
         hostelName: String(hostel.name), 
         message: String(message), 
@@ -154,11 +155,10 @@ function BookingForm({ hostel, onComplete }: { hostel: Hostel, onComplete: () =>
         if (!user || !db) return;
         setIsSubmitting(true);
         
-        // Data strictly typed for Firestore Rules validation
         const bookingData = { 
             studentUid: String(user.uid), 
             studentName: String(user.displayName || user.email || "Student User"), 
-            ownerUid: String(user.uid), // DEMO: Associated with self for real-time visibility
+            ownerUid: String(hostel.ownerUid || user.uid),
             hostelId: Number(hostel.id), 
             hostelName: String(hostel.name), 
             status: 'pending', 
@@ -271,7 +271,13 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
                     ) : (
                         <div className="space-y-8">
                             <div className="relative h-60 w-full bg-muted rounded-2xl overflow-hidden shadow-inner">
-                                <Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover" />
+                                <Image 
+                                    src={placeholderImages.hostelRoom.src} 
+                                    alt={hostel.name} 
+                                    fill 
+                                    className="object-cover" 
+                                    data-ai-hint="bedroom decor"
+                                />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                                 <div className="md:col-span-2 space-y-6">
@@ -307,11 +313,17 @@ function HostelDetailsDialog({ hostel }: { hostel: Hostel }) {
     )
 }
 
-function LocalHostelCard({ hostel }: { hostel: Hostel }) {
+function LocalHostelCard({ hostel, index }: { hostel: Hostel, index: number }) {
   return (
     <Card className="flex flex-col overflow-hidden border-border/50 transition-all duration-300 hover:shadow-xl group hover:-translate-y-1 bg-card">
       <div className="relative h-48 overflow-hidden">
-        <Image src={hostel.imageUrl} alt={hostel.name} fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
+        <Image 
+            src={`https://picsum.photos/seed/hostel-${index + 10}/600/400`} 
+            alt={hostel.name} 
+            fill 
+            className="object-cover group-hover:scale-105 transition-transform duration-700" 
+            data-ai-hint="modern bedroom"
+        />
         <div className="absolute top-3 left-3 flex flex-col gap-2">
             <Badge variant="secondary" className="bg-white/90 backdrop-blur text-foreground text-[10px] font-black border-none px-2 shadow-sm">
                 {hostel.gender} Only
@@ -380,7 +392,7 @@ export default function HostelSearchPage() {
                 </div>
                 {filtered.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {filtered.map(hostel => <LocalHostelCard key={hostel.id} hostel={hostel} />)}
+                        {filtered.map((hostel, index) => <LocalHostelCard key={hostel.id} hostel={hostel} index={index} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 bg-card rounded-3xl border-2 border-dashed border-primary/10 shadow-sm">

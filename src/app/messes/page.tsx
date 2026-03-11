@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -10,8 +11,6 @@ import {
   Utensils,
   Loader2,
   MapPin,
-  AlertTriangle,
-  Info,
 } from "lucide-react"
 
 import {
@@ -36,21 +35,14 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { GoogleMap, LoadScript, Marker, InfoWindow } from "@react-google-maps/api"
 import { messes as localMesses } from "@/lib/data"
 import type { Mess } from "@/lib/types"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
-const mapContainerStyle = {
-  width: '100%',
-  height: '100%',
-  borderRadius: '0.5rem',
-};
-
-function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
+function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex items-center">
-      {Array.from({ length: totalStars }, (_, i) => (
+      {Array.from({ length: 5 }, (_, i) => (
         <Star
           key={i}
           className={`w-4 h-4 ${
@@ -58,7 +50,7 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
           }`}
         />
       ))}
-      <span className="ml-2 text-xs text-muted-foreground">({rating?.toFixed(1)})</span>
+      <span className="ml-2 text-xs text-muted-foreground">({rating.toFixed(1)})</span>
     </div>
   )
 }
@@ -107,18 +99,19 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
     )
   }
 
-function LocalMessCard({ mess }: { mess: Mess }) {
+function LocalMessCard({ mess, index }: { mess: Mess, index: number }) {
   const [isFavorited, setIsFavorited] = React.useState(mess.isFavorited)
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
       <CardHeader className="p-0 relative">
         <Image
-          src={mess.imageUrl}
+          src={`https://picsum.photos/seed/mess-${index + 20}/600/400`}
           alt={mess.name}
           width={400}
           height={250}
-          className="w-full h-48 object-cover"
+          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+          data-ai-hint="indian food"
         />
         <Button
           size="icon"
@@ -133,262 +126,93 @@ function LocalMessCard({ mess }: { mess: Mess }) {
           />
         </Button>
       </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-headline mb-1">{mess.name}</CardTitle>
-        <CardDescription className="text-sm mb-2 flex items-center gap-1">
-          <MapPin className="h-4 w-4"/> {mess.distance}km away
+      <CardContent className="p-5 flex-grow">
+        <CardTitle className="text-lg font-headline font-black mb-1 text-primary">{mess.name}</CardTitle>
+        <CardDescription className="text-xs mb-4 flex items-center gap-1">
+          <MapPin className="h-3 w-3 text-primary"/> {mess.distance}km away
         </CardDescription>
         <div className="flex justify-between items-center mb-4">
           <StarRating rating={mess.rating} />
-          <Badge variant="outline">{mess.type}</Badge>
+          <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200 font-black text-[9px] uppercase h-5 px-2">{mess.type}</Badge>
         </div>
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex items-center justify-between text-sm text-muted-foreground bg-muted/20 p-3 rounded-xl border border-primary/5">
           <div className="flex items-center gap-2">
             <Utensils className="w-4 h-4 text-orange-600" />
-            <span>Daily Meals</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest">Monthly Plan</span>
           </div>
-          <span className="font-bold text-primary">₹{mess.price}/mo</span>
+          <span className="font-black text-primary text-base tracking-tighter">₹{mess.price.toLocaleString()}</span>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between">
+      <CardFooter className="p-5 pt-0 flex gap-3">
         <ContactOwnerDialog messName={mess.name} />
-        <Button size="sm">Subscribe</Button>
+        <Button size="sm" className="flex-1 font-black shadow-sm">Subscribe</Button>
       </CardFooter>
     </Card>
   )
 }
-
-function GoogleMessCard({ mess }: { mess: google.maps.places.PlaceResult }) {
-  const [isFavorited, setIsFavorited] = React.useState(false)
-
-  return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border">
-      <CardHeader className="p-0 relative">
-        <div className="w-full h-48 bg-muted flex items-center justify-center">
-            <Image
-                src="https://placehold.co/400x250/FFFFFF/64748b.png?text=Demo+Mess"
-                alt={mess.name || "Mess image"}
-                width={400}
-                height={250}
-                className="w-full h-48 object-cover"
-            />
-        </div>
-        <Button
-          size="icon"
-          variant="secondary"
-          className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
-          onClick={() => setIsFavorited(!isFavorited)}
-        >
-          <Heart
-            className={`w-4 h-4 transition-all ${
-              isFavorited ? "text-red-500 fill-red-500" : "text-gray-500"
-            }`}
-          />
-        </Button>
-      </CardHeader>
-      <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-headline mb-1">{mess.name}</CardTitle>
-        <CardDescription className="text-sm mb-2 flex items-center gap-1">
-          <MapPin className="h-4 w-4"/> {mess.vicinity}
-        </CardDescription>
-        <div className="flex justify-between items-center mb-4">
-          {mess.rating && <StarRating rating={mess.rating} />}
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Utensils className="w-4 h-4 text-orange-600" />
-          <span>Restaurant / Mess Service</span>
-        </div>
-      </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between">
-        <ContactOwnerDialog messName={mess.name!} />
-        <Button size="sm">Subscribe</Button>
-      </CardFooter>
-    </Card>
-  )
-}
-
-const libraries: "places"[] = ["places"];
 
 export default function MessSearchPage() {
     const [searchTerm, setSearchTerm] = React.useState("");
-    const [googleMesses, setGoogleMesses] = React.useState<google.maps.places.PlaceResult[]>([]);
-    const [filteredLocalMesses, setFilteredLocalMesses] = React.useState<Mess[]>(localMesses);
-    const [map, setMap] = React.useState<google.maps.Map | null>(null);
-    const [center] = React.useState({ lat: 21.1458, lng: 79.0882 });
+    const [filtered, setFiltered] = React.useState(localMesses);
     const [loading, setLoading] = React.useState(false);
-    const [loadError, setLoadError] = React.useState<string | null>(null);
-    const [selectedPlace, setSelectedPlace] = React.useState<google.maps.places.PlaceResult | null>(null);
-  
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-    const onMapLoad = React.useCallback(function callback(map: google.maps.Map) {
-      setMap(map);
-    }, []);
-  
-    const performSearch = React.useCallback(() => {
-      // Local search
-      const lowerSearch = searchTerm.toLowerCase();
-      const filtered = localMesses.filter(m => 
-        m.name.toLowerCase().includes(lowerSearch)
-      );
-      setFilteredLocalMesses(filtered);
-
-      // Google search
-      if (!map || !searchTerm) return;
-      setLoading(true);
-      
-      const request = {
-          query: `mess services in ${searchTerm} Nagpur`,
-          fields: ['name', 'geometry', 'rating', 'vicinity', 'photos', 'place_id'],
-      };
-  
-      const service = new google.maps.places.PlacesService(map);
-      service.textSearch(request, (results, status) => {
-          if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-              setGoogleMesses(results);
-              if (results[0]?.geometry?.location) {
-                  map.panTo(results[0].geometry.location);
-              }
-          } else {
-              setGoogleMesses([]);
-          }
-          setLoading(false);
-      });
-    }, [map, searchTerm]);
-  
     const handleSearch = (e: React.FormEvent) => {
       e.preventDefault();
-      performSearch();
+      setLoading(true);
+      setTimeout(() => {
+        const lower = searchTerm.toLowerCase();
+        setFiltered(localMesses.filter(m => 
+            m.name.toLowerCase().includes(lower)
+        ));
+        setLoading(false);
+      }, 300);
     };
 
   return (
-     <LoadScript
-        googleMapsApiKey={apiKey || ""}
-        libraries={libraries}
-        onError={() => setLoadError("ProjectDeniedMapError")}
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-2 h-[calc(100vh-60px)]">
-        <div className="flex flex-col border-r bg-background">
-            <header className="bg-card border-b p-6">
-                <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">Find Your Daily Meals</h1>
-                <p className="text-muted-foreground mt-2 text-sm">Search for mess and tiffin services near you.</p>
-
-                <form onSubmit={handleSearch} className="mt-6 flex gap-2 items-end">
-                    <div className="relative flex-grow">
-                        <Label htmlFor="mess-search" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1 block">Location or Mess Name</Label>
-                        <Input 
-                            id="mess-search" 
-                            type="text" 
-                            placeholder="e.g., 'Dharampeth' or 'Nagpur Tiffins'" 
-                            className="pl-10" 
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <Search className="absolute left-3 top-1/2 -translate-y-[-2px] h-5 w-5 text-muted-foreground" />
-                    </div>
-                    <Button type="submit" disabled={loading} size="icon" className="h-10 w-10">
-                        {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4"/>}
-                    </Button>
-                </form>
-            </header>
-
-            <main className="flex-1 overflow-y-auto p-6 space-y-8">
-                {/* Local Recommended Messes */}
-                <section>
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-headline font-semibold">Recommended Services</h2>
-                        <Badge variant="secondary">Local Data</Badge>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {filteredLocalMesses.map((mess) => (
-                            <LocalMessCard key={mess.id} mess={mess} />
-                        ))}
-                    </div>
-                </section>
-
-                {/* Google Results */}
-                <section className="pt-4 border-t">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-xl font-headline font-semibold">Nearby Places (Live)</h2>
-                        <Badge variant="outline">Google Maps</Badge>
-                    </div>
-
-                    {loadError === "ProjectDeniedMapError" ? (
-                        <Alert className="bg-muted/50 border-dashed">
-                            <Info className="h-4 w-4" />
-                            <AlertTitle>Live Search Unavailable</AlertTitle>
-                            <AlertDescription className="text-xs mt-1">
-                                Maps API is not configured. Showing local recommendations only.
-                            </AlertDescription>
-                        </Alert>
-                    ) : loading ? (
-                        <div className="flex items-center justify-center py-10">
-                            <Loader2 className="h-10 w-10 text-primary animate-spin" />
-                        </div>
-                    ) : googleMesses.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {googleMesses.map((mess) => (
-                                <GoogleMessCard key={mess.place_id} mess={mess} />
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground text-center py-10 border rounded-lg border-dashed">
-                            No additional live results found for "{searchTerm}".
-                        </p>
-                    )}
-                </section>
-            </main>
-        </div>
-        
-        <div className="hidden lg:block h-full w-full bg-muted/30 relative">
-            {(!apiKey || loadError === "ProjectDeniedMapError") && (
-                <div className="absolute inset-0 flex items-center justify-center bg-muted/50 backdrop-blur-sm z-10">
-                    <div className="max-w-md p-6 bg-background rounded-lg shadow-lg border text-center">
-                        <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" />
-                        <h3 className="text-lg font-bold mb-2">Map Interface Disabled</h3>
-                        <p className="text-sm text-muted-foreground mb-4">
-                            Live map search is currently unavailable. Please refer to your README.md for troubleshooting steps.
-                        </p>
-                        <Button variant="outline" onClick={() => window.location.reload()}>Retry Page</Button>
-                    </div>
+    <div className="flex flex-col h-[calc(100vh-60px)] bg-muted/[0.03]">
+        <header className="p-8 md:p-12 border-b bg-card shadow-sm">
+            <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
+                <div className="space-y-1">
+                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Daily Tiffins</h1>
+                    <p className="text-muted-foreground text-sm font-medium">Healthy and affordable meals delivered across Nagpur.</p>
                 </div>
-            )}
-            {apiKey && (
-                <GoogleMap
-                    mapContainerStyle={mapContainerStyle}
-                    center={center}
-                    zoom={12}
-                    onLoad={onMapLoad}
-                    options={{
-                        styles: [
-                            { "featureType": "all", "elementType": "all", "stylers": [{ "saturation": -100 }, { "gamma": 0.5 }] }
-                        ]
-                    }}
-                >
-                    {googleMesses.map(place => (
-                        <Marker 
-                            key={place.place_id} 
-                            position={place.geometry!.location!}
-                            onClick={() => setSelectedPlace(place)}
-                        />
-                    ))}
+                <form onSubmit={handleSearch} className="relative w-full max-w-md">
+                    <Input 
+                        placeholder="Search mess names or locations..." 
+                        className="pl-12 h-12 rounded-2xl border-primary/10 shadow-sm focus:ring-primary/20 bg-background" 
+                        value={searchTerm} 
+                        onChange={e => setSearchTerm(e.target.value)} 
+                    />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                </form>
+            </div>
+        </header>
 
-                    {selectedPlace && (
-                        <InfoWindow
-                            position={selectedPlace.geometry!.location!}
-                            onCloseClick={() => setSelectedPlace(null)}
-                        >
-                            <div className="p-2 min-w-[150px] text-foreground">
-                                <h4 className="font-bold text-sm mb-1">{selectedPlace.name}</h4>
-                                <p className="text-xs text-muted-foreground mb-2">{selectedPlace.vicinity}</p>
-                                {selectedPlace.rating && <StarRating rating={selectedPlace.rating} />}
-                            </div>
-                        </InfoWindow>
-                    )}
-                </GoogleMap>
-            )}
-        </div>
-      </div>
-    </LoadScript>
+        <main className="flex-1 overflow-y-auto p-8 md:p-12">
+            <div className="max-w-7xl mx-auto">
+                <div className="flex items-center justify-between mb-8">
+                    <h2 className="text-2xl font-headline font-bold flex items-center gap-3">
+                        <Utensils className="h-5 w-5 text-primary" />
+                        Showing {filtered.length} Services
+                    </h2>
+                </div>
+                {loading ? (
+                    <div className="flex items-center justify-center py-24">
+                        <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
+                    </div>
+                ) : filtered.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        {filtered.map((mess, index) => <LocalMessCard key={mess.id} mess={mess} index={index} />)}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center py-24 bg-card rounded-3xl border-2 border-dashed border-primary/10 shadow-sm">
+                        <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
+                        <p className="text-lg font-bold text-muted-foreground">No services found</p>
+                        <p className="text-muted-foreground text-xs mt-1">Try a different search term.</p>
+                    </div>
+                )}
+            </div>
+        </main>
+    </div>
   )
 }
