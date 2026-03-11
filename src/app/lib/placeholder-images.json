@@ -1,52 +1,51 @@
-
 {
   "hero": {
     "src": "https://picsum.photos/seed/hostel-bright/1200/600",
     "width": 1200,
     "height": 600,
     "alt": "Modern student co-living space",
-    "hint": "modern bedroom"
+    "hint": "white background"
   },
   "hostel": {
-    "src": "https://picsum.photos/seed/clean-room/600/400",
+    "src": "https://picsum.photos/seed/clean-room-white/600/600",
     "width": 600,
-    "height": 400,
+    "height": 600,
     "alt": "Minimalist student bedroom",
     "hint": "white background"
   },
   "hostelRoom": {
-    "src": "https://picsum.photos/seed/white-interior/600/400",
+    "src": "https://picsum.photos/seed/white-interior-hostel/600/400",
     "width": 600,
     "height": 400,
     "alt": "Bright hostel interior",
-    "hint": "minimalist interior"
+    "hint": "white background"
   },
   "mess": {
-    "src": "https://picsum.photos/seed/clean-food/600/400",
+    "src": "https://picsum.photos/seed/clean-food-plate/600/600",
     "width": 600,
-    "height": 400,
+    "height": 600,
     "alt": "Healthy meal on white plate",
-    "hint": "food white"
+    "hint": "white background"
   },
   "avatar": {
-    "src": "https://picsum.photos/seed/student-clear/100/100",
+    "src": "https://picsum.photos/seed/student-portrait/100/100",
     "width": 100,
     "height": 100,
     "alt": "Student profile",
     "hint": "person portrait"
   },
   "qrCode": {
-    "src": "https://picsum.photos/seed/qr-clean/250/250",
+    "src": "https://picsum.photos/seed/qr-clean-white/250/250",
     "width": 250,
     "height": 250,
     "alt": "Payment QR code",
     "hint": "qr code"
   },
   "community": {
-    "src": "https://picsum.photos/seed/bright-study/800/500",
+    "src": "https://picsum.photos/seed/bright-study-hall/800/500",
     "width": 800,
     "height": 500,
     "alt": "Students in a bright library",
-    "hint": "students studying"
+    "hint": "white background"
   }
 }
