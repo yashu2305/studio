@@ -1,113 +1,766 @@
 {
   "entities": {
-    "UserProfile": {
-      "title": "User Profile",
-      "description": "Data associated with a user account. Profiles marked as student role are readable by other students for roommate matching purposes.",
+    "Student": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Student",
       "type": "object",
+      "description": "Represents a student user of the application. Students can search for hostels/messes, save favorites, and find roommates.",
       "properties": {
-        "name": {
+        "id": {
           "type": "string",
-          "description": "Full name of the user."
+          "description": "Unique identifier for the Student entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the student."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the student."
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "Email address of the user."
+          "description": "The email address of the student.",
+          "format": "email"
         },
-        "role": {
+        "profilePictureUrl": {
           "type": "string",
-          "enum": ["student", "owner", "admin"],
-          "description": "The user's role in the platform."
+          "description": "URL to the student's profile picture.",
+          "format": "uri"
         },
-        "college": {
+        "collegeId": {
           "type": "string",
-          "description": "The college the student attends."
+          "description": "Reference to the College the student attends. (Relationship: College 1:N Student)"
         },
-        "favorites": {
-          "type": "object",
-          "properties": {
-            "hostels": {
-              "type": "array",
-              "items": { "type": "string" }
-            },
-            "messes": {
-              "type": "array",
-              "items": { "type": "string" }
-            }
-          }
-        },
-        "preferences": {
-          "type": "object",
-          "properties": {
-            "cleanliness": { "type": "string" },
-            "noiseLevel": { "type": "string" },
-            "studyHabits": { "type": "string" },
-            "interests": { "type": "string" },
-            "sleepSchedule": { "type": "string" }
-          }
+        "gender": {
+          "type": "string",
+          "description": "The gender of the student (e.g., 'Male', 'Female', 'Other'). Used for gender-specific searches."
         }
       },
-      "required": ["name", "email", "role"]
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "gender"
+      ]
     },
-    "Inquiry": {
-      "title": "Student Inquiry",
-      "description": "A message sent from a student to a hostel owner. Accessible by the sender and the designated owner.",
+    "Owner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Owner",
       "type": "object",
+      "description": "Represents an owner of a hostel or mess service, who students can contact.",
       "properties": {
-        "senderUid": { "type": "string" },
-        "senderName": { "type": "string" },
-        "ownerUid": { "type": "string" },
-        "hostelId": { "type": "number" },
-        "hostelName": { "type": "string" },
-        "message": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Owner entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the owner."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the owner."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the owner.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the owner."
+        }
       },
-      "required": ["senderUid", "ownerUid", "message", "hostelId"]
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phoneNumber"
+      ]
     },
-    "Booking": {
-      "title": "Hostel Booking",
-      "description": "A booking request for a hostel including roommate preferences. Accessible by the student who booked and the hostel owner.",
+    "College": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "College",
       "type": "object",
+      "description": "Represents a college institution that students may attend, used for search filtering.",
       "properties": {
-        "studentUid": { "type": "string" },
-        "studentName": { "type": "string" },
-        "ownerUid": { "type": "string" },
-        "hostelId": { "type": "number" },
-        "hostelName": { "type": "string" },
-        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
-        "price": { "type": "number" },
-        "moveInDate": { "type": "string", "format": "date" },
-        "duration": { "type": "string" },
-        "preferences": {
-          "type": "object",
-          "properties": {
-            "cleanliness": { "type": "string" },
-            "noiseLevel": { "type": "string" },
-            "studyHabits": { "type": "string" },
-            "interests": { "type": "string" },
-            "sleepSchedule": { "type": "string" }
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the College entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the college."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the college is located."
+        },
+        "area": {
+          "type": "string",
+          "description": "The specific area or neighborhood within the city where the college is located."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city"
+      ]
+    },
+    "Hostel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hostel",
+      "type": "object",
+      "description": "Represents a hostel or paying guest (PG) accommodation available for students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Hostel entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the hostel/PG."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the hostel/PG, including features and facilities."
+        },
+        "address": {
+          "type": "string",
+          "description": "The full street address of the hostel/PG."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the hostel/PG is located."
+        },
+        "area": {
+          "type": "string",
+          "description": "The specific area or neighborhood within the city where the hostel/PG is located."
+        },
+        "pricePerMonth": {
+          "type": "number",
+          "description": "The monthly price for accommodation at the hostel/PG."
+        },
+        "starRating": {
+          "type": "number",
+          "description": "The star rating of the hostel/PG (e.g., 1-5 stars)."
+        },
+        "genderAccommodation": {
+          "type": "string",
+          "description": "Specifies the gender for whom the accommodation is available (e.g., 'Male', 'Female', 'Co-Ed')."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the Owner of this hostel. (Relationship: Owner 1:N Hostel)"
+        },
+        "amenities": {
+          "type": "array",
+          "description": "A list of amenities offered by the hostel/PG (e.g., 'Wi-Fi', 'Laundry', 'Meals').",
+          "items": {
+            "type": "string"
           }
         },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "imageUrls": {
+          "type": "array",
+          "description": "A list of URLs to images of the hostel/PG.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The geographical latitude coordinate of the hostel/PG's location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The geographical longitude coordinate of the hostel/PG's location."
+        },
+        "localityId": {
+          "type": "string",
+          "description": "Reference to the Locality entity for this hostel, used to retrieve safety scores. (Relationship: Locality 1:N Hostel)"
+        }
       },
-      "required": ["studentUid", "ownerUid", "hostelId", "status"]
+      "required": [
+        "id",
+        "name",
+        "address",
+        "city",
+        "area",
+        "pricePerMonth",
+        "starRating",
+        "genderAccommodation",
+        "ownerId",
+        "localityId"
+      ]
+    },
+    "Mess": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mess",
+      "type": "object",
+      "description": "Represents a mess or food service provider available for students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Mess entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the mess/food service."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the mess service, including meal plans and timings."
+        },
+        "address": {
+          "type": "string",
+          "description": "The full street address of the mess/food service."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the mess is located."
+        },
+        "area": {
+          "type": "string",
+          "description": "The specific area or neighborhood within the city where the mess is located."
+        },
+        "pricePerMonth": {
+          "type": "number",
+          "description": "The monthly price for the mess service."
+        },
+        "rating": {
+          "type": "number",
+          "description": "The average rating of the mess service (e.g., 1-5)."
+        },
+        "vegNonVegPreference": {
+          "type": "string",
+          "description": "Indicates if the mess serves 'Veg', 'Non-Veg', or 'Both' types of food."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the Owner of this mess. (Relationship: Owner 1:N Mess)"
+        },
+        "menuDetails": {
+          "type": "string",
+          "description": "Details of the menu offered by the mess, possibly a formatted string or URL."
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "A list of URLs to images of the mess/food service or its food.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The geographical latitude coordinate of the mess's location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The geographical longitude coordinate of the mess's location."
+        },
+        "localityId": {
+          "type": "string",
+          "description": "Reference to the Locality entity for this mess, used to retrieve safety scores. (Relationship: Locality 1:N Mess)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "city",
+        "area",
+        "pricePerMonth",
+        "rating",
+        "vegNonVegPreference",
+        "ownerId",
+        "localityId"
+      ]
+    },
+    "Favorite": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Favorite",
+      "type": "object",
+      "description": "Represents a favorite item (hostel or mess) saved by a student.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Favorite entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student who favorited the item. (Relationship: Student 1:N Favorite)"
+        },
+        "hostelId": {
+          "type": "string",
+          "description": "Reference to a Hostel if this favorite item is a hostel. (Relationship: Hostel 1:N Favorite)"
+        },
+        "messId": {
+          "type": "string",
+          "description": "Reference to a Mess if this favorite item is a mess. (Relationship: Mess 1:N Favorite)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the item was favorited.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "createdAt"
+      ]
+    },
+    "RoommateProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoommateProfile",
+      "type": "object",
+      "description": "Stores a student's profile information and preferences for roommate matching.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoommateProfile entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student associated with this profile. (Relationship: Student 1:1 RoommateProfile)"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biographical description provided by the student."
+        },
+        "preferredCity": {
+          "type": "string",
+          "description": "The city where the student prefers to find a roommate."
+        },
+        "preferredArea": {
+          "type": "string",
+          "description": "The specific area or neighborhood where the student prefers to find a roommate."
+        },
+        "preferredCollegeId": {
+          "type": "string",
+          "description": "Reference to the College preferred by the student for a roommate match. (Relationship: College 1:N RoommateProfile)"
+        },
+        "genderPreference": {
+          "type": "string",
+          "description": "The preferred gender of a roommate (e.g., 'Male', 'Female', 'No Preference')."
+        },
+        "hobbies": {
+          "type": "array",
+          "description": "A list of hobbies and interests of the student, for matching purposes.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "smokingPreference": {
+          "type": "string",
+          "description": "The student's preference regarding smoking habits in a roommate (e.g., 'Smoker', 'Non-Smoker', 'Indifferent')."
+        },
+        "drinkingPreference": {
+          "type": "string",
+          "description": "The student's preference regarding drinking habits in a roommate (e.g., 'Drinker', 'Non-Drinker', 'Indifferent')."
+        },
+        "sleepSchedule": {
+          "type": "string",
+          "description": "The student's typical sleep schedule (e.g., 'Early Bird', 'Night Owl', 'Flexible')."
+        },
+        "cleanlinessLevel": {
+          "type": "string",
+          "description": "The student's self-assessed cleanliness level (e.g., 'Very Clean', 'Moderate', 'Messy')."
+        },
+        "socialLevel": {
+          "type": "string",
+          "description": "The student's social inclination (e.g., 'Introvert', 'Extrovert', 'Ambi-social')."
+        },
+        "studyHabits": {
+          "type": "string",
+          "description": "The student's study habits (e.g., 'Study Alone', 'Study Group', 'Flexible')."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "bio",
+        "preferredCity",
+        "preferredArea",
+        "genderPreference",
+        "smokingPreference",
+        "drinkingPreference",
+        "sleepSchedule",
+        "cleanlinessLevel",
+        "socialLevel",
+        "studyHabits"
+      ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a confirmed or pending reservation made by a student for a hostel or mess service.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Booking entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student who made the booking. (Relationship: Student 1:N Booking)"
+        },
+        "hostelId": {
+          "type": "string",
+          "description": "Reference to the Hostel if the booking is for a hostel. (Relationship: Hostel 1:N Booking)"
+        },
+        "messId": {
+          "type": "string",
+          "description": "Reference to the Mess if the booking is for a mess. (Relationship: Mess 1:N Booking)"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the Owner of the booked service (hostel or mess). (Relationship: Owner 1:N Booking)"
+        },
+        "bookingDate": {
+          "type": "string",
+          "description": "The date and time when the booking was created.",
+          "format": "date-time"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the booked service or stay.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the booked service or stay.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the booking (e.g., 'Pending', 'Confirmed', 'Cancelled', 'Completed')."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total monetary amount for the booking."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of service booked (e.g., 'Hostel', 'Mess', 'Bundle')."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "ownerId",
+        "bookingDate",
+        "startDate",
+        "endDate",
+        "status",
+        "totalAmount",
+        "type"
+      ]
+    },
+    "ChatThread": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatThread",
+      "type": "object",
+      "description": "Represents a conversation thread between a student and an owner regarding a specific hostel or mess.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatThread entity."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Reference to the Student participating in the chat. (Relationship: Student 1:N ChatThread)"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the Owner participating in the chat. (Relationship: Owner 1:N ChatThread)"
+        },
+        "associatedHostelId": {
+          "type": "string",
+          "description": "Optional reference to a Hostel if the chat is about a specific hostel. (Relationship: Hostel 1:N ChatThread)"
+        },
+        "associatedMessId": {
+          "type": "string",
+          "description": "Optional reference to a Mess if the chat is about a specific mess. (Relationship: Mess 1:N ChatThread)"
+        },
+        "lastMessageTimestamp": {
+          "type": "string",
+          "description": "Timestamp of the most recent message in the thread.",
+          "format": "date-time"
+        },
+        "lastMessageSnippet": {
+          "type": "string",
+          "description": "A short snippet of the last message for display in chat lists."
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "ownerId",
+        "lastMessageTimestamp"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents an individual message within a chat thread.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "chatThreadId": {
+          "type": "string",
+          "description": "Reference to the ChatThread this message belongs to. (Relationship: ChatThread 1:N ChatMessage)"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "The ID of the user (Student or Owner) who sent the message."
+        },
+        "senderType": {
+          "type": "string",
+          "description": "Indicates whether the sender is a 'Student' or 'Owner'."
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the message was sent.",
+          "format": "date-time"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "A boolean indicating if the message has been read by the recipient."
+        }
+      },
+      "required": [
+        "id",
+        "chatThreadId",
+        "senderId",
+        "senderType",
+        "content",
+        "timestamp",
+        "isRead"
+      ]
+    },
+    "Locality": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Locality",
+      "type": "object",
+      "description": "Represents a specific geographical locality (city and area) with an associated safety score.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Locality entity (e.g., a composite key of city and area)."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city part of the locality."
+        },
+        "area": {
+          "type": "string",
+          "description": "The area or neighborhood part of the locality."
+        },
+        "safetyScore": {
+          "type": "number",
+          "description": "A calculated numerical score representing the safety of this locality (e.g., on a scale of 1-100)."
+        },
+        "lastCalculatedAt": {
+          "type": "string",
+          "description": "The timestamp indicating when the safety score was last calculated or updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "city",
+        "area",
+        "safetyScore",
+        "lastCalculatedAt"
+      ]
     }
   },
   "auth": {
-    "providers": ["password", "google.com"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/backend/entities/UserProfile" },
-      "description": "Storage for user profile information. Public student attributes readable by other authenticated students."
-    },
-    "/inquiries/{inquiryId}": {
-      "schema": { "$ref": "#/backend/entities/Inquiry" },
-      "description": "Real-time messages between students and owners. Filterable by ownerUid or senderUid."
-    },
-    "/bookings/{bookingId}": {
-      "schema": { "$ref": "#/backend/entities/Booking" },
-      "description": "Storage for hostel booking requests. Filterable by ownerUid or studentUid."
-    }
+    "structure": [
+      {
+        "path": "/students/{studentId}",
+        "definition": {
+          "entityName": "Student",
+          "schema": {
+            "$ref": "#/backend/entities/Student"
+          },
+          "description": "Stores individual student profiles. Access is restricted to the student whose ID matches '{studentId}'. This collection acts as the root for student-specific subcollections. '{studentId}' must match 'request.auth.uid'."
+        }
+      },
+      {
+        "path": "/owners/{ownerId}",
+        "definition": {
+          "entityName": "Owner",
+          "schema": {
+            "$ref": "#/backend/entities/Owner"
+          },
+          "description": "Stores individual owner profiles. Access is restricted to the owner whose ID matches '{ownerId}'. '{ownerId}' must match 'request.auth.uid'."
+        }
+      },
+      {
+        "path": "/colleges/{collegeId}",
+        "definition": {
+          "entityName": "College",
+          "schema": {
+            "$ref": "#/backend/entities/College"
+          },
+          "description": "Contains information about colleges. This data is publicly readable for search and filtering purposes. Write access is restricted to system administrators."
+        }
+      },
+      {
+        "path": "/hostels/{hostelId}",
+        "definition": {
+          "entityName": "Hostel",
+          "schema": {
+            "$ref": "#/backend/entities/Hostel"
+          },
+          "description": "Stores details of hostels/PGs. Publicly readable for all users. Write access is restricted to the 'ownerId' field within the document, ensuring Authorization Independence.",
+          "params": [
+            {
+              "name": "hostelId",
+              "description": "The unique identifier for the Hostel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/messes/{messId}",
+        "definition": {
+          "entityName": "Mess",
+          "schema": {
+            "$ref": "#/backend/entities/Mess"
+          },
+          "description": "Stores details of mess services. Publicly readable for all users. Write access is restricted to the 'ownerId' field within the document, ensuring Authorization Independence.",
+          "params": [
+            {
+              "name": "messId",
+              "description": "The unique identifier for the Mess."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/students/{studentId}/favorites/{favoriteId}",
+        "definition": {
+          "entityName": "Favorite",
+          "schema": {
+            "$ref": "#/backend/entities/Favorite"
+          },
+          "description": "Stores a student's favorite hostels or messes. Access is strictly private, allowed only for the student identified by '{studentId}' in the path. '{studentId}' must match 'request.auth.uid'."
+        }
+      },
+      {
+        "path": "/roommateProfiles/{studentId}",
+        "definition": {
+          "entityName": "RoommateProfile",
+          "schema": {
+            "$ref": "#/backend/entities/RoommateProfile"
+          },
+          "description": "Contains a student's roommate preferences and profile. The document ID '{studentId}' matches the owner's UID. Access is private to the owning student, with potentially public (read-only) access for matching purposes.",
+          "params": [
+            {
+              "name": "studentId",
+              "description": "The unique identifier for the Student whose roommate profile this is. Must match the document ID and 'request.auth.uid'."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": {
+            "$ref": "#/backend/entities/Booking"
+          },
+          "description": "Stores booking records. Includes denormalized 'studentId' and 'ownerId' for Authorization Independence, allowing atomic create, read, and update operations for both students and owners without 'get()' calls.",
+          "params": [
+            {
+              "name": "bookingId",
+              "description": "The unique identifier for the Booking."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chatThreads/{chatThreadId}",
+        "definition": {
+          "entityName": "ChatThread",
+          "schema": {
+            "$ref": "#/backend/entities/ChatThread"
+          },
+          "description": "Represents a conversation between a student and an owner. Includes denormalized 'studentId' and 'ownerId' for Authorization Independence, enabling secure access for both participants.",
+          "params": [
+            {
+              "name": "chatThreadId",
+              "description": "The unique identifier for the ChatThread."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chatThreads/{chatThreadId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Contains individual messages within a chat thread. **CRITICAL:** Includes denormalized 'studentId' and 'ownerId' from the parent ChatThread for Authorization Independence, eliminating the need for 'get()' calls in security rules to check parent thread access.",
+          "params": [
+            {
+              "name": "chatThreadId",
+              "description": "The unique identifier of the parent ChatThread."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the ChatMessage."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/localities/{localityId}",
+        "definition": {
+          "entityName": "Locality",
+          "schema": {
+            "$ref": "#/backend/entities/Locality"
+          },
+          "description": "Stores geographical locality data and associated safety scores. This data is publicly readable to display safety information to students. Write access is restricted to system administrators."
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "admin",
+          "schema": {
+            "$ref": "#/backend/entities/Owner"
+          },
+          "description": "A collection used for Database-Backed Access Control (DBAC) to designate administrators. If a document exists at this path with the '{userId}', that user is considered an admin. This follows the 'Existence over Content' principle.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who has admin privileges. Must match 'request.auth.uid' for admin checks."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to adhere strictly to the core design principles and strategy mandates, prioritizing Authorization Independence, Structural Segregation, and clear Access Modeling. The primary goal is to create a secure, scalable, and debuggable system, specifically addressing potential permission issues like the one reported in the `bookings` collection.\n\n**Authorization Independence via Denormalization (Strategy A):**\n\n1.  **Bookings:** The `Booking` entity includes both `studentId` and `ownerId`. This denormalization is critical for Authorization Independence. When a student creates a booking, the security rule can directly verify `request.auth.uid == request.resource.data.studentId` without needing to perform a `get()` operation on a parent `Hostel` or `Mess` document to find the owner. Similarly, an owner can manage bookings by checking `request.auth.uid == resource.data.ownerId`. This makes `create`, `read`, and `update` operations on individual booking documents atomic and secure.\n\n2.  **ChatMessages:** To avoid hierarchical authorization dependencies, the `ChatMessage` entity, which resides in a subcollection under `ChatThread`, will denormalize the `studentId` and `ownerId` fields from its parent `ChatThread`. This allows security rules for `chatThreads/{chatThreadId}/messages/{messageId}` to directly check `request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.ownerId` without performing a `get()` call on the parent `ChatThread` document. This is crucial for enabling atomic message creation and ensuring message-level security without rule complexity.\n\n3.  **User-Owned Data:** For entities like `Student` profiles, `Owner` profiles, `Favorites`, and `RoommateProfiles`, path-based ownership is utilized (e.g., `/students/{studentId}`, `/owners/{ownerId}`, `/students/{studentId}/favorites/{favoriteId}`, `/roommateProfiles/{studentId}`). This inherently links the document's access to the authenticated user's UID present in the path, ensuring Authorization Independence without explicit denormalization within the document for owner checks.\n\n**QAPs (Queries and Authorization for Lists):**\n\n1.  **Public Data (Hostels, Messes, Colleges, Localities):** These collections (`/hostels`, `/messes`, `/colleges`, `/localities`) are structured as top-level collections with public read access. This naturally enables `list` operations (searches) for all users without requiring client-side filters or complex rule logic, adhering to the 'Rules are not Filters' principle. Write access will be restricted to authenticated owners (for their respective hostels/messes) or system administrators.\n\n2.  **User-Specific Lists (Favorites, RoommateProfiles):** The hierarchical path `/students/{studentId}/favorites/{favoriteId}` directly supports secure listing of favorites for a given student. For `RoommateProfiles`, while `/roommateProfiles/{studentId}` is a flat collection, a student can easily `get` or `list` their *own* profile by filtering on their `uid`. For broader roommate matching, rules would allow authenticated users to `list` (read) other profiles but potentially restrict sensitive fields, while still enforcing that a profile owner can *only* write their own.\n\n3.  **Shared/Collaborative Lists (Bookings, ChatThreads):** For `Bookings` and `ChatThreads`, which involve two parties (student and owner), the denormalized `studentId` and `ownerId` fields enable secure `list` operations. Clients must perform queries with `where('studentId', '==', request.auth.uid)` or `where('ownerId', '==', request.auth.uid)`. Security rules will then explicitly enforce that `list` requests include these filters, ensuring that users only retrieve documents where they are either the student or the owner, thereby supporting QAPs effectively.\n\n**Addressing the Booking Error:**\nThe `FirestorePermissionError` at `bookings` indicates that the security rules are preventing the `create` operation. With the proposed structure, where the `Booking` entity explicitly contains `studentId` and `ownerId`, the `create` rule can be simplified to `allow create: if request.auth.uid == request.resource.data.studentId && request.resource.data.studentId != null;`. This allows a student to create a booking for themselves (where `studentId` is their UID) and automatically makes the intent clear and debuggable. No complex `get()` calls are needed, ensuring robust, atomic booking creation."
   }
 }
