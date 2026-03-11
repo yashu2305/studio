@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -126,7 +125,6 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
             router.push("/login");
             return;
         }
-        // Redirect to the new "Request to book" page
         router.push(`/book/${hostel.id}`);
     };
 
@@ -159,7 +157,7 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                         </Select>
                     </div>
                 </div>
-                <Button className="w-full h-12 text-md font-bold bg-[#FF385C] hover:bg-[#FF385C]/90 text-white rounded-lg shadow-sm" onClick={handleReserve}>
+                <Button className="w-full h-12 text-md font-bold bg-primary hover:bg-primary/90 text-white rounded-lg shadow-sm" onClick={handleReserve}>
                     Reserve
                 </Button>
                 <p className="text-center text-xs text-muted-foreground font-medium">You won't be charged yet</p>
@@ -201,7 +199,7 @@ export default function HostelPage() {
     return (
         <div className="min-h-screen bg-background pb-20">
             <header className="sticky top-0 z-50 w-full bg-background border-b h-20 flex items-center px-6 lg:px-20 justify-between">
-                <Link href="/" className="flex items-center gap-1.5 text-[#FF385C]">
+                <Link href="/" className="flex items-center gap-1.5 text-primary">
                     <ArrowLeft className="h-5 w-5" />
                     <span className="font-bold text-sm">Back to homes</span>
                 </Link>
@@ -212,7 +210,6 @@ export default function HostelPage() {
             </header>
 
             <main className="container mx-auto px-6 lg:px-20 py-10 max-w-[1120px]">
-                {/* Header */}
                 <div className="space-y-4 mb-8">
                     <h1 className="text-3xl font-black font-headline text-foreground tracking-tight">{hostel.name}</h1>
                     <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-foreground">
@@ -225,7 +222,6 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* Empty Box Grid */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12">
                     <div className="col-span-2 row-span-2 relative bg-muted border border-border/50">
                         <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30"><Building className="h-12 w-12" /></div>
@@ -235,12 +231,10 @@ export default function HostelPage() {
                              <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20"><Building className="h-6 w-6" /></div>
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all boxes</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all photos</Button>
                 </div>
 
-                {/* Main Content Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-                    {/* Left Column */}
                     <div className="lg:col-span-7 space-y-8">
                         <div className="space-y-1">
                             <h2 className="text-2xl font-black text-foreground">Entire room in {hostel.area}, Nagpur</h2>
@@ -295,7 +289,6 @@ export default function HostelPage() {
                         </div>
                     </div>
 
-                    {/* Right Column (Reservation) */}
                     <div className="lg:col-span-5">
                         <ReservationCard hostel={hostel} />
                     </div>

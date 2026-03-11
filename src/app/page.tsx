@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -45,7 +44,7 @@ export default function WelcomePage() {
     <div className="flex flex-col min-h-screen bg-background">
       <header className="sticky top-0 z-50 w-full bg-background border-b shadow-sm">
         <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-1.5 text-[#FF385C]">
+          <Link href="/" className="flex items-center gap-1.5 text-primary">
             <Bird className="h-8 w-8 stroke-[3px]" />
             <h1 className="text-xl font-black tracking-tighter hidden md:block">studentnest</h1>
           </Link>
@@ -125,7 +124,7 @@ export default function WelcomePage() {
                 <p className="text-[10px] font-black uppercase tracking-widest">Who</p>
                 <p className="text-sm text-muted-foreground font-medium">Add roommates</p>
               </div>
-              <div className="bg-[#FF385C] p-3 rounded-full text-white shadow-sm group-hover:scale-105 transition-transform">
+              <div className="bg-primary p-3 rounded-full text-white shadow-sm group-hover:scale-105 transition-transform">
                 <Search className="h-4 w-4" />
               </div>
             </div>
