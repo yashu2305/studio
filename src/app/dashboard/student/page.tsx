@@ -197,7 +197,7 @@ export default function StudentDashboardPage() {
                 const demoBooking = {
                     studentUid: String(user.uid),
                     studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"),
-                    ownerUid: String(user.uid),
+                    ownerUid: "demo-owner-id",
                     hostelId: 2,
                     hostelName: "Vidarbha PG",
                     status: 'confirmed',
@@ -248,9 +248,11 @@ export default function StudentDashboardPage() {
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
                                 <Home className="h-6 w-6"/> Relocation Tracker
                             </CardTitle>
-                            <CardDescription className="text-[10px] font-bold uppercase tracking-widest mt-1">Live from Vidarbha PG</CardDescription>
+                            <CardDescription className="text-[10px] font-bold uppercase tracking-widest mt-1">
+                                {booking ? `Target: ${booking.hostelName}` : "Search for hostels to begin"}
+                            </CardDescription>
                         </div>
-                        <Badge variant="outline" className="animate-pulse bg-green-50 text-green-700 border-green-200 text-[10px] font-black">ACTIVE</Badge>
+                        {booking && <Badge variant="outline" className="animate-pulse bg-green-50 text-green-700 border-green-200 text-[10px] font-black uppercase">{booking.status}</Badge>}
                     </CardHeader>
                     <CardContent className="flex-grow p-6 sm:p-8">
                         {loading ? (
@@ -285,13 +287,13 @@ export default function StudentDashboardPage() {
                                             <p className="text-2xl font-black text-primary leading-tight">
                                                 {booking.hostelName}
                                             </p>
-                                            <p className="text-xs font-medium text-muted-foreground">Premium Single Occupancy • Sitabuldi, Nagpur</p>
+                                            <p className="text-xs font-medium text-muted-foreground">Premium Single Occupancy • Nagpur</p>
                                         </div>
                                         <div className="space-y-2">
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
                                                 <CalendarDays className="h-3 w-3" /> Confirmed Move-in
                                             </p>
-                                            <p className="text-2xl font-black text-primary">10 Feb 2026</p>
+                                            <p className="text-2xl font-black text-primary">{booking.moveInDate}</p>
                                             <p className="text-[10px] font-bold text-green-600 bg-green-50 w-fit px-2 py-0.5 rounded uppercase">Room Reserved</p>
                                         </div>
                                     </div>
@@ -355,7 +357,7 @@ export default function StudentDashboardPage() {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-6">
-                            <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">Our AI found 3 compatible roommates at Vidarbha PG sharing your study habits.</p>
+                            <p className="text-xs text-muted-foreground font-medium mb-6 leading-relaxed">Our AI found 3 compatible roommates at your area sharing your study habits.</p>
                             <Button variant="outline" className="w-full font-black shadow-sm h-10 border-primary/20 group" asChild>
                                 <a href="/roommate-finder">
                                     View AI Matches <ChevronRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />

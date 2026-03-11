@@ -15,10 +15,8 @@ import {
   ShieldCheck, 
   Building, 
   ArrowLeft,
-  ChevronLeft,
   MessageCircle,
   Loader2,
-  Flag,
   Calendar,
   User
 } from "lucide-react"
@@ -34,7 +32,6 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { 
   Select, 
   SelectContent, 
@@ -55,15 +52,6 @@ import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
 import Link from "next/link"
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex items-center gap-1">
-      <Star className="w-3.5 h-3.5 text-foreground fill-foreground" />
-      <span className="text-sm font-bold text-foreground">{rating.toFixed(1)}</span>
-    </div>
-  )
-}
-
 function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   const { user } = useUser();
   const db = useFirestore();
@@ -80,7 +68,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
     const inquiryData = { 
         senderUid: String(user.uid), 
         senderName: String(user.displayName || user.email || "Student User"), 
-        ownerUid: String(hostel.ownerUid || user.uid),
+        ownerUid: String(hostel.ownerUid || "demo-owner-id"),
         hostelId: Number(hostel.id), 
         hostelName: String(hostel.name), 
         message: String(message), 
@@ -131,16 +119,21 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
     const { user } = useUser();
     const db = useFirestore();
     const { toast } = useToast();
+    const router = useRouter();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     const handleReserve = () => {
-        if (!user || !db) return;
+        if (!user || !db) {
+            toast({ title: "Sign in required", description: "Please log in to reserve a room." });
+            router.push("/login");
+            return;
+        }
         setIsSubmitting(true);
         
         const bookingData = { 
             studentUid: String(user.uid), 
-            studentName: String(user.displayName || user.email || "Student User"), 
-            ownerUid: String(hostel.ownerUid || user.uid),
+            studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"), 
+            ownerUid: String(hostel.ownerUid || "demo-owner-id"),
             hostelId: Number(hostel.id), 
             hostelName: String(hostel.name), 
             status: 'pending', 
@@ -159,7 +152,8 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
 
         addDoc(collection(db, "bookings"), bookingData)
             .then(() => {
-                toast({ title: "Reservation Sent!", description: "Check your dashboard for updates." });
+                toast({ title: "Reservation Sent!", description: "Redirecting to your dashboard..." });
+                setTimeout(() => router.push("/dashboard/student"), 1500);
             })
             .catch(async () => {
                 const error = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: bookingData });
@@ -227,10 +221,10 @@ export default function HostelPage() {
 
     if (!hostel) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen">
+            <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4">
                 <h1 className="text-2xl font-bold">Hostel not found</h1>
-                <Link href="/hostel-search">
-                    <Button variant="link">Back to search</Button>
+                <Link href="/">
+                    <Button variant="outline">Back to search</Button>
                 </Link>
             </div>
         );
@@ -263,17 +257,17 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* Photo Grid */}
+                {/* Empty Box Grid */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12">
-                    <div className="col-span-2 row-span-2 relative">
-                        <Image src={placeholderImages.grid[0]} fill className="object-cover" alt="H1" />
+                    <div className="col-span-2 row-span-2 relative bg-muted border border-border/50">
+                        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30"><Building className="h-12 w-12" /></div>
                     </div>
-                    {placeholderImages.grid.slice(1, 5).map((src, i) => (
-                        <div key={i} className="relative">
-                            <Image src={src} fill className="object-cover" alt={`H${i+2}`} />
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="relative bg-muted/50 border border-border/50">
+                             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20"><Building className="h-6 w-6" /></div>
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all photos</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all boxes</Button>
                 </div>
 
                 {/* Main Content Layout */}
@@ -316,7 +310,7 @@ export default function HostelPage() {
 
                         <div className="space-y-4">
                             <p className="text-base text-foreground font-medium leading-relaxed">
-                                Experience comfortable living in this stylish and well-located student accommodation. Located in the vibrant {hostel.area} area of Nagpur, this property offers everything a modern student needs to excel academically and enjoy their city life.
+                                {hostel.description || "Experience comfortable living in this stylish and well-located student accommodation. Located in the vibrant area of Nagpur, this property offers everything a modern student needs to excel academically and enjoy their city life."}
                             </p>
                         </div>
 

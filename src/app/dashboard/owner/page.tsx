@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -90,7 +91,7 @@ function BookingRequestsDialog({ bookings, loading }: { bookings: Booking[] | nu
                             </div>
                         )}
                         {pending.map((req) => (
-                            <Card key={req.id} className="overflow-hidden border-primary/10 shadow-lg bg-card">
+                            <Card key={req.id} className="overflow-hidden border-primary/5 shadow-lg bg-card">
                                 <CardHeader className="bg-primary/5 p-5 flex flex-row items-center justify-between">
                                     <div className="flex items-center gap-4">
                                         <Avatar className="h-12 w-12 border-2 border-background shadow-sm">
@@ -167,7 +168,7 @@ function ResidentRosterDialog({ bookings, loading }: { bookings: Booking[] | nul
                             </div>
                         )}
                         {confirmed.map((resident) => (
-                            <Card key={resident.id} className="border-primary/10 shadow-sm hover:shadow-md transition-shadow bg-card">
+                            <Card key={resident.id} className="border-primary/5 shadow-sm hover:shadow-md transition-shadow bg-card">
                                 <CardContent className="p-6 flex items-center justify-between">
                                     <div className="flex items-center gap-5">
                                         <Avatar className="h-14 w-14 border-2 border-primary/10 shadow-inner">
