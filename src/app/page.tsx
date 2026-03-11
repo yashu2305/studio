@@ -34,13 +34,13 @@ import { hostels, messes } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const categories = [
-  { icon: HomeIcon, label: "Homes", active: true },
+  { icon: HomeIcon, label: "Hostel", active: true },
   { icon: Utensils, label: "Messes", active: false },
   { icon: Briefcase, label: "Services", active: false },
 ]
 
 export default function WelcomePage() {
-  const [activeCategory, setActiveCategory] = React.useState("Homes");
+  const [activeCategory, setActiveCategory] = React.useState("Hostel");
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -134,10 +134,10 @@ export default function WelcomePage() {
       </header>
 
       <main className="flex-1 container mx-auto px-6 py-12">
-        {/* --- Popular Homes Section --- */}
+        {/* --- Popular Hostels Section --- */}
         <section className="mb-16">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-black tracking-tight">Popular homes in Nagpur</h2>
+            <h2 className="text-2xl font-black tracking-tight">Popular hostels in Nagpur</h2>
             <Link href="/hostel-search" className="group flex items-center gap-1 text-sm font-bold">
               View all <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Link>
@@ -148,11 +148,11 @@ export default function WelcomePage() {
               <div key={hostel.id} className="group cursor-pointer">
                 <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={placeholderImages.hostel.src} 
+                    src={placeholderImages.hostel?.src || "https://picsum.photos/seed/hostel/600/600"} 
                     alt={hostel.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
-                    data-ai-hint={placeholderImages.hostel.hint}
+                    data-ai-hint="white background"
                   />
                   <div className="absolute top-3 left-3">
                     <Badge variant="secondary" className="bg-white/95 text-foreground font-semibold text-[12px] border-none shadow-sm px-2 py-1 rounded-sm">
@@ -194,11 +194,11 @@ export default function WelcomePage() {
               <div key={mess.id} className="group cursor-pointer">
                 <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted shadow-sm">
                   <Image 
-                    src={placeholderImages.mess.src} 
+                    src={placeholderImages.mess?.src || "https://picsum.photos/seed/mess/600/600"} 
                     alt={mess.name} 
                     fill 
                     className="object-cover group-hover:scale-105 transition-transform duration-500" 
-                    data-ai-hint={placeholderImages.mess.hint}
+                    data-ai-hint="white background"
                   />
                   <button className="absolute top-3 right-3 text-white/80 hover:text-white transition-colors">
                     <Heart className="h-6 w-6 stroke-[2px] drop-shadow-md" />
@@ -233,17 +233,17 @@ export default function WelcomePage() {
             </div>
             <div className="flex-1 relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-2xl">
               <Image 
-                src={placeholderImages.community.src} 
-                alt={placeholderImages.community.alt} 
+                src={placeholderImages.community?.src || "https://picsum.photos/seed/community/800/600"} 
+                alt={placeholderImages.community?.alt || "Students studying"} 
                 fill 
                 className="object-cover" 
-                data-ai-hint={placeholderImages.community.hint}
+                data-ai-hint="students studying"
               />
             </div>
           </div>
         </section>
 
-        {/* Floating Fee Badge */}
+        {/* Floating Fee Badge --- bottom indicator matching screenshot reference */}
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-40">
           <div className="bg-white text-foreground px-6 py-3 rounded-full shadow-2xl border flex items-center gap-3">
             <div className="p-1.5 bg-[#FF385C] rounded-full">
