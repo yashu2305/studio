@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -14,9 +15,8 @@ import { RoommateMatchOutput } from "@/ai/flows/roommate-match";
 import { Loader2, Users, Sparkles, Check, School, Activity, Heart, SearchX, RefreshCcw } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useCollection } from "@/firebase"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc, setDoc } from "firebase/firestore"
-import { useMemoFirebase } from "@/firebase/use-memo-firebase"
 import { useToast } from "@/hooks/use-toast";
 
 const questionnaireSchema = z.object({
