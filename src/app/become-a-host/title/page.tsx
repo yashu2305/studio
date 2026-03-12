@@ -1,60 +1,29 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Loader2 } from "lucide-react"
+import { Bird } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { useUser, useFirestore } from "@/firebase"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
-import { useToast } from "@/hooks/use-toast"
 
 export default function TitlePage() {
   const [title, setTitle] = React.useState("")
-  const [isSaving, setIsSaving] = React.useState(false)
-  const { user } = useUser()
-  const db = useFirestore()
-  const { toast } = useToast()
   const router = useRouter()
 
   const MAX_LENGTH = 50
 
-  const handleNext = async () => {
-    if (!user || !db || !title.trim()) return
+  // Load existing title from session storage if available
+  React.useEffect(() => {
+    const savedTitle = sessionStorage.getItem('pending_listing_title')
+    if (savedTitle) setTitle(savedTitle)
+  }, [])
 
-    setIsSaving(true)
-    try {
-      const photoUrls = JSON.parse(sessionStorage.getItem('pending_listing_photos') || '[]')
-      
-      const hostelData = {
-        name: title.trim(),
-        ownerUid: user.uid,
-        city: "Nagpur", // Defaults for demo
-        area: "Dharampeth",
-        price: 8500,
-        rating: 5.0,
-        gender: "Any",
-        imageUrl: photoUrls[0] || "",
-        photos: photoUrls,
-        isFavorited: false,
-        safetyScore: 9.0,
-        type: "Hostel",
-        description: "Experience comfortable living in this stylish student accommodation.",
-        createdAt: serverTimestamp(),
-      }
-
-      await addDoc(collection(db, "hostels"), hostelData)
-      
-      sessionStorage.removeItem('pending_listing_photos')
-      toast({ title: "Success!", description: "Your student nest has been listed." })
-      router.push("/dashboard/owner")
-    } catch (error) {
-      console.error("Save error:", error)
-      toast({ variant: "destructive", title: "Error", description: "Failed to create listing." })
-    } finally {
-      setIsSaving(false)
-    }
+  const handleNext = () => {
+    if (!title.trim()) return
+    sessionStorage.setItem('pending_listing_title', title.trim())
+    router.push("/become-a-host/description")
   }
 
   return (
@@ -77,10 +46,10 @@ export default function TitlePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-grow flex items-center justify-center pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
-        <div className="max-w-[640px] w-full mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <main className="flex-grow flex flex-col items-center justify-center pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
+        <div className="max-w-[640px] w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tight">
+            <h1 className="text-3xl font-black tracking-tight leading-[1.1]">
               Now, let's give your student nest a title
             </h1>
             <p className="text-muted-foreground font-medium">
@@ -92,12 +61,14 @@ export default function TitlePage() {
             <Textarea
               value={title}
               onChange={(e) => setTitle(e.target.value.slice(0, MAX_LENGTH))}
-              className="min-h-[180px] text-xl font-medium p-6 rounded-2xl border-border focus-visible:ring-primary/20 resize-none leading-relaxed"
+              className="min-h-[200px] text-2xl font-bold p-6 rounded-2xl border-2 border-border focus-visible:ring-0 focus-visible:border-foreground resize-none leading-relaxed shadow-none transition-colors"
               placeholder="e.g. Peaceful Garden PG for Boys"
             />
-            <p className="text-xs font-black text-muted-foreground tracking-tighter">
-              {title.length}/{MAX_LENGTH}
-            </p>
+            <div className="flex justify-between items-center mt-2 px-1">
+                <span className="text-xs font-black text-muted-foreground tracking-tighter">
+                    {title.length}/{MAX_LENGTH}
+                </span>
+            </div>
           </div>
         </div>
       </main>
@@ -108,20 +79,20 @@ export default function TitlePage() {
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
-          <div className="bg-foreground rounded-full h-full opacity-30" />
+          <div className="bg-muted rounded-full h-full opacity-30" />
         </div>
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/photos" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
+            <Link href="/become-a-host/photos" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
             <Button 
-              disabled={isSaving || !title.trim()}
+              disabled={!title.trim()}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              Next
             </Button>
           </div>
         </div>
