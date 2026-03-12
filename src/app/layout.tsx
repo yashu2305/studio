@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        <title>Neat Easy</title>
+        <title>Nest Easy</title>
         <meta name="description" content="Your premium student relocation partner." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

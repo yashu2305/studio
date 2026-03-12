@@ -29,7 +29,7 @@ export default function BecomeAHostPage() {
           {/* Left Column: Heading */}
           <div className="space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
-              It’s easy to get started on Neat Easy
+              It’s easy to get started on Nest Easy
             </h1>
           </div>
 

@@ -282,7 +282,7 @@ export default function RoommateFinderPage() {
                             </div>
                             <div className="space-y-2">
                                 <p className="text-xl font-black text-primary tracking-tight">Scanning Community...</p>
-                                <p className="text-sm font-medium text-muted-foreground">Finding compatible roommates from the Neat Easy community.</p>
+                                <p className="text-sm font-medium text-muted-foreground">Finding compatible roommates from the Nest Easy community.</p>
                             </div>
                         </div>
                     )}
@@ -302,7 +302,7 @@ export default function RoommateFinderPage() {
                             <Users className="h-16 w-16 text-muted-foreground/10" />
                             <div className="space-y-2">
                                 <p className="text-lg font-black text-primary">Your matches will appear here</p>
-                                <p className="text-xs font-medium text-muted-foreground max-w-xs mx-auto">Complete your lifestyle profile on the left to scan the Neat Easy community.</p>
+                                <p className="text-xs font-medium text-muted-foreground max-w-xs mx-auto">Complete your lifestyle profile on the left to scan the Nest Easy community.</p>
                             </div>
                         </div>
                     )}

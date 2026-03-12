@@ -119,7 +119,7 @@ export default function OwnerListingsPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2"><Building className="h-5 w-5" /> All Properties</CardTitle>
                     <CardDescription>
-                        An overview of all your registered properties on Neat Easy.
+                        An overview of all your registered properties on Nest Easy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

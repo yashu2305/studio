@@ -103,7 +103,7 @@ export default function LoginPage() {
         <div className="flex items-center justify-center min-h-screen bg-background p-4">
             <Card className="w-full max-w-sm shadow-2xl border-primary/5">
                 <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-headline font-black text-primary">Neat Easy</CardTitle>
+                    <CardTitle className="text-2xl font-headline font-black text-primary">Nest Easy</CardTitle>
                     <CardDescription>Enter your account details to continue.</CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>

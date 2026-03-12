@@ -97,7 +97,7 @@ export default function RequestToBookPage() {
                             <div className="space-y-2">
                                 <h2 className="text-2xl font-black text-foreground">Message the host</h2>
                                 <p className="text-sm text-muted-foreground font-medium">
-                                    Before you can continue, let Neat Easy know a little about your trip and why their place is a good fit.
+                                    Before you can continue, let Nest Easy know a little about your trip and why their place is a good fit.
                                 </p>
                             </div>
 
@@ -107,7 +107,7 @@ export default function RequestToBookPage() {
                                     <AvatarFallback>NE</AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <p className="font-black text-base">Neat Easy</p>
+                                    <p className="font-black text-base">Nest Easy</p>
                                     <p className="text-xs text-muted-foreground font-medium">Hosting since 2022</p>
                                 </div>
                             </div>
