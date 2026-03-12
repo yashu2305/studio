@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -14,7 +13,6 @@ export default function TitlePage() {
 
   const MAX_LENGTH = 50
 
-  // Load existing title from session storage if available
   React.useEffect(() => {
     const savedTitle = sessionStorage.getItem('pending_listing_title')
     if (savedTitle) setTitle(savedTitle)
@@ -28,7 +26,6 @@ export default function TitlePage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
-      {/* Fixed Top Header */}
       <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -45,7 +42,6 @@ export default function TitlePage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow flex flex-col items-center justify-center pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
@@ -73,9 +69,7 @@ export default function TitlePage() {
         </div>
       </main>
 
-      {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border">
-        {/* Progress Bar Segments - Final Step of Step 2 logic */}
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />

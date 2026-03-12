@@ -8,7 +8,6 @@ import { Bird, Camera, Plus, Loader2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUser, useStorage, useFirestore } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 
 export default function PhotosPage() {
@@ -18,7 +17,6 @@ export default function PhotosPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { user } = useUser()
   const storage = useStorage()
-  const db = useFirestore()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -42,7 +40,13 @@ export default function PhotosPage() {
   }
 
   const handleNext = async () => {
-    if (!user || !storage || !db) return
+    if (!user || !storage) {
+        // Fallback for demo if firebase isn't fully configured
+        sessionStorage.setItem('pending_listing_photos', JSON.stringify(['https://placehold.co/600x400?text=Demo+Hostel']))
+        router.push("/become-a-host/title")
+        return
+    }
+    
     if (selectedFiles.length === 0) {
       toast({ title: "Photos required", description: "Please add at least one photo of your student nest." })
       return
@@ -58,11 +62,7 @@ export default function PhotosPage() {
       })
 
       const downloadUrls = await Promise.all(uploadPromises)
-
-      // Store temporary URLs in session storage to pass to the next step
-      // In a production app, we would create a draft document and update its ID
       sessionStorage.setItem('pending_listing_photos', JSON.stringify(downloadUrls))
-      
       router.push("/become-a-host/title")
     } catch (error) {
       console.error("Upload error:", error)
@@ -74,7 +74,6 @@ export default function PhotosPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
-      {/* Fixed Top Header */}
       <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -91,7 +90,6 @@ export default function PhotosPage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
@@ -152,7 +150,6 @@ export default function PhotosPage() {
         </div>
       </main>
 
-      {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border">
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
