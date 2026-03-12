@@ -1,11 +1,9 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { Bird, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 
 interface CounterProps {
   label: string
@@ -38,9 +36,9 @@ function Counter({ label, value, onChange }: CounterProps) {
 }
 
 export default function FloorPlanPage() {
-  const [guests, setGuests] = React.useState(4)
-  const [bedrooms, setBedrooms] = React.useState(1)
-  const [beds, setBeds] = React.useState(2)
+  const [totalStudents, setTotalStudents] = React.useState(4)
+  const [studentRooms, setStudentRooms] = React.useState(2)
+  const [individualBeds, setIndividualBeds] = React.useState(4)
   const [bathrooms, setBathrooms] = React.useState(1)
 
   return (
@@ -67,18 +65,18 @@ export default function FloorPlanPage() {
         <div className="max-w-[640px] w-full space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3 text-left">
             <h1 className="text-3xl font-black tracking-tight text-foreground">
-              Share some basics about your place
+              Capacity details for students
             </h1>
             <p className="text-muted-foreground font-medium">
-              You’ll add more details later, such as bed types.
+              You’ll add amenity details like study tables and lockers in the next step.
             </p>
           </div>
 
           <div className="divide-y divide-border">
-            <Counter label="Guests" value={guests} onChange={setGuests} />
-            <Counter label="Bedrooms" value={bedrooms} onChange={setBedrooms} />
-            <Counter label="Beds" value={beds} onChange={setBeds} />
-            <Counter label="Bathrooms" value={bathrooms} onChange={setBathrooms} />
+            <Counter label="Total Students" value={totalStudents} onChange={setTotalStudents} />
+            <Counter label="Student Rooms" value={studentRooms} onChange={setStudentRooms} />
+            <Counter label="Individual Beds" value={individualBeds} onChange={setIndividualBeds} />
+            <Counter label="Bathrooms (Shared/Private)" value={bathrooms} onChange={setBathrooms} />
           </div>
         </div>
       </main>

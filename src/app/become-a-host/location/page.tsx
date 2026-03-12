@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -40,10 +39,10 @@ export default function LocationPage() {
         <div className="max-w-[640px] w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3 text-left">
             <h1 className="text-3xl font-black tracking-tight text-foreground">
-              Confirm your address
+              Confirm your property address
             </h1>
             <p className="text-muted-foreground font-medium">
-              Your address is only shared with guests after they’ve made a reservation.
+              Your exact address is only shared with verified students after they’ve made a reservation.
             </p>
           </div>
 
@@ -71,7 +70,7 @@ export default function LocationPage() {
             <div className="border border-border rounded-xl overflow-hidden bg-white shadow-sm">
               <div className="border-b border-border">
                 <div className="px-4 py-2.5 group hover:bg-muted/5 transition-colors">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">Flat, house, etc. (if applicable)</Label>
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">Building, Floor, etc. (if applicable)</Label>
                   <Input 
                     placeholder="" 
                     className="h-6 border-none p-0 focus-visible:ring-0 text-base font-medium bg-transparent placeholder:text-muted-foreground/30"
@@ -91,9 +90,9 @@ export default function LocationPage() {
 
               <div className="border-b border-border">
                 <div className="px-4 py-2.5 group hover:bg-muted/5 transition-colors">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">Nearby landmark (if applicable)</Label>
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">Nearby landmark / College</Label>
                   <Input 
-                    placeholder="" 
+                    placeholder="e.g. Near VNIT Gate" 
                     className="h-6 border-none p-0 focus-visible:ring-0 text-base font-medium bg-transparent"
                   />
                 </div>
@@ -101,7 +100,7 @@ export default function LocationPage() {
 
               <div className="border-b border-border">
                 <div className="px-4 py-2.5 group hover:bg-muted/5 transition-colors">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">District/locality (if applicable)</Label>
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1 block">District/locality</Label>
                   <Input 
                     placeholder="Bhawani Nagar" 
                     className="h-6 border-none p-0 focus-visible:ring-0 text-base font-medium bg-transparent"

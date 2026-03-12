@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Bird, ChevronRight } from "lucide-react"
+import { Bird } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 
@@ -29,7 +29,7 @@ export default function BecomeAHostPage() {
           {/* Left Column: Heading */}
           <div className="space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
-              It’s easy to get started on Nest Easy
+              It’s easy to host students on Nest Easy
             </h1>
           </div>
 
@@ -40,9 +40,9 @@ export default function BecomeAHostPage() {
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">1</span>
                 <div>
-                  <h3 className="text-lg font-black text-foreground mb-1">Tell us about your place</h3>
+                  <h3 className="text-lg font-black text-foreground mb-1">Tell us about your property</h3>
                   <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                    Share some basic info, such as where it is and how many guests can stay.
+                    Share basic info, such as whether it's a hostel or PG, and how many students it can house.
                   </p>
                 </div>
               </div>
@@ -56,9 +56,9 @@ export default function BecomeAHostPage() {
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">2</span>
                 <div>
-                  <h3 className="text-lg font-black text-foreground mb-1">Make it stand out</h3>
+                  <h3 className="text-lg font-black text-foreground mb-1">Highlight student amenities</h3>
                   <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                    Add 5 or more photos plus a title and description – we’ll help you out.
+                    Add photos of rooms and study areas plus descriptions of Wi-Fi, security, and mess services.
                   </p>
                 </div>
               </div>
@@ -72,9 +72,9 @@ export default function BecomeAHostPage() {
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">3</span>
                 <div>
-                  <h3 className="text-lg font-black text-foreground mb-1">Finish up and publish</h3>
+                  <h3 className="text-lg font-black text-foreground mb-1">Set terms and publish</h3>
                   <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                    Choose a starting price, verify a few details, then publish your listing.
+                    Choose student-friendly pricing, verify your documents, and launch your listing.
                   </p>
                 </div>
               </div>

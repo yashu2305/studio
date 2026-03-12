@@ -34,18 +34,18 @@ export default function AboutYourPlacePage() {
           <div className="space-y-6">
             <span className="text-base font-bold text-foreground">Step 1</span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
-              Tell us about your place
+              Tell us about your student nest
             </h1>
             <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-md">
-              In this step, we'll ask you which type of property you have and if guests will book the entire place or just a room. Then let us know the location and how many guests can stay.
+              In this step, we'll ask what type of property you have and if students will book individual beds or entire rooms. Then let us know the location and capacity.
             </p>
           </div>
 
           {/* Right Column: Isometric Illustration */}
           <div className="relative aspect-video lg:aspect-square w-full">
             <Image 
-              src="https://placehold.co/800x800/f8fafc/cbd5e1?text=Isometric+Room" 
-              alt="Isometric Room" 
+              src="https://placehold.co/800x800/f8fafc/cbd5e1?text=Student+Hostel+Plan" 
+              alt="Isometric Hostel Room" 
               fill 
               className="object-contain"
               data-ai-hint="isometric room"
