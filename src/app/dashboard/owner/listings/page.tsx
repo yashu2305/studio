@@ -48,7 +48,11 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
         if (!db) return;
         const ref = doc(db, "bookings", id);
         updateDoc(ref, { status })
-            .then(() => toast({ title: `Request ${status === 'confirmed' ? 'Accepted' : 'Denied'}` }))
+            .then(() => {
+                const message = status === 'confirmed' ? 'Request Accepted' : 'Request Denied';
+                const description = status === 'confirmed' ? 'Student has been notified via email.' : 'Booking request cancelled.';
+                toast({ title: message, description });
+            })
             .catch(async () => {
                 const err = new FirestorePermissionError({ path: ref.path, operation: 'update', requestResourceData: { status } });
                 errorEmitter.emit('permission-error', err);

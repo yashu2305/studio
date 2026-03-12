@@ -197,7 +197,7 @@ export default function StudentDashboardPage() {
 
     const getStatusUI = (status: string) => {
         switch (status) {
-            case 'confirmed': return { icon: <CheckCircle2 className="h-5 w-5 text-green-500" />, badge: "Request Approved", color: "text-green-600", description: "You can now complete your booking." };
+            case 'confirmed': return { icon: <CheckCircle2 className="h-5 w-5 text-green-500" />, badge: "Request Accepted", color: "text-green-600", description: "You can now complete your booking." };
             case 'rejected': return { icon: <XCircle className="h-5 w-5 text-destructive" />, badge: "Request Declined", color: "text-destructive", description: "The host has declined your request." };
             default: return { icon: <Clock className="h-5 w-5 text-yellow-500" />, badge: "Request Sent", color: "text-yellow-600", description: "Waiting for host approval..." };
         }
@@ -225,7 +225,7 @@ export default function StudentDashboardPage() {
                         </div>
                         {booking && (
                             <Badge variant="outline" className={`bg-white font-black text-[10px] px-3 py-1 rounded-full uppercase border-primary/10`}>
-                                {booking.status}
+                                {booking.status === 'confirmed' ? 'ACCEPTED' : booking.status}
                             </Badge>
                         )}
                     </CardHeader>
