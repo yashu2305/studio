@@ -87,7 +87,7 @@ export default function FloorPlanPage() {
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
-          <div className="bg-foreground rounded-full h-full opacity-30" />
+          <div className="bg-muted rounded-full h-full opacity-30" />
         </div>
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
@@ -95,11 +95,13 @@ export default function FloorPlanPage() {
             <Link href="/become-a-host/location" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
-            <Button 
-              className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]"
-            >
-              Next
-            </Button>
+            <Link href="/become-a-host/amenities">
+              <Button 
+                className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]"
+              >
+                Next
+              </Button>
+            </Link>
           </div>
         </div>
       </footer>
