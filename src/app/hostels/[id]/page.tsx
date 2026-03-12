@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -150,10 +151,13 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                         </Select>
                     </div>
                     <div className="col-span-2 p-3 space-y-1">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-foreground">Guests</Label>
-                        <Select defaultValue="1 guest">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-foreground">Room Type</Label>
+                        <Select defaultValue="Single Room">
                             <SelectTrigger className="h-6 border-none p-0 focus:ring-0 text-xs font-medium shadow-none bg-transparent"><SelectValue /></SelectTrigger>
-                            <SelectContent><SelectItem value="1 guest">1 guest</SelectItem><SelectItem value="2 guests">2 guests (shared)</SelectItem></SelectContent>
+                            <SelectContent>
+                                <SelectItem value="Single Room">Single Room</SelectItem>
+                                <SelectItem value="Shared Room">Shared Room</SelectItem>
+                            </SelectContent>
                         </Select>
                     </div>
                 </div>
