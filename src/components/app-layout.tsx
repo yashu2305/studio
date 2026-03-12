@@ -89,7 +89,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  if (pathname === '/login' || pathname === '/' || pathname === '/register') {
+  // List of paths that should NOT have the sidebar layout
+  const isMinimalLayout = ['/login', '/', '/register', '/become-a-host'].includes(pathname) || pathname.startsWith('/hostels/') || pathname.startsWith('/book/');
+
+  if (isMinimalLayout) {
     return <>{children}</>
   }
 
@@ -152,7 +155,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-3">
                     <div className="text-right hidden sm:block">
                         <p className="text-sm font-semibold">{user.displayName || user.email}</p>
-                        <p className="text-xs text-muted-foreground capitalize">Student Access</p>
+                        <p className="text-xs text-muted-foreground capitalize">Account Access</p>
                     </div>
                     <div className="h-8 w-8 rounded-full bg-primary/10 border flex items-center justify-center font-bold text-primary text-xs uppercase">
                         {user.displayName?.[0] || user.email?.charAt(0) || 'U'}

@@ -1,7 +1,7 @@
-
 "use client"
 
 import * as React from "react";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -109,15 +109,17 @@ export default function OwnerListingsPage() {
                     <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">My Listings</h1>
                     <p className="text-muted-foreground mt-2">Manage your hostel properties.</p>
                 </div>
-                <Button>
-                    <PlusCircle className="mr-2"/> Add New Listing
+                <Button asChild>
+                    <Link href="/become-a-host">
+                        <PlusCircle className="mr-2 h-4 w-4"/> Add New Listing
+                    </Link>
                 </Button>
             </header>
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Building /> All Properties</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Building className="h-5 w-5" /> All Properties</CardTitle>
                     <CardDescription>
-                        An overview of all your registered properties on NestEase.
+                        An overview of all your registered properties on Neat Easy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

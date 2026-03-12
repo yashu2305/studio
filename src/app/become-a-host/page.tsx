@@ -1,0 +1,99 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import Image from "next/image"
+import { Bird, ChevronRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import placeholderImages from "@/app/lib/placeholder-images.json"
+
+export default function BecomeAHostPage() {
+  return (
+    <div className="min-h-screen bg-white flex flex-col font-body">
+      {/* Fixed Top Header */}
+      <header className="h-20 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
+        <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
+          <Bird className="h-8 w-8 stroke-[3px]" />
+        </Link>
+        <Link href="/dashboard/owner">
+          <Button variant="outline" className="rounded-full px-6 font-bold text-xs border-border hover:bg-muted">
+            Exit
+          </Button>
+        </Link>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-grow flex items-center justify-center pt-20 pb-24 px-6 lg:px-12">
+        <div className="container max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
+          
+          {/* Left Column: Heading */}
+          <div className="space-y-6">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
+              It’s easy to get started on Neat Easy
+            </h1>
+          </div>
+
+          {/* Right Column: Steps */}
+          <div className="space-y-8">
+            {/* Step 1 */}
+            <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
+              <div className="flex gap-6 max-w-sm">
+                <span className="text-xl font-black text-foreground/20">1</span>
+                <div>
+                  <h3 className="text-lg font-black text-foreground mb-1">Tell us about your place</h3>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                    Share some basic info, such as where it is and how many guests can stay.
+                  </p>
+                </div>
+              </div>
+              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
+                <Image src={placeholderImages.hostel.src} alt="Step 1" fill className="object-cover" />
+              </div>
+            </div>
+
+            {/* Step 2 */}
+            <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
+              <div className="flex gap-6 max-w-sm">
+                <span className="text-xl font-black text-foreground/20">2</span>
+                <div>
+                  <h3 className="text-lg font-black text-foreground mb-1">Make it stand out</h3>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                    Add 5 or more photos plus a title and description – we’ll help you out.
+                  </p>
+                </div>
+              </div>
+              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
+                <Image src={placeholderImages.hostelRoom.src} alt="Step 2" fill className="object-cover" />
+              </div>
+            </div>
+
+            {/* Step 3 */}
+            <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
+              <div className="flex gap-6 max-w-sm">
+                <span className="text-xl font-black text-foreground/20">3</span>
+                <div>
+                  <h3 className="text-lg font-black text-foreground mb-1">Finish up and publish</h3>
+                  <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                    Choose a starting price, verify a few details, then publish your listing.
+                  </p>
+                </div>
+              </div>
+              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
+                <Image src={placeholderImages.avatar.src} alt="Step 3" fill className="object-cover" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Fixed Bottom Footer */}
+      <footer className="h-24 fixed bottom-0 w-full bg-white border-t border-border flex items-center px-6 lg:px-12 z-50">
+        <div className="container max-w-[1120px] mx-auto flex items-center justify-end">
+          <Button className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-8 rounded-xl shadow-lg transition-all active:scale-[0.98]">
+            Get started
+          </Button>
+        </div>
+      </footer>
+    </div>
+  )
+}
