@@ -3,12 +3,40 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { Bird, MapPin, Search } from "lucide-react"
+import { Bird, MapPin, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api'
+
+const containerStyle = {
+  width: '100%',
+  height: '100%'
+};
+
+const center = {
+  lat: 21.1458,
+  lng: 79.0882 // Nagpur
+};
+
+const mapOptions = {
+    disableDefaultUI: true,
+    zoomControl: true,
+    styles: [
+        { "featureType": "water", "stylers": [{ "color": "#cbd5e1" }] },
+        { "featureType": "landscape", "stylers": [{ "color": "#f8fafc" }] },
+        { "featureType": "road", "stylers": [{ "saturation": -100 }, { "lightness": 45 }] },
+        { "featureType": "road.highway", "stylers": [{ "visibility": "simplified" }] },
+        { "featureType": "poi", "stylers": [{ "visibility": "off" }] },
+        { "featureType": "administrative", "stylers": [{ "visibility": "on" }] }
+    ]
+};
 
 export default function LocationPage() {
+  const { isLoaded, loadError } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""
+  })
+
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
       {/* Fixed Top Header */}
@@ -30,8 +58,8 @@ export default function LocationPage() {
 
       {/* Main Content */}
       <main className="flex-grow flex flex-col items-center pt-32 pb-32 px-6 lg:px-12">
-        <div className="max-w-[640px] w-full space-y-8 text-center sm:text-left">
-          <div className="space-y-3">
+        <div className="max-w-[640px] w-full space-y-8">
+          <div className="space-y-3 text-center sm:text-left">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
               Where’s your place located?
             </h1>
@@ -41,26 +69,34 @@ export default function LocationPage() {
           </div>
 
           {/* Map Area */}
-          <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-muted border border-border group">
-            {/* Mock Map Image - Standard Airbnb Gray/Green Palette */}
-            <div className="absolute inset-0 bg-[#e5e3df]">
-                <Image 
-                    src="https://placehold.co/1200x900/e5e3df/a3a3a3?text=Map+Interface" 
-                    alt="Map" 
-                    fill 
-                    className="object-cover opacity-50"
-                />
-                {/* Visual Markers */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                    <div className="relative h-12 w-12 flex items-center justify-center">
-                        <div className="absolute inset-0 bg-foreground/10 rounded-full animate-ping" />
-                        <div className="h-4 w-4 bg-foreground rounded-full border-4 border-white shadow-xl relative z-10" />
-                    </div>
-                </div>
-            </div>
+          <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-muted border border-border group shadow-inner">
+            {isLoaded ? (
+              <GoogleMap
+                mapContainerStyle={containerStyle}
+                center={center}
+                zoom={13}
+                options={mapOptions}
+              >
+                <Marker position={center} />
+              </GoogleMap>
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-muted-foreground bg-[#e5e3df]">
+                {loadError ? (
+                    <>
+                        <MapPin className="h-10 w-10 opacity-20" />
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-50">Maps API Key Required</p>
+                    </>
+                ) : (
+                    <>
+                        <Loader2 className="h-8 w-8 animate-spin opacity-20 text-primary" />
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-50">Initializing Map...</p>
+                    </>
+                )}
+              </div>
+            )}
 
             {/* Address Search Overlay */}
-            <div className="absolute top-6 left-6 right-6">
+            <div className="absolute top-6 left-6 right-6 z-10">
                 <div className="relative group/search">
                     <div className="absolute left-5 top-1/2 -translate-y-1/2 text-foreground">
                         <MapPin className="h-5 w-5" />
@@ -70,13 +106,6 @@ export default function LocationPage() {
                         className="h-14 w-full pl-14 pr-6 rounded-full border-none shadow-2xl bg-white text-base font-medium focus-visible:ring-2 focus-visible:ring-foreground transition-all"
                     />
                 </div>
-            </div>
-
-            {/* Bottom Controls */}
-            <div className="absolute bottom-6 left-6">
-                <button className="bg-white p-3 rounded-xl shadow-lg border border-border/50 hover:bg-muted transition-colors">
-                    <Image src="https://placehold.co/24x24?text=G" alt="Google" width={24} height={24} className="grayscale" />
-                </button>
             </div>
           </div>
         </div>
