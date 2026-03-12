@@ -27,10 +27,16 @@ import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection } from "firebase/firestore"
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
-  const imageUrl = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
+  const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
+    ? hostel.imageUrl 
+    : (hostel.photos && hostel.photos.length > 0) 
+        ? hostel.photos[0] 
+        : placeholderImages.hostel.src;
   
+  const displayId = hostel.id || hostel.name;
+
   return (
-    <Link href={`/hostels/${hostel.id}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
+    <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
         <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
             <Image 
                 src={imageUrl} 
@@ -55,7 +61,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
                     <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
                 </div>
             </div>
-            <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area}, Nagpur</CardDescription>
+            <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</CardDescription>
             <p className="text-sm mt-1 text-foreground">
                 <span className="font-black">₹{hostel.price?.toLocaleString() || "N/A"}</span>
                 <span className="text-muted-foreground font-medium"> /month</span>
@@ -84,7 +90,8 @@ export default function HostelSearchPage() {
     return combined.filter(h => 
         h.name.toLowerCase().includes(lower) || 
         (h.area && h.area.toLowerCase().includes(lower)) ||
-        (h.city && h.city.toLowerCase().includes(lower))
+        (h.city && h.city.toLowerCase().includes(lower)) ||
+        (h.address && h.address.toLowerCase().includes(lower))
     )
   }, [dbHostels, searchTerm, localHostels])
 
