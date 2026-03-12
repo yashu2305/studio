@@ -32,7 +32,7 @@ import {
 import { hostels as localHostels, messes } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, query, limit } from "firebase/firestore"
 import { Hostel } from "@/lib/types"
 
 const categories = [
@@ -47,14 +47,15 @@ export default function WelcomePage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return collection(db, "hostels")
+    return query(collection(db, "hostels"), limit(20))
   }, [db])
 
   const { data: dbHostels, isLoading: hostelsLoading } = useCollection<Hostel>(hostelsQuery)
 
   const displayHostels = React.useMemo(() => {
-    const combined = [...localHostels, ...(dbHostels || [])]
-    return combined.slice(0, 10)
+    // Put real DB hostels first so user's new listings are visible
+    const combined = [...(dbHostels || []), ...localHostels]
+    return combined.slice(0, 15)
   }, [dbHostels])
 
   return (
@@ -90,7 +91,7 @@ export default function WelcomePage() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Link href="/login" className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors">
+            <Link href="/become-a-host" className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors">
               Become an owner
             </Link>
             <button className="p-3 hover:bg-muted rounded-full transition-colors hidden sm:block">
@@ -114,7 +115,7 @@ export default function WelcomePage() {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
-                  <Link href="/login">Become an owner</Link>
+                  <Link href="/become-a-host">Become an owner</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="py-2.5 rounded-lg cursor-pointer">
                   <Link href="#" className="w-full">Find a co-host</Link>
@@ -175,8 +176,10 @@ export default function WelcomePage() {
                             ? hostel.photos[0] 
                             : placeholderImages.hostel.src;
 
+                    const displayId = hostel.id || hostel.name;
+
                     return (
-                        <Link key={hostel.id || hostel.name} href={`/hostels/${hostel.id}`} className="group cursor-pointer">
+                        <Link key={String(displayId)} href={`/hostels/${displayId}`} className="group cursor-pointer">
                             <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none">
                                 <Image 
                                     src={imageUrl} 

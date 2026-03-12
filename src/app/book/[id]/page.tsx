@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -20,11 +21,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { hostels as localHostels } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
-import { useUser, useFirestore } from "@/firebase"
-import { collection, addDoc } from "firebase/firestore"
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
+import type { Hostel } from "@/lib/types"
 
 export default function RequestToBookPage() {
     const { id } = useParams();
@@ -35,9 +37,31 @@ export default function RequestToBookPage() {
     const [message, setMessage] = React.useState("");
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-    const hostel = localHostels.find(h => h.id === Number(id));
+    // Check local data first
+    const localHostel = localHostels.find(h => String(h.id) === String(id));
+    
+    // If not found locally, check Firestore
+    const docRef = useMemoFirebase(() => {
+        if (!db || localHostel || !id) return null;
+        return doc(db, "hostels", String(id));
+    }, [db, id, localHostel]);
 
-    if (!hostel) return <div className="p-20 text-center font-bold">Property not found</div>;
+    const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
+
+    const hostel = localHostel || dbHostel;
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+                <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property details...</p>
+            </div>
+        );
+    }
+
+    if (!hostel) {
+        return <div className="p-20 text-center font-bold">Property not found</div>;
+    }
 
     const handleConfirmBooking = async () => {
         if (!user || !db) return;
@@ -47,7 +71,7 @@ export default function RequestToBookPage() {
             studentId: String(user.uid), 
             studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"), 
             ownerId: String(hostel.ownerUid || "demo-owner-id"),
-            hostelId: Number(hostel.id), 
+            hostelId: String(hostel.id || id), 
             hostelName: String(hostel.name), 
             status: 'pending', 
             price: Number(hostel.price), 
@@ -75,6 +99,8 @@ export default function RequestToBookPage() {
             })
             .finally(() => setIsSubmitting(false));
     }
+
+    const coverImage = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
 
     return (
         <div className="min-h-screen bg-background pb-20">
@@ -107,8 +133,8 @@ export default function RequestToBookPage() {
                                     <AvatarFallback>NE</AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <p className="font-black text-base">Nest Easy</p>
-                                    <p className="text-xs text-muted-foreground font-medium">Hosting since 2022</p>
+                                    <p className="font-black text-base">Hostel Manager</p>
+                                    <p className="text-xs text-muted-foreground font-medium">Verified Property Owner</p>
                                 </div>
                             </div>
 
@@ -167,13 +193,13 @@ export default function RequestToBookPage() {
                             <CardContent className="p-0">
                                 <div className="p-6 flex gap-4">
                                     <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-                                        <Image src={placeholderImages.hostel.src} alt="Hostel" fill className="object-cover" />
+                                        <Image src={coverImage} alt="Hostel" fill className="object-cover" />
                                     </div>
                                     <div className="space-y-1">
                                         <h3 className="font-black text-sm tracking-tight">{hostel.name}</h3>
                                         <div className="flex items-center gap-1 text-[10px] font-bold">
                                             <Star className="h-3 w-3 fill-foreground" />
-                                            <span>{hostel.rating} (81)</span>
+                                            <span>{hostel.rating || 5.0} (Verified)</span>
                                             <span className="text-muted-foreground">· Guest favourite</span>
                                         </div>
                                     </div>
