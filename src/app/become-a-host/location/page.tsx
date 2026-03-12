@@ -3,7 +3,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Bird, MapPin, Loader2 } from "lucide-react"
+import { Bird, MapPin, Loader2, AlertCircle, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api'
@@ -80,17 +80,34 @@ export default function LocationPage() {
                 <Marker position={center} />
               </GoogleMap>
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-muted-foreground bg-[#e5e3df]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#f1f5f9]">
                 {loadError ? (
-                    <>
-                        <MapPin className="h-10 w-10 opacity-20" />
-                        <p className="text-[10px] font-black uppercase tracking-widest opacity-50">Maps API Key Required</p>
-                    </>
+                    <div className="max-w-xs space-y-4 animate-in fade-in zoom-in duration-500">
+                        <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+                            <AlertCircle className="h-6 w-6 text-destructive" />
+                        </div>
+                        <div className="space-y-2">
+                            <h3 className="font-black text-sm uppercase tracking-wider text-foreground">Project Access Denied</h3>
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                                Google Maps failed to load. Please ensure the <b>Maps JavaScript API</b> is enabled and billing is active in your Cloud Console.
+                            </p>
+                        </div>
+                        <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="rounded-full h-9 text-[10px] font-black uppercase tracking-widest bg-white"
+                            asChild
+                        >
+                            <a href="https://console.cloud.google.com/google/maps-apis/api-list" target="_blank" rel="noopener noreferrer">
+                                Fix in Console <ExternalLink className="ml-2 h-3 w-3" />
+                            </a>
+                        </Button>
+                    </div>
                 ) : (
-                    <>
+                    <div className="flex flex-col items-center gap-4">
                         <Loader2 className="h-8 w-8 animate-spin opacity-20 text-primary" />
                         <p className="text-[10px] font-black uppercase tracking-widest opacity-50">Initializing Map...</p>
-                    </>
+                    </div>
                 )}
               </div>
             )}
