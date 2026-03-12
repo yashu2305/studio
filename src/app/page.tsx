@@ -32,7 +32,7 @@ import {
 import { hostels as localHostels, messes } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, limit } from "firebase/firestore"
+import { collection, query, limit, orderBy } from "firebase/firestore"
 import { Hostel } from "@/lib/types"
 
 const categories = [
@@ -47,13 +47,14 @@ export default function WelcomePage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return query(collection(db, "hostels"), limit(20))
+    // Order by createdAt descending to show newest first
+    return query(collection(db, "hostels"), orderBy("createdAt", "desc"), limit(20))
   }, [db])
 
   const { data: dbHostels, isLoading: hostelsLoading } = useCollection<Hostel>(hostelsQuery)
 
   const displayHostels = React.useMemo(() => {
-    // Put real DB hostels first so user's new listings are visible
+    // Real DB hostels first, then local demo data
     const combined = [...(dbHostels || []), ...localHostels]
     return combined.slice(0, 15)
   }, [dbHostels])

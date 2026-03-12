@@ -24,7 +24,7 @@ import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, query, orderBy } from "firebase/firestore"
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
@@ -77,13 +77,14 @@ export default function HostelSearchPage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return collection(db, "hostels")
+    return query(collection(db, "hostels"), orderBy("createdAt", "desc"))
   }, [db])
 
   const { data: dbHostels, isLoading: dbLoading } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    const combined = [...localHostels, ...(dbHostels || [])]
+    // Real Firestore listings first, then fallback to local data
+    const combined = [...(dbHostels || []), ...localHostels]
     if (!searchTerm) return combined
     
     const lower = searchTerm.toLowerCase()
@@ -130,7 +131,7 @@ export default function HostelSearchPage() {
                     </div>
                 ) : allHostels.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                        {allHostels.map((hostel) => <LocalHostelCard key={hostel.id || hostel.name} hostel={hostel} />)}
+                        {allHostels.map((hostel) => <LocalHostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">
