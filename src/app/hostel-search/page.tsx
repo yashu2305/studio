@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -26,7 +25,7 @@ import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy } from "firebase/firestore"
 
-function LocalHostelCard({ hostel }: { hostel: Hostel }) {
+function HostelCard({ hostel }: { hostel: Hostel }) {
   const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
     ? hostel.imageUrl 
     : (hostel.photos && hostel.photos.length > 0) 
@@ -36,7 +35,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
 
   return (
-    <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
+    <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
         <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
             <Image 
                 src={imageUrl} 
@@ -53,7 +52,7 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
                 <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
             </button>
         </div>
-        <CardContent className="p-0 flex-grow bg-white">
+        <CardContent className="p-0 flex-grow">
             <div className="flex justify-between items-start">
                 <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
                 <div className="flex items-center gap-1 shrink-0">
@@ -101,13 +100,13 @@ export default function HostelSearchPage() {
         <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
             <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-black text-foreground tracking-tight">Discover Your Nest</h1>
+                    <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Discover Your Nest</h1>
                     <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across Nagpur.</p>
                 </div>
                 <div className="relative w-full max-w-md">
                     <Input 
                         placeholder="Search areas or property names..." 
-                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white" 
+                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white text-foreground" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
                     />
@@ -118,7 +117,7 @@ export default function HostelSearchPage() {
         <main className="flex-1 px-6 sm:px-10 lg:px-20 py-12 bg-white">
             <div className="max-w-[1120px] mx-auto">
                 <div className="flex items-center justify-between mb-10">
-                    <h2 className="text-2xl font-black flex items-center gap-3">
+                    <h2 className="text-2xl font-black flex items-center gap-3 text-foreground">
                         <Sparkles className="h-5 w-5 text-primary" />
                         Showing {allHostels.length} Properties
                     </h2>
@@ -127,11 +126,11 @@ export default function HostelSearchPage() {
                 {dbLoading ? (
                     <div className="flex flex-col items-center justify-center py-24">
                         <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                        <p className="text-[10px] font-black uppercase tracking-widest mt-4">Syncing properties...</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest mt-4 text-muted-foreground">Syncing properties...</p>
                     </div>
                 ) : allHostels.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                        {allHostels.map((hostel) => <LocalHostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
+                        {allHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">

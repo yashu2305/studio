@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -47,14 +46,13 @@ export default function WelcomePage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    // Order by createdAt descending to show newest first
     return query(collection(db, "hostels"), orderBy("createdAt", "desc"), limit(20))
   }, [db])
 
   const { data: dbHostels, isLoading: hostelsLoading } = useCollection<Hostel>(hostelsQuery)
 
   const displayHostels = React.useMemo(() => {
-    // Real DB hostels first, then local demo data
+    // Merge real listings with demo data, prioritizing real listings
     const combined = [...(dbHostels || []), ...localHostels]
     return combined.slice(0, 15)
   }, [dbHostels])
@@ -117,9 +115,6 @@ export default function WelcomePage() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
                   <Link href="/become-a-host">Become an owner</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="py-2.5 rounded-lg cursor-pointer">
-                  <Link href="#" className="w-full">Find a co-host</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
@@ -193,7 +188,7 @@ export default function WelcomePage() {
                                         Guest favourite
                                     </Badge>
                                 </div>
-                                <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => e.preventDefault()}>
+                                <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                                     <Heart className={`h-6 w-6 stroke-[2px] opacity-90 ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
                                 </button>
                             </div>
@@ -205,7 +200,7 @@ export default function WelcomePage() {
                                 </div>
                             </div>
                             <p className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</p>
-                            <p className="text-sm mt-1">
+                            <p className="text-sm mt-1 text-foreground">
                                 <span className="font-black">₹{hostel.price.toLocaleString()}</span>
                                 <span className="text-muted-foreground font-medium"> per month</span>
                             </p>
@@ -252,7 +247,7 @@ export default function WelcomePage() {
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground font-medium">{mess.distance}km away</p>
-                  <p className="text-sm mt-1">
+                  <p className="text-sm mt-1 text-foreground">
                     <span className="font-black">₹{mess.price.toLocaleString()}</span>
                     <span className="text-muted-foreground font-medium"> per month</span>
                   </p>
