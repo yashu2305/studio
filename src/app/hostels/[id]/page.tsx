@@ -44,8 +44,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
-import { useUser, useFirestore } from "@/firebase"
-import { collection, addDoc } from "firebase/firestore"
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
@@ -68,7 +68,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
         senderId: String(user.uid), 
         senderName: String(user.displayName || user.email || "Student User"), 
         ownerId: String(hostel.ownerUid || "demo-owner-id"),
-        hostelId: Number(hostel.id), 
+        hostelId: Number(hostel.id || 0), 
         hostelName: String(hostel.name), 
         message: String(message), 
         createdAt: new Date().toISOString() 
@@ -129,7 +129,7 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
     };
 
     return (
-        <Card className="sticky top-24 shadow-2xl border-border rounded-2xl overflow-hidden bg-card">
+        <Card className="sticky top-24 shadow-2xl border-border rounded-3xl overflow-hidden bg-card border-t-0">
             <CardHeader className="p-6 pb-2">
                 <div className="flex justify-between items-baseline">
                     <p className="text-2xl font-black text-foreground tracking-tighter">₹{hostel.price.toLocaleString()}</p>
@@ -183,11 +183,33 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
 
 export default function HostelPage() {
     const { id } = useParams();
-    const hostel = localHostels.find(h => h.id === Number(id));
+    const db = useFirestore();
+    
+    // Check local data first
+    const localHostel = localHostels.find(h => String(h.id) === String(id));
+    
+    // If not found locally, check Firestore
+    const docRef = useMemoFirebase(() => {
+        if (!db || localHostel || !id) return null;
+        return doc(db, "hostels", String(id));
+    }, [db, id, localHostel]);
+
+    const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
+
+    const hostel = localHostel || dbHostel;
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
+                <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property details...</p>
+            </div>
+        );
+    }
 
     if (!hostel) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4">
+            <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <h1 className="text-2xl font-bold">Hostel not found</h1>
                 <Link href="/">
                     <Button variant="outline">Back to search</Button>
@@ -196,9 +218,11 @@ export default function HostelPage() {
         );
     }
 
+    const coverImage = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
+
     return (
-        <div className="min-h-screen bg-background pb-20">
-            <header className="sticky top-0 z-50 w-full bg-background border-b h-20 flex items-center px-6 lg:px-20 justify-between">
+        <div className="min-h-screen bg-white pb-20">
+            <header className="sticky top-0 z-50 w-full bg-white border-b h-20 flex items-center px-6 lg:px-20 justify-between">
                 <Link href="/" className="flex items-center gap-1.5 text-primary">
                     <ArrowLeft className="h-5 w-5" />
                     <span className="font-bold text-sm">Back to homes</span>
@@ -215,39 +239,43 @@ export default function HostelPage() {
                     <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-foreground">
                         <div className="flex items-center gap-1">
                             <Star className="w-3.5 h-3.5 fill-foreground" />
-                            <span>{hostel.rating}</span>
+                            <span>{hostel.rating || 5.0}</span>
                         </div>
                         <span>·</span>
-                        <span className="underline">{hostel.area}, Nagpur</span>
+                        <span className="underline">{hostel.area || "Dharampeth"}, {hostel.city || "Nagpur"}</span>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12">
+                <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md">
                     <div className="col-span-2 row-span-2 relative bg-muted border border-border/50">
-                        <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/30"><Building className="h-12 w-12" /></div>
+                        <Image src={coverImage} alt="Cover" fill className="object-cover" />
                     </div>
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="relative bg-muted/50 border border-border/50">
-                             <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20"><Building className="h-6 w-6" /></div>
+                        <div key={i} className="relative bg-muted/50 border border-border/50 overflow-hidden">
+                             {hostel.photos && hostel.photos[i] ? (
+                                <Image src={hostel.photos[i]} alt={`Photo ${i}`} fill className="object-cover" />
+                             ) : (
+                                <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20"><Building className="h-6 w-6" /></div>
+                             )}
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg">Show all photos</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Show all photos</Button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
                     <div className="lg:col-span-7 space-y-8">
                         <div className="space-y-1">
-                            <h2 className="text-2xl font-black text-foreground">Entire room in {hostel.area}, Nagpur</h2>
-                            <p className="text-base text-foreground font-medium">1 guest · 1 bedroom · 1 bed · shared bath</p>
+                            <h2 className="text-2xl font-black text-foreground">Room in {hostel.area || "Nagpur"}</h2>
+                            <p className="text-base text-foreground font-medium">1 student · 1 private room · 1 bed · shared bath</p>
                         </div>
 
                         <div className="flex items-center gap-4 py-6 border-y">
-                            <Avatar className="h-12 w-12 border">
-                                <AvatarFallback className="bg-muted font-bold">SN</AvatarFallback>
+                            <Avatar className="h-12 w-12 border shadow-sm">
+                                <AvatarFallback className="bg-muted font-bold text-primary">SN</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="text-base font-black">Hosted by Student Nest</p>
-                                <p className="text-sm text-muted-foreground font-medium">Verified Owner · 3 years hosting</p>
+                                <p className="text-base font-black">Hosted by Nest Easy Owner</p>
+                                <p className="text-sm text-muted-foreground font-medium">Verified · Responsive Host</p>
                             </div>
                         </div>
 
@@ -283,7 +311,7 @@ export default function HostelPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
                                 <div className="flex items-center gap-4 font-medium"><Wifi className="h-5 w-5 text-muted-foreground" /> <span>High speed Wifi</span></div>
                                 <div className="flex items-center gap-4 font-medium"><Shield className="h-5 w-5 text-muted-foreground" /> <span>24/7 Security</span></div>
-                                <div className="flex items-center gap-4 font-medium"><Coffee className="h-5 w-5 text-muted-foreground" /> <span>Mess included</span></div>
+                                <div className="flex items-center gap-4 font-medium"><Coffee className="h-5 w-5 text-muted-foreground" /> <span>Mess available</span></div>
                                 <div className="flex items-center gap-4 font-medium"><Building className="h-5 w-5 text-muted-foreground" /> <span>Library access</span></div>
                             </div>
                         </div>

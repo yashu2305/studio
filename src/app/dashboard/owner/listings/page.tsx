@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Building, PlusCircle, Edit, Eye } from "lucide-react";
+import { Building, PlusCircle, Edit, Eye, Loader2 } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -19,25 +19,36 @@ import {
   } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where, doc, updateDoc } from "firebase/firestore";
+import type { Hostel } from "@/lib/types";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from "@/hooks/use-toast";
 
-const listings = [
-    { name: "Vidarbha PG", occupancy: "92%", revenue: 92000, issues: 0, status: "Active" },
-    { name: "Sadar Scholars Den", occupancy: "85%", revenue: 64000, issues: 2, status: "Active" },
-    { name: "Orange City Living", occupancy: "100%", revenue: 120000, issues: 1, status: "Under Review" },
-    { name: "Lakeview Student Accommodations", occupancy: "75%", revenue: 75000, issues: 5, status: "Active" },
-    { name: "Downtown Dorms", occupancy: "0%", revenue: 0, issues: 0, status: "Inactive" },
-];
-
-type Listing = typeof listings[0];
-
-function EditListingDialog({ listing }: { listing: Listing }) {
+function EditListingDialog({ listing }: { listing: Hostel }) {
     const [open, setOpen] = React.useState(false);
     const [name, setName] = React.useState(listing.name);
-    const [price, setPrice] = React.useState(listing.revenue);
+    const [price, setPrice] = React.useState(listing.price);
+    const db = useFirestore();
+    const { toast } = useToast();
 
     const handleSaveChanges = () => {
-        console.log("Saving changes:", { name, price });
-        setOpen(false);
+        if (!db || !listing.id) return;
+        
+        const ref = doc(db, "hostels", String(listing.id));
+        updateDoc(ref, { name, price })
+            .then(() => {
+                toast({ title: "Updated", description: "Listing changes saved." });
+                setOpen(false);
+            })
+            .catch(async () => {
+                errorEmitter.emit('permission-error', new FirestorePermissionError({
+                    path: ref.path,
+                    operation: 'update',
+                    requestResourceData: { name, price }
+                }));
+            });
     }
 
     return (
@@ -74,95 +85,88 @@ function EditListingDialog({ listing }: { listing: Listing }) {
     )
 }
 
-function ViewListingDialog({ listing }: { listing: Listing }) {
-    return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button variant="outline" size="icon" className="h-8 w-8">
-                    <Eye className="h-4 w-4" />
-                    <span className="sr-only">View</span>
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{listing.name} - Details</DialogTitle>
-                </DialogHeader>
-                 <div className="text-sm text-muted-foreground space-y-2 py-4">
-                    <p><strong>Occupancy:</strong> {listing.occupancy}</p>
-                    <p><strong>Monthly Revenue:</strong> ₹{listing.revenue.toLocaleString()}</p>
-                    <p><strong>Status:</strong> {listing.status}</p>
-                    <p><strong>Open Issues:</strong> {listing.issues}</p>
-                 </div>
-                 <DialogFooter>
-                    <DialogClose asChild><Button>Close</Button></DialogClose>
-                 </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
 export default function OwnerListingsPage() {
+    const { user } = useUser();
+    const db = useFirestore();
+
+    const q = useMemoFirebase(() => {
+        if (!db || !user?.uid) return null;
+        return query(collection(db, "hostels"), where("ownerUid", "==", user.uid));
+    }, [db, user?.uid]);
+
+    const { data: hostels, isLoading } = useCollection<Hostel>(q);
+
     return (
         <div className="p-6 md:p-8">
             <header className="mb-8 flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl md:text-4xl font-headline font-bold tracking-tight text-primary">My Listings</h1>
+                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">My Listings</h1>
                     <p className="text-muted-foreground mt-2">Manage your hostel properties.</p>
                 </div>
-                <Button asChild>
+                <Button asChild className="rounded-xl shadow-lg font-bold">
                     <Link href="/become-a-host">
                         <PlusCircle className="mr-2 h-4 w-4"/> Add New Listing
                     </Link>
                 </Button>
             </header>
-            <Card>
+            <Card className="rounded-3xl border-primary/5 shadow-xl overflow-hidden bg-card">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Building className="h-5 w-5" /> All Properties</CardTitle>
+                    <CardTitle className="flex items-center gap-2 font-headline font-black text-primary"><Building className="h-5 w-5" /> All Properties</CardTitle>
                     <CardDescription>
                         An overview of all your registered properties on Nest Easy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Property Name</TableHead>
-                                <TableHead className="hidden sm:table-cell">Occupancy</TableHead>
-                                <TableHead className="hidden md:table-cell text-right">Monthly Revenue (Est.)</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {listings.map((listing) => (
-                                <TableRow key={listing.name}>
-                                    <TableCell className="font-medium">{listing.name}</TableCell>
-                                    <TableCell className="hidden sm:table-cell">{listing.occupancy}</TableCell>
-                                    <TableCell className="hidden md:table-cell text-right">₹{listing.revenue.toLocaleString()}</TableCell>
-                                    <TableCell>
-                                        <Badge 
-                                            variant={
-                                                listing.status === 'Active' ? 'default' : 
-                                                listing.status === 'Under Review' ? 'secondary' : 'destructive'
-                                            }
-                                            className={
-                                                listing.status === 'Active' ? 'bg-green-100 text-green-800' :
-                                                listing.status === 'Under Review' ? 'bg-yellow-100 text-yellow-800' : ''
-                                            }
-                                        >
-                                            {listing.status}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <div className="flex justify-end gap-2">
-                                            <EditListingDialog listing={listing} />
-                                            <ViewListingDialog listing={listing} />
-                                        </div>
-                                    </TableCell>
+                    {isLoading ? (
+                        <div className="flex justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-primary opacity-20" />
+                        </div>
+                    ) : hostels && hostels.length > 0 ? (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="font-bold uppercase text-[10px] tracking-widest">Property Name</TableHead>
+                                    <TableHead className="hidden sm:table-cell font-bold uppercase text-[10px] tracking-widest">Location</TableHead>
+                                    <TableHead className="hidden md:table-cell text-right font-bold uppercase text-[10px] tracking-widest">Monthly Rent</TableHead>
+                                    <TableHead className="font-bold uppercase text-[10px] tracking-widest">Status</TableHead>
+                                    <TableHead className="text-right font-bold uppercase text-[10px] tracking-widest">Actions</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {hostels.map((listing) => (
+                                    <TableRow key={listing.id}>
+                                        <TableCell className="font-black text-primary">{listing.name}</TableCell>
+                                        <TableCell className="hidden sm:table-cell text-muted-foreground font-medium">{listing.area}, {listing.city}</TableCell>
+                                        <TableCell className="hidden md:table-cell text-right font-black">₹{listing.price.toLocaleString()}</TableCell>
+                                        <TableCell>
+                                            <Badge 
+                                                variant="outline"
+                                                className="bg-green-50 text-green-700 border-green-200 font-black text-[9px] uppercase"
+                                            >
+                                                Active
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <div className="flex justify-end gap-2">
+                                                <EditListingDialog listing={listing} />
+                                                <Button variant="outline" size="icon" className="h-8 w-8" asChild>
+                                                    <Link href={`/hostels/${listing.id}`}>
+                                                        <Eye className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    ) : (
+                        <div className="text-center py-20 bg-muted/5 rounded-3xl border-2 border-dashed border-primary/10">
+                            <Building className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
+                            <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">No listings found</p>
+                            <p className="text-xs text-muted-foreground mt-1">Start by clicking "Add New Listing" above.</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
