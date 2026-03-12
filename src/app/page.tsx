@@ -3,6 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { 
   Search, 
   Globe, 
@@ -15,7 +16,7 @@ import {
   Home as HomeIcon,
   Utensils,
   Briefcase,
-  Tag
+  Loader2
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -27,20 +28,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { hostels as localHostels, messes } from "@/lib/data"
+import { hostels as localHostels, messes as localMesses, services as localServices } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, limit } from "firebase/firestore"
-import { Hostel } from "@/lib/types"
+import { Hostel, Mess, RelocationService } from "@/lib/types"
 
 const categories = [
-  { icon: HomeIcon, label: "Hostel", isNew: false },
-  { icon: Utensils, label: "Messes", isNew: true },
-  { icon: Briefcase, label: "Services", isNew: true },
+  { icon: HomeIcon, label: "Hostel", href: "/hostel-search" },
+  { icon: Utensils, label: "Messes", href: "/messes" },
+  { icon: Briefcase, label: "Services", href: "/services" },
 ]
 
 export default function WelcomePage() {
   const [activeCategory, setActiveCategory] = React.useState("Hostel");
+  const router = useRouter();
   const db = useFirestore()
 
   const hostelsQuery = useMemoFirebase(() => {
@@ -55,27 +57,31 @@ export default function WelcomePage() {
     return combined.slice(0, 20)
   }, [dbHostels])
 
+  const handleCategoryClick = (cat: typeof categories[0]) => {
+    setActiveCategory(cat.label);
+    if (cat.label !== "Hostel") {
+        router.push(cat.href);
+    }
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <header className="sticky top-0 z-50 w-full bg-white border-b">
         <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-primary">
             <Bird className="h-8 w-8 stroke-[3px]" />
-            <h1 className="text-xl font-black tracking-tighter hidden md:block">nesteasy</h1>
+            <h1 className="text-xl font-black tracking-tighter hidden md:block text-foreground uppercase">nesteasy</h1>
           </Link>
 
           <nav className="flex items-center gap-8">
             {categories.map((cat) => (
               <button
                 key={cat.label}
-                onClick={() => setActiveCategory(cat.label)}
+                onClick={() => handleCategoryClick(cat)}
                 className={`flex flex-col items-center gap-1.5 transition-all group relative pb-2 ${
                   activeCategory === cat.label ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {cat.isNew && (
-                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] font-black uppercase bg-muted px-1 rounded-sm text-foreground tracking-tighter">NEW</span>
-                )}
                 <cat.icon className="h-5 w-5" />
                 <span className="text-xs font-bold tracking-tight">{cat.label}</span>
                 {activeCategory === cat.label && (
@@ -86,17 +92,17 @@ export default function WelcomePage() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Link href="/become-a-host" className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors">
+            <Link href="/become-a-host" className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors text-foreground">
               Become an owner
             </Link>
-            <button className="p-3 hover:bg-muted rounded-full transition-colors hidden sm:block">
+            <button className="p-3 hover:bg-muted rounded-full transition-colors hidden sm:block text-foreground">
               <Globe className="h-4 w-4" />
             </button>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
-                  <Menu className="h-4 w-4" />
+                  <Menu className="h-4 w-4 text-foreground" />
                   <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
                     <UserIcon className="h-5 w-5 text-white" />
                   </div>

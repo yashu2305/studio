@@ -1,51 +1,10 @@
-import type { Hostel, Mess } from './types';
+import type { Hostel, Mess, RelocationService } from './types';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
 const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Entry restricted to common area', 'Quiet Hours: 11 PM - 6 AM'];
 
 const DEMO_OWNER_ID = "demo-owner-id";
-
-const baseHostels: Hostel[] = [
-  {
-    id: 1,
-    name: 'Shanti Niketan Girls Hostel',
-    city: 'Nagpur',
-    area: 'Dharampeth',
-    price: 8500,
-    rating: 4.5,
-    gender: 'Female',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: true,
-    safetyScore: 9.5,
-    type: 'Shared Room',
-    description: 'Premier girls hostel near VNIT gate. High-end security and peaceful study environment.',
-    address: 'Plot 42, WHC Road, Dharampeth',
-    amenities: [...genericAmenities, 'Mess Included', 'Library Access'],
-    rules: [...genericRules, 'Female guests only'],
-    photos: [placeholderImages.hostel.src, placeholderImages.hostelRoom.src],
-    ownerUid: DEMO_OWNER_ID
-  },
-  {
-    id: 2,
-    name: 'VNIT Elite Boys Residency',
-    city: 'Nagpur',
-    area: 'Dharampeth',
-    price: 13500,
-    rating: 4.9,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 9.2,
-    type: 'Single Room',
-    description: 'Premium boys accommodation right opposite VNIT main gate. Includes AC and housekeeping.',
-    address: 'South Ambazari Road, Nagpur',
-    amenities: [...genericAmenities, 'Daily Housekeeping', 'AC', 'Gym'],
-    rules: genericRules,
-    photos: [placeholderImages.hostel.src],
-    ownerUid: DEMO_OWNER_ID
-  }
-];
 
 const areas = [
     { name: 'Dharampeth', hub: 'Near VNIT', priceBase: 9000 },
@@ -62,11 +21,11 @@ const namePrefixes = ['Peaceful', 'Elite', 'Scholar', 'Comfort', 'Modern', 'Secu
 const nameSuffixes = ['Hostel', 'PG', 'Residency', 'Living', 'Nest', 'Stay', 'Accommodations', 'Studio', 'Hub', 'Suites'];
 
 const generate500Hostels = (): Hostel[] => {
-    const list: Hostel[] = [...baseHostels];
+    const list: Hostel[] = [];
     const genders: ('Male' | 'Female' | 'Co-ed')[] = ['Male', 'Female', 'Co-ed'];
     const types = ['Shared Room', 'Single Room', 'Apartment', 'Bunk Bed'];
 
-    for (let i = list.length + 1; i <= 500; i++) {
+    for (let i = 1; i <= 500; i++) {
         const area = areas[i % areas.length];
         const prefix = namePrefixes[i % namePrefixes.length];
         const suffix = nameSuffixes[i % nameSuffixes.length];
@@ -89,46 +48,60 @@ const generate500Hostels = (): Hostel[] => {
             address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
             amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
             rules: genericRules,
-            ownerUid: i % 10 === 0 ? DEMO_OWNER_ID : `owner-${i}`
+            ownerUid: i % 10 === 0 ? DEMO_OWNER_ID : `owner-${i}`,
+            totalCapacity: 10 + Math.floor(Math.random() * 20),
+            studentRooms: 5 + Math.floor(Math.random() * 10)
+        });
+    }
+    return list;
+};
+
+const generate100Messes = (): Mess[] => {
+    const list: Mess[] = [];
+    const messNames = ['Annapurna', 'Sai Krupa', 'Ganesh', 'Maratha', 'Punjabi', 'South Indian', 'Urban', 'Student', 'Mama', 'Homemade'];
+    const types: ('Veg' | 'Non-Veg' | 'Both')[] = ['Veg', 'Non-Veg', 'Both'];
+
+    for (let i = 1; i <= 100; i++) {
+        const name = messNames[i % messNames.length];
+        const area = areas[i % areas.length];
+        list.push({
+            id: `m-${i}`,
+            name: `${name} Tiffins ${area.name}`,
+            type: types[i % types.length],
+            rating: 3.8 + (Math.random() * 1.2),
+            distance: Number((Math.random() * 3).toFixed(1)),
+            imageUrl: placeholderImages.mess.src,
+            isFavorited: Math.random() > 0.9,
+            price: 2500 + (Math.floor(Math.random() * 15) * 100),
+            ownerUid: `owner-mess-${i}`
+        });
+    }
+    return list;
+};
+
+const generate100Services = (): RelocationService[] => {
+    const list: RelocationService[] = [];
+    const categories: RelocationService['category'][] = ['Laundry', 'Packers & Movers', 'Cleaning', 'Maintenance', 'Furniture'];
+    const names = ['Rapid', 'Carefree', 'Elite', 'Smart', 'Urban', 'Student', 'Safe', 'Pro', 'Express', 'Quality'];
+
+    for (let i = 1; i <= 100; i++) {
+        const cat = categories[i % categories.length];
+        const name = names[i % names.length];
+        const area = areas[i % areas.length];
+        list.push({
+            id: `s-${i}`,
+            name: `${name} ${cat} ${i}`,
+            category: cat,
+            rating: 4.0 + (Math.random() * 1.0),
+            price: 500 + (Math.floor(Math.random() * 50) * 100),
+            imageUrl: placeholderImages.community.src,
+            area: area.name,
+            ownerUid: `owner-service-${i}`
         });
     }
     return list;
 };
 
 export const hostels: Hostel[] = generate500Hostels();
-
-export const messes: Mess[] = [
-  {
-    id: 1,
-    name: "Nagpur Tiffins (Dharampeth)",
-    type: 'Veg',
-    rating: 4.9,
-    distance: 0.5,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: true,
-    price: 3500,
-    ownerUid: DEMO_OWNER_ID
-  },
-  {
-    id: 2,
-    name: 'Saoji Express Student Mess',
-    type: 'Non-Veg',
-    rating: 4.4,
-    distance: 1.2,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: false,
-    price: 4200,
-    ownerUid: "owner-mess-2"
-  },
-  {
-    id: 3,
-    name: 'VNIT Poha & Thali Hub',
-    type: 'Both',
-    rating: 4.6,
-    distance: 0.2,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: false,
-    price: 2800,
-    ownerUid: "owner-mess-3"
-  }
-];
+export const messes: Mess[] = generate100Messes();
+export const services: RelocationService[] = generate100Services();

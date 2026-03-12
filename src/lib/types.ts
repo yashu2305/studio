@@ -34,6 +34,17 @@ export interface Mess {
   ownerUid: string;
 }
 
+export interface RelocationService {
+  id: number | string;
+  name: string;
+  category: 'Laundry' | 'Packers & Movers' | 'Cleaning' | 'Maintenance' | 'Furniture';
+  rating: number;
+  price: number;
+  imageUrl: string;
+  area: string;
+  ownerUid: string;
+}
+
 export interface RoommatePreferences {
   cleanliness: string;
   noiseLevel: string;
@@ -51,7 +62,9 @@ export interface Booking {
   hostelName?: string;
   messId?: string | number;
   messName?: string;
-  type: 'hostel' | 'mess';
+  serviceId?: string | number;
+  serviceName?: string;
+  type: 'hostel' | 'mess' | 'service';
   status: 'pending' | 'confirmed' | 'rejected';
   price: number;
   moveInDate: string;
