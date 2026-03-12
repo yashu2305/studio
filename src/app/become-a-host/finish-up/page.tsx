@@ -34,6 +34,9 @@ export default function FinishUpPage() {
       const capacityStr = sessionStorage.getItem('pending_listing_capacity')
       const capacity = capacityStr ? JSON.parse(capacityStr) : { totalStudents: 4, individualBeds: 4, studentRooms: 2 }
 
+      const addressStr = sessionStorage.getItem('pending_listing_address')
+      const address = addressStr ? JSON.parse(addressStr) : { locality: "Dharampeth", city: "Nagpur", street: "", state: "Maharashtra" }
+
       const generatedDescription = highlights.length > 0 
         ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
         : "Welcome to your new student home. This property offers all the essentials for a successful academic journey."
@@ -41,8 +44,9 @@ export default function FinishUpPage() {
       const hostelData = {
         name: title,
         ownerUid: user.uid,
-        city: "Nagpur",
-        area: "Dharampeth",
+        city: address.city || "Nagpur",
+        area: address.locality || "Dharampeth",
+        address: `${address.street}, ${address.locality}, ${address.city}`,
         price: 8500,
         rating: 5.0,
         gender: "Any",
@@ -65,6 +69,7 @@ export default function FinishUpPage() {
       sessionStorage.removeItem('pending_listing_title')
       sessionStorage.removeItem('pending_listing_highlights')
       sessionStorage.removeItem('pending_listing_capacity')
+      sessionStorage.removeItem('pending_listing_address')
       
       toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
       router.push("/dashboard/owner")
@@ -117,7 +122,7 @@ export default function FinishUpPage() {
               alt="Isometric Checkout" 
               fill 
               className="object-contain"
-              data-ai-hint="isometric illustration"
+              data-ai-hint="white background"
             />
           </div>
         </div>

@@ -24,14 +24,16 @@ import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query } from "firebase/firestore"
+import { collection } from "firebase/firestore"
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
+  const imageUrl = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
+  
   return (
     <Link href={`/hostels/${hostel.id}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
         <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
             <Image 
-                src={hostel.imageUrl || placeholderImages.hostel.src} 
+                src={imageUrl} 
                 alt={hostel.name} 
                 fill 
                 className="object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -80,9 +82,11 @@ export default function HostelSearchPage() {
     
     const lower = searchTerm.toLowerCase()
     return combined.filter(h => 
-        h.name.toLowerCase().includes(lower) || h.area.toLowerCase().includes(lower)
+        h.name.toLowerCase().includes(lower) || 
+        (h.area && h.area.toLowerCase().includes(lower)) ||
+        (h.city && h.city.toLowerCase().includes(lower))
     )
-  }, [dbHostels, searchTerm])
+  }, [dbHostels, searchTerm, localHostels])
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
