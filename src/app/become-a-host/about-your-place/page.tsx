@@ -5,7 +5,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { Bird } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 
 export default function AboutYourPlacePage() {
   return (
@@ -69,9 +68,11 @@ export default function AboutYourPlacePage() {
             <Link href="/become-a-host" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
-            <Button className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]">
-              Next
-            </Button>
+            <Link href="/become-a-host/structure">
+              <Button className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]">
+                Next
+              </Button>
+            </Link>
           </div>
         </div>
       </footer>
