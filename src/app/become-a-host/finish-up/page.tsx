@@ -37,6 +37,8 @@ export default function FinishUpPage() {
       const addressStr = sessionStorage.getItem('pending_listing_address')
       const address = addressStr ? JSON.parse(addressStr) : { locality: "Dharampeth", city: "Nagpur", street: "", state: "Maharashtra" }
 
+      const qrUrl = sessionStorage.getItem('pending_listing_qr') || ""
+
       const generatedDescription = highlights.length > 0 
         ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
         : "Welcome to your new student home. This property offers all the essentials for a successful academic journey."
@@ -59,6 +61,7 @@ export default function FinishUpPage() {
         totalCapacity: capacity.totalStudents,
         individualBeds: capacity.individualBeds,
         studentRooms: capacity.studentRooms,
+        paymentQrUrl: qrUrl,
         createdAt: serverTimestamp(),
       }
 
@@ -70,6 +73,7 @@ export default function FinishUpPage() {
       sessionStorage.removeItem('pending_listing_highlights')
       sessionStorage.removeItem('pending_listing_capacity')
       sessionStorage.removeItem('pending_listing_address')
+      sessionStorage.removeItem('pending_listing_qr')
       
       toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
       router.push("/dashboard/owner")
@@ -139,7 +143,7 @@ export default function FinishUpPage() {
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/description" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
+            <Link href="/become-a-host/payment-setup" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
             <Button 

@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -48,7 +49,7 @@ export default function DescriptionPage() {
       .map(h => h.label)
     
     sessionStorage.setItem('pending_listing_highlights', JSON.stringify(selectedLabels))
-    router.push("/become-a-host/finish-up")
+    router.push("/become-a-host/payment-setup")
   }
 
   return (

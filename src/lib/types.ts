@@ -20,6 +20,7 @@ export interface Hostel {
   totalCapacity?: number;
   individualBeds?: number;
   studentRooms?: number;
+  paymentQrUrl?: string; // New field for host payment QR
 }
 
 export interface Mess {

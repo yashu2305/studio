@@ -16,7 +16,8 @@ import {
     Receipt,
     ChevronRight,
     Building,
-    MapPin
+    MapPin,
+    QrCode
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -49,7 +50,7 @@ const demoMenu = {
     Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
 }
 
-function PaymentDialog({ amount, hostelName }: { amount: number, hostelName: string }) {
+function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelName: string, qrUrl?: string }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -79,17 +80,24 @@ function PaymentDialog({ amount, hostelName }: { amount: number, hostelName: str
                         </div>
                     </div>
 
-                    <div className="p-4 bg-muted/20 rounded-2xl flex items-center justify-center border-2 border-dashed border-primary/10">
-                        <Image 
-                            src="https://placehold.co/200x200/f8fafc/cbd5e1?text=Scan+to+Pay" 
-                            width={200} 
-                            height={200} 
-                            alt="QR Code" 
-                            className="rounded-xl grayscale"
-                            data-ai-hint="qr code"
-                        />
+                    <div className="p-4 bg-muted/20 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-primary/10 gap-4 min-h-[250px]">
+                        {qrUrl ? (
+                            <div className="relative h-48 w-48 rounded-xl overflow-hidden shadow-md">
+                                <Image 
+                                    src={qrUrl} 
+                                    fill 
+                                    alt="Payment QR" 
+                                    className="object-contain bg-white"
+                                />
+                            </div>
+                        ) : (
+                            <div className="text-center space-y-2">
+                                <QrCode className="h-12 w-12 text-muted-foreground/30 mx-auto" />
+                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Host QR code pending...</p>
+                            </div>
+                        )}
                     </div>
-                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Awaiting instant payment verification...</p>
+                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Awaiting direct payment verification...</p>
                 </div>
                 <DialogFooter className="p-6 bg-muted/10 border-t">
                     <DialogClose asChild><Button variant="outline" className="w-full font-black h-11 rounded-xl">Cancel</Button></DialogClose>
@@ -172,7 +180,7 @@ function BookingTracker({ booking }: { booking: Booking }) {
                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
                     <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
                 </div>
-                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName} />}
+                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName} qrUrl={hostel?.paymentQrUrl} />}
             </div>
         </div>
     );
