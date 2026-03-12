@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -86,12 +87,14 @@ export default function StructurePage() {
             <Link href="/become-a-host/about-your-place" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
-            <Button 
-              disabled={!selected}
-              className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              Next
-            </Button>
+            <Link href="/become-a-host/location">
+              <Button 
+                disabled={!selected}
+                className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                Next
+              </Button>
+            </Link>
           </div>
         </div>
       </footer>
