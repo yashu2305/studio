@@ -15,7 +15,8 @@ import {
     Info, 
     Receipt,
     ChevronRight,
-    Building
+    Building,
+    MapPin
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -30,12 +31,13 @@ import {
 } from "@/components/ui/dialog"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, where } from "firebase/firestore"
-import { Booking } from "@/lib/types"
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase"
+import { collection, query, where, doc } from "firebase/firestore"
+import { Booking, Hostel } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import Link from "next/link"
+import placeholderImages from "@/app/lib/placeholder-images.json"
 
 const demoMenu = {
     Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
@@ -47,28 +49,24 @@ const demoMenu = {
     Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
 }
 
-function PaymentDialog({ title, amount, hostelName }: { title: string, amount: number, hostelName: string }) {
+function PaymentDialog({ amount, hostelName }: { amount: number, hostelName: string }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="h-12 px-8 rounded-xl font-black shadow-lg bg-primary hover:bg-primary/90 text-white">
+                <Button className="h-12 px-8 rounded-xl font-black shadow-lg bg-primary hover:bg-primary/90 text-white w-full sm:w-auto">
                     <CreditCard className="mr-2 h-5 w-5"/> Process to Billing
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md rounded-3xl border-none shadow-2xl p-0 overflow-hidden">
                 <DialogHeader className="p-8 bg-primary text-white">
                     <DialogTitle className="text-2xl font-black font-headline">Relocation Billing</DialogTitle>
-                    <DialogDescription className="text-white/80 font-medium">Verify your move-in costs for {hostelName}.</DialogDescription>
+                    <DialogDescription className="text-white/80 font-medium">Verify move-in costs for {hostelName}.</DialogDescription>
                 </DialogHeader>
                 <div className="p-8 space-y-6">
                     <div className="space-y-4">
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-muted-foreground font-medium">Monthly Rent</span>
                             <span className="font-black text-foreground">₹{amount.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground font-medium">Security Deposit</span>
-                            <span className="font-black text-foreground">₹0</span>
                         </div>
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-muted-foreground font-medium underline">Nest Easy Service Fee</span>
@@ -99,6 +97,85 @@ function PaymentDialog({ title, amount, hostelName }: { title: string, amount: n
             </DialogContent>
         </Dialog>
     )
+}
+
+function BookingTracker({ booking }: { booking: Booking }) {
+    const db = useFirestore();
+    const docRef = useMemoFirebase(() => {
+        if (!db || !booking.hostelId) return null;
+        return doc(db, "hostels", String(booking.hostelId));
+    }, [db, booking.hostelId]);
+
+    const { data: hostel, isLoading: hostelLoading } = useDoc<Hostel>(docRef);
+    const imageUrl = hostel?.imageUrl || hostel?.photos?.[0] || placeholderImages.hostel.src;
+    const isAccepted = booking.status === 'confirmed';
+
+    return (
+        <div className="p-8 border-2 border-primary/5 rounded-[2rem] bg-muted/5 space-y-8 relative overflow-hidden group hover:border-primary/10 transition-all">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-6 relative z-10">
+                <div className="flex gap-6 items-center">
+                    <div className="relative h-20 w-20 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-muted">
+                        {hostelLoading ? (
+                            <div className="flex items-center justify-center h-full"><Loader2 className="h-4 w-4 animate-spin opacity-20" /></div>
+                        ) : (
+                            <Image src={imageUrl} alt={booking.hostelName} fill className="object-cover" />
+                        )}
+                    </div>
+                    <div>
+                        <h3 className="text-3xl font-black text-primary font-headline tracking-tighter group-hover:text-foreground transition-colors">{booking.hostelName}</h3>
+                        <div className="flex items-center gap-2 mt-1">
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                                <MapPin className="h-3 w-3" /> {hostel?.area || "Nagpur"}
+                            </p>
+                            <span className="text-muted-foreground opacity-30">|</span>
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
+                                <CalendarDays className="h-3 w-3" /> {new Date(booking.createdAt).toLocaleDateString()}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <Badge className={`h-8 px-4 rounded-full font-black text-[10px] tracking-widest uppercase border-none shadow-sm ${isAccepted ? 'bg-green-600 text-white' : 'bg-primary/10 text-primary'}`}>
+                    {isAccepted ? 'Request Accepted' : 'Pending Review'}
+                </Badge>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 py-8 border-y border-primary/10">
+                {isAccepted ? (
+                    <>
+                        <div className="p-4 bg-green-50 rounded-3xl border border-green-100 shadow-inner">
+                            <CheckCircle2 className="h-8 w-8 text-green-600" />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="font-black text-xl text-foreground tracking-tight">Step 2: Relocation Approved</p>
+                            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                                Great news! The host has verified your student profile. Proceed to billing to finalize your move-in and lock your spot.
+                            </p>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <div className="p-4 bg-primary/5 rounded-3xl border border-primary/10 shadow-inner">
+                            <Clock className="h-8 w-8 text-primary" />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="font-black text-xl text-foreground tracking-tight">Step 1: Request Under Review</p>
+                            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+                                The host is currently reviewing your application and lifestyle preferences. You will be notified via email once they respond.
+                            </p>
+                        </div>
+                    </>
+                )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row justify-between items-end gap-6 pt-4">
+                <div className="space-y-1">
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
+                    <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
+                </div>
+                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName} />}
+            </div>
+        </div>
+    );
 }
 
 function MenuDialog() {
@@ -180,7 +257,7 @@ function MessDetailsDialog() {
                                 <p className="text-[10px] text-muted-foreground">ID: TXN-99281023</p>
                             </div>
                         </div>
-                        <Badge className="bg-green-600 font-black text-[10px]">PAID & VERIFIED</Badge>
+                        <Badge className="bg-green-600 font-black text-[8px] h-5 px-2">PAID & VERIFIED</Badge>
                     </div>
                 </div>
                 <DialogFooter>
@@ -235,53 +312,7 @@ export default function StudentDashboardPage() {
                         ) : sortedBookings.length > 0 ? (
                             <div className="space-y-10">
                                 {sortedBookings.map((booking) => (
-                                    <div key={booking.id} className="p-8 border-2 border-primary/5 rounded-[2rem] bg-muted/5 space-y-8 relative overflow-hidden group">
-                                        <div className="flex flex-col md:flex-row justify-between items-start gap-6 relative z-10">
-                                            <div>
-                                                <h3 className="text-3xl font-black text-primary font-headline tracking-tighter group-hover:text-foreground transition-colors">{booking.hostelName}</h3>
-                                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mt-2 flex items-center gap-2">
-                                                    <Building className="h-3 w-3" /> Requested on {new Date(booking.createdAt).toLocaleDateString()}
-                                                </p>
-                                            </div>
-                                            <Badge className={`h-8 px-4 rounded-full font-black text-[10px] tracking-widest uppercase border-none ${booking.status === 'confirmed' ? 'bg-green-600 text-white' : 'bg-primary/10 text-primary'}`}>
-                                                {booking.status === 'confirmed' ? 'Request Accepted' : 'Pending Review'}
-                                            </Badge>
-                                        </div>
-
-                                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 py-8 border-y border-primary/10">
-                                            {booking.status === 'confirmed' ? (
-                                                <>
-                                                    <div className="p-4 bg-green-50 rounded-3xl border border-green-100 shadow-inner">
-                                                        <CheckCircle2 className="h-8 w-8 text-green-600" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-black text-lg text-foreground tracking-tight">Step 2: Relocation Approved</p>
-                                                        <p className="text-sm text-muted-foreground font-medium">Host has verified your profile. Proceed to billing to secure your spot.</p>
-                                                    </div>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <div className="p-4 bg-primary/5 rounded-3xl border border-primary/10 shadow-inner">
-                                                        <Clock className="h-8 w-8 text-primary" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-black text-lg text-foreground tracking-tight">Step 1: Request Under Review</p>
-                                                        <p className="text-sm text-muted-foreground font-medium">The host is currently reviewing your lifestyle preferences and roommate compatibility.</p>
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
-
-                                        {booking.status === 'confirmed' && (
-                                            <div className="flex flex-col sm:flex-row justify-between items-end gap-6 pt-4">
-                                                <div className="space-y-1">
-                                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
-                                                    <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
-                                                </div>
-                                                <PaymentDialog title="Secure Your Nest" amount={booking.price} hostelName={booking.hostelName} />
-                                            </div>
-                                        )}
-                                    </div>
+                                    <BookingTracker key={booking.id} booking={booking} />
                                 ))}
                             </div>
                         ) : (
