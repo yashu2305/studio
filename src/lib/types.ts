@@ -1,12 +1,12 @@
 
 export interface Hostel {
-  id: number;
+  id?: string | number;
   name: string;
   city: string;
   area: string;
   price: number;
   rating: number;
-  gender: 'Male' | 'Female' | 'Co-ed';
+  gender: 'Male' | 'Female' | 'Co-ed' | 'Any';
   imageUrl: string;
   isFavorited: boolean;
   safetyScore: number;
@@ -17,6 +17,9 @@ export interface Hostel {
   rules?: string[];
   photos?: string[];
   ownerUid: string;
+  totalCapacity?: number;
+  individualBeds?: number;
+  studentRooms?: number;
 }
 
 export interface Mess {
@@ -44,7 +47,7 @@ export interface Inquiry {
   senderId: string;
   senderName: string;
   ownerId: string;
-  hostelId: number;
+  hostelId: string | number;
   hostelName: string;
   message: string;
   createdAt: string;
@@ -55,12 +58,12 @@ export interface Booking {
   studentId: string;
   studentName: string;
   ownerId: string;
-  hostelId: number;
+  hostelId: string | number;
   hostelName: string;
   status: 'pending' | 'confirmed' | 'rejected';
   price: number;
   moveInDate: string;
   duration: string;
-  preferences: RoommatePreferences;
+  preferences?: RoommatePreferences;
   createdAt: string;
 }

@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Bird, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -40,6 +42,17 @@ export default function FloorPlanPage() {
   const [studentRooms, setStudentRooms] = React.useState(2)
   const [individualBeds, setIndividualBeds] = React.useState(4)
   const [bathrooms, setBathrooms] = React.useState(1)
+  const router = useRouter()
+
+  const handleNext = () => {
+    sessionStorage.setItem('pending_listing_capacity', JSON.stringify({
+        totalStudents,
+        studentRooms,
+        individualBeds,
+        bathrooms
+    }))
+    router.push("/become-a-host/amenities")
+  }
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
@@ -95,13 +108,12 @@ export default function FloorPlanPage() {
             <Link href="/become-a-host/location" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
-            <Link href="/become-a-host/amenities">
-              <Button 
-                className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]"
-              >
-                Next
-              </Button>
-            </Link>
+            <Button 
+              onClick={handleNext}
+              className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98]"
+            >
+              Next
+            </Button>
           </div>
         </div>
       </footer>

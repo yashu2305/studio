@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -30,6 +31,9 @@ export default function FinishUpPage() {
       const highlightsStr = sessionStorage.getItem('pending_listing_highlights')
       const highlights = highlightsStr ? JSON.parse(highlightsStr) : []
       
+      const capacityStr = sessionStorage.getItem('pending_listing_capacity')
+      const capacity = capacityStr ? JSON.parse(capacityStr) : { totalStudents: 4, individualBeds: 4, studentRooms: 2 }
+
       const generatedDescription = highlights.length > 0 
         ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
         : "Welcome to your new student home. This property offers all the essentials for a successful academic journey."
@@ -48,6 +52,9 @@ export default function FinishUpPage() {
         safetyScore: 9.0,
         type: "Hostel",
         description: generatedDescription,
+        totalCapacity: capacity.totalStudents,
+        individualBeds: capacity.individualBeds,
+        studentRooms: capacity.studentRooms,
         createdAt: serverTimestamp(),
       }
 
@@ -57,6 +64,7 @@ export default function FinishUpPage() {
       sessionStorage.removeItem('pending_listing_photos')
       sessionStorage.removeItem('pending_listing_title')
       sessionStorage.removeItem('pending_listing_highlights')
+      sessionStorage.removeItem('pending_listing_capacity')
       
       toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
       router.push("/dashboard/owner")
