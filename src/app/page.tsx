@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -31,7 +32,7 @@ import {
 import { hostels as localHostels, messes } from "@/lib/data"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, limit, orderBy } from "firebase/firestore"
+import { collection, query, limit } from "firebase/firestore"
 import { Hostel } from "@/lib/types"
 
 const categories = [
@@ -46,7 +47,7 @@ export default function WelcomePage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return query(collection(db, "hostels"), orderBy("createdAt", "desc"), limit(20))
+    return query(collection(db, "hostels"), limit(20))
   }, [db])
 
   const { data: dbHostels, isLoading: hostelsLoading } = useCollection<Hostel>(hostelsQuery)
@@ -54,12 +55,11 @@ export default function WelcomePage() {
   const displayHostels = React.useMemo(() => {
     // Merge real listings with demo data, prioritizing real listings
     const combined = [...(dbHostels || []), ...localHostels]
-    return combined.slice(0, 15)
+    return combined.slice(0, 20)
   }, [dbHostels])
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-      {/* Airbnb Style Top Header */}
       <header className="sticky top-0 z-50 w-full bg-white border-b">
         <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-primary">
@@ -67,7 +67,6 @@ export default function WelcomePage() {
             <h1 className="text-xl font-black tracking-tighter hidden md:block">nesteasy</h1>
           </Link>
 
-          {/* Category Navigation */}
           <nav className="flex items-center gap-8">
             {categories.map((cat) => (
               <button
@@ -125,7 +124,6 @@ export default function WelcomePage() {
           </div>
         </div>
 
-        {/* Pill Search Bar */}
         <div className="container mx-auto px-6 lg:px-20 pb-6 pt-2 flex justify-center">
           <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-white hover:bg-muted/30 transition-colors cursor-pointer group">
             <div className="flex-[1.5] px-8 py-3.5 border-r group-hover:border-transparent text-left">
@@ -149,79 +147,72 @@ export default function WelcomePage() {
         </div>
       </header>
 
-      {/* Main Content Area */}
       <main className="flex-1 container mx-auto px-6 lg:px-20 py-12">
         {activeCategory === "Hostel" && (
           <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
+              <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-foreground">
                 Popular homes in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
               </h2>
             </div>
             
-            {hostelsLoading ? (
-                <div className="flex justify-center py-20">
-                    <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
-                {displayHostels.map((hostel) => {
-                    const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
-                        ? hostel.imageUrl 
-                        : (hostel.photos && hostel.photos.length > 0) 
-                            ? hostel.photos[0] 
-                            : placeholderImages.hostel.src;
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
+            {displayHostels.map((hostel) => {
+                const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
+                    ? hostel.imageUrl 
+                    : (hostel.photos && hostel.photos.length > 0) 
+                        ? hostel.photos[0] 
+                        : placeholderImages.hostel.src;
 
-                    const displayId = hostel.id || hostel.name;
+                const displayId = hostel.id || hostel.name;
 
-                    return (
-                        <Link key={String(displayId)} href={`/hostels/${displayId}`} className="group cursor-pointer">
-                            <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none">
-                                <Image 
-                                    src={imageUrl} 
-                                    alt={hostel.name} 
-                                    fill 
-                                    className="object-cover group-hover:scale-105 transition-transform duration-700" 
-                                />
-                                <div className="absolute top-3 left-3">
-                                    <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
-                                        Guest favourite
-                                    </Badge>
-                                </div>
-                                <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                                    <Heart className={`h-6 w-6 stroke-[2px] opacity-90 ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
-                                </button>
+                return (
+                    <Link key={String(displayId)} href={`/hostels/${displayId}`} className="group cursor-pointer">
+                        <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none">
+                            <Image 
+                                src={imageUrl} 
+                                alt={hostel.name} 
+                                fill 
+                                className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                            />
+                            <div className="absolute top-3 left-3">
+                                <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
+                                    Guest favourite
+                                </Badge>
                             </div>
-                            <div className="flex justify-between items-start">
-                                <h3 className="font-bold text-sm truncate pr-2">{hostel.name}</h3>
-                                <div className="flex items-center gap-1 shrink-0">
-                                    <Star className="h-3 w-3 fill-foreground" />
-                                    <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
-                                </div>
+                            <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                <Heart className={`h-6 w-6 stroke-[2px] opacity-90 ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
+                            </button>
+                        </div>
+                        <div className="flex justify-between items-start">
+                            <h3 className="font-bold text-sm truncate pr-2 text-foreground">{hostel.name}</h3>
+                            <div className="flex items-center gap-1 shrink-0">
+                                <Star className="h-3 w-3 fill-foreground" />
+                                <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
                             </div>
-                            <p className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</p>
-                            <p className="text-sm mt-1 text-foreground">
-                                <span className="font-black">₹{hostel.price.toLocaleString()}</span>
-                                <span className="text-muted-foreground font-medium"> per month</span>
-                            </p>
-                        </Link>
-                    )
-                })}
-                </div>
-            )}
+                        </div>
+                        <p className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</p>
+                        <p className="text-sm mt-1 text-foreground">
+                            <span className="font-black">₹{hostel.price.toLocaleString()}</span>
+                            <span className="text-muted-foreground font-medium"> per month</span>
+                        </p>
+                    </Link>
+                )
+            })}
+            </div>
           </section>
         )}
 
         {activeCategory === "Messes" && (
           <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-black tracking-tight flex items-center gap-2">
+              <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-foreground">
                 Available meal services in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
               </h2>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
-              {messes.slice(0, 10).map((mess) => (
+              {messes.slice(0, 15).map((mess) => (
                 <Link key={mess.id} href="/messes" className="group cursor-pointer">
                   <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none">
                     <Image 
@@ -240,7 +231,7 @@ export default function WelcomePage() {
                     </button>
                   </div>
                   <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-sm truncate pr-2">{mess.name}</h3>
+                    <h3 className="font-bold text-sm truncate pr-2 text-foreground">{mess.name}</h3>
                     <div className="flex items-center gap-1 shrink-0">
                       <Star className="h-3 w-3 fill-foreground" />
                       <span className="text-xs font-medium">{mess.rating}</span>
@@ -257,7 +248,6 @@ export default function WelcomePage() {
           </section>
         )}
 
-        {/* Floating Price Tooltip */}
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-40">
           <div className="bg-white text-foreground px-6 py-3 rounded-full shadow-2xl border flex items-center gap-3">
             <div className="p-1.5 bg-primary rounded-full">
@@ -268,9 +258,8 @@ export default function WelcomePage() {
         </div>
       </main>
 
-      {/* Clean Airbnb Footer */}
       <footer className="bg-white border-t py-16">
-        <div className="container mx-auto px-6 lg:px-20 grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div className="container mx-auto px-6 lg:px-20 grid grid-cols-1 md:grid-cols-4 gap-12 text-foreground">
           <div className="space-y-4">
             <h4 className="text-sm font-bold">Support</h4>
             <ul className="text-sm space-y-3 text-muted-foreground font-medium">

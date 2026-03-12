@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -23,7 +24,7 @@ import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, orderBy } from "firebase/firestore"
+import { collection, query } from "firebase/firestore"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
@@ -52,16 +53,16 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
             </button>
         </div>
-        <CardContent className="p-0 flex-grow">
+        <CardContent className="p-0 flex-grow text-foreground">
             <div className="flex justify-between items-start">
-                <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
+                <CardTitle className="text-sm font-bold truncate pr-2">{hostel.name}</CardTitle>
                 <div className="flex items-center gap-1 shrink-0">
                     <Star className="h-3 w-3 fill-foreground" />
                     <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
                 </div>
             </div>
             <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</CardDescription>
-            <p className="text-sm mt-1 text-foreground">
+            <p className="text-sm mt-1">
                 <span className="font-black">₹{hostel.price?.toLocaleString() || "N/A"}</span>
                 <span className="text-muted-foreground font-medium"> /month</span>
             </p>
@@ -76,13 +77,13 @@ export default function HostelSearchPage() {
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return query(collection(db, "hostels"), orderBy("createdAt", "desc"))
+    return query(collection(db, "hostels"))
   }, [db])
 
-  const { data: dbHostels, isLoading: dbLoading } = useCollection<Hostel>(hostelsQuery)
+  const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    // Real Firestore listings first, then fallback to local data
+    // Real Firestore listings merged with demo data
     const combined = [...(dbHostels || []), ...localHostels]
     if (!searchTerm) return combined
     
@@ -93,7 +94,7 @@ export default function HostelSearchPage() {
         (h.city && h.city.toLowerCase().includes(lower)) ||
         (h.address && h.address.toLowerCase().includes(lower))
     )
-  }, [dbHostels, searchTerm, localHostels])
+  }, [dbHostels, searchTerm])
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
@@ -123,12 +124,7 @@ export default function HostelSearchPage() {
                     </h2>
                 </div>
                 
-                {dbLoading ? (
-                    <div className="flex flex-col items-center justify-center py-24">
-                        <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                        <p className="text-[10px] font-black uppercase tracking-widest mt-4 text-muted-foreground">Syncing properties...</p>
-                    </div>
-                ) : allHostels.length > 0 ? (
+                {allHostels.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
                         {allHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
                     </div>
