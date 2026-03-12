@@ -127,17 +127,20 @@ export default function WelcomePage() {
         <div className="container mx-auto px-6 lg:px-20 pb-6 pt-2 flex justify-center">
           <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-white hover:bg-muted/30 transition-colors cursor-pointer group">
             <div className="flex-[1.5] px-8 py-3.5 border-r group-hover:border-transparent text-left">
-              <p className="text-[10px] font-black uppercase tracking-widest">Where</p>
-              <p className="text-sm text-muted-foreground font-medium">Search Nagpur destinations</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-primary">Where</p>
+              <p className="text-sm text-foreground font-bold">Near your College</p>
+              <p className="text-xs text-muted-foreground">VNIT, JIT, Dharampeth...</p>
             </div>
             <div className="flex-1 px-8 py-3.5 border-r group-hover:border-transparent text-left">
-              <p className="text-[10px] font-black uppercase tracking-widest">When</p>
-              <p className="text-sm text-muted-foreground font-medium">Add dates</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-primary">When</p>
+              <p className="text-sm text-foreground font-bold">Academic Term</p>
+              <p className="text-xs text-muted-foreground">Select move-in month</p>
             </div>
             <div className="flex-1 px-8 py-3.5 flex items-center justify-between text-left">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest">Who</p>
-                <p className="text-sm text-muted-foreground font-medium">Add roommates</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-primary">Who</p>
+                <p className="text-sm text-foreground font-bold">Lifestyle Needs</p>
+                <p className="text-xs text-muted-foreground">Beds, Mess & Roommates</p>
               </div>
               <div className="bg-primary p-3 rounded-full text-white shadow-sm group-hover:scale-105 transition-transform">
                 <Search className="h-4 w-4" />
