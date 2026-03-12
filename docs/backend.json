@@ -65,6 +65,31 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["senderId", "ownerId", "hostelId", "message", "createdAt"]
+    },
+    "Hostel": {
+      "title": "Hostel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "city": { "type": "string" },
+        "area": { "type": "string" },
+        "price": { "type": "number" },
+        "rating": { "type": "number" },
+        "gender": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "isFavorited": { "type": "boolean" },
+        "safetyScore": { "type": "number" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "address": { "type": "string" },
+        "amenities": { "type": "array", "items": { "type": "string" } },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerUid", "city", "area", "price"]
     }
   },
   "auth": {
@@ -102,6 +127,14 @@
           "entityName": "Inquiry",
           "schema": { "$ref": "#/backend/entities/Inquiry" },
           "description": "Student inquiries."
+        }
+      },
+      {
+        "path": "/hostels/{hostelId}",
+        "definition": {
+          "entityName": "Hostel",
+          "schema": { "$ref": "#/backend/entities/Hostel" },
+          "description": "Property listings."
         }
       }
     ]

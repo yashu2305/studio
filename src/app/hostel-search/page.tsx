@@ -9,7 +9,8 @@ import {
   Star, 
   MapPin, 
   Sparkles, 
-  Heart
+  Heart,
+  Loader2
 } from "lucide-react"
 import { 
   Card, 
@@ -22,13 +23,15 @@ import { Badge } from "@/components/ui/badge"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query } from "firebase/firestore"
 
 function LocalHostelCard({ hostel }: { hostel: Hostel }) {
   return (
     <Link href={`/hostels/${hostel.id}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer">
         <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
             <Image 
-                src={placeholderImages.hostel.src} 
+                src={hostel.imageUrl || placeholderImages.hostel.src} 
                 alt={hostel.name} 
                 fill 
                 className="object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -47,12 +50,12 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
                 <CardTitle className="text-sm font-bold truncate pr-2 text-foreground">{hostel.name}</CardTitle>
                 <div className="flex items-center gap-1 shrink-0">
                     <Star className="h-3 w-3 fill-foreground" />
-                    <span className="text-xs font-medium">{hostel.rating}</span>
+                    <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
                 </div>
             </div>
             <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area}, Nagpur</CardDescription>
             <p className="text-sm mt-1 text-foreground">
-                <span className="font-black">₹{hostel.price.toLocaleString()}</span>
+                <span className="font-black">₹{hostel.price?.toLocaleString() || "N/A"}</span>
                 <span className="text-muted-foreground font-medium"> /month</span>
             </p>
         </CardContent>
@@ -62,17 +65,24 @@ function LocalHostelCard({ hostel }: { hostel: Hostel }) {
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [filtered, setFiltered] = React.useState(localHostels);
+  const db = useFirestore()
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-        const lower = searchTerm.toLowerCase();
-        setFiltered(localHostels.filter(h => 
-            h.name.toLowerCase().includes(lower) || h.area.toLowerCase().includes(lower)
-        ));
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+  const hostelsQuery = useMemoFirebase(() => {
+    if (!db) return null
+    return collection(db, "hostels")
+  }, [db])
+
+  const { data: dbHostels, isLoading: dbLoading } = useCollection<Hostel>(hostelsQuery)
+
+  const allHostels = React.useMemo(() => {
+    const combined = [...localHostels, ...(dbHostels || [])]
+    if (!searchTerm) return combined
+    
+    const lower = searchTerm.toLowerCase()
+    return combined.filter(h => 
+        h.name.toLowerCase().includes(lower) || h.area.toLowerCase().includes(lower)
+    )
+  }, [dbHostels, searchTerm])
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
@@ -98,12 +108,18 @@ export default function HostelSearchPage() {
                 <div className="flex items-center justify-between mb-10">
                     <h2 className="text-2xl font-black flex items-center gap-3">
                         <Sparkles className="h-5 w-5 text-primary" />
-                        Showing {filtered.length} Properties
+                        Showing {allHostels.length} Properties
                     </h2>
                 </div>
-                {filtered.length > 0 ? (
+                
+                {dbLoading ? (
+                    <div className="flex flex-col items-center justify-center py-24">
+                        <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
+                        <p className="text-[10px] font-black uppercase tracking-widest mt-4">Syncing properties...</p>
+                    </div>
+                ) : allHostels.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                        {filtered.map((hostel) => <LocalHostelCard key={hostel.id} hostel={hostel} />)}
+                        {allHostels.map((hostel) => <LocalHostelCard key={hostel.id || hostel.name} hostel={hostel} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">
