@@ -81,14 +81,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // Paths that should NOT have the global navbar (e.g., landing, login, register, property details)
+  // Paths that should NEVER have the dashboard layout (even if logged in)
   const isMinimalLayout = ['/login', '/', '/register'].includes(pathname) || 
                           pathname.startsWith('/become-a-host') || 
                           pathname.startsWith('/hostels/') || 
                           pathname.startsWith('/book/') ||
                           pathname.startsWith('/subscribe-mess/');
 
-  if (isMinimalLayout) {
+  // If user is not logged in, we NEVER show the dashboard navbar
+  // This satisfies the requirement: navbar only for logged in students
+  if (isMinimalLayout || !user) {
     return <>{children}</>
   }
 

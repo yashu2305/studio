@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -11,7 +10,8 @@ import {
   Sparkles, 
   Heart,
   Loader2,
-  Filter
+  Filter,
+  Bird
 } from "lucide-react"
 import { 
   Card, 
@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
 import { collection, query } from "firebase/firestore"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
@@ -77,6 +77,7 @@ export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [visibleCount, setVisibleCount] = React.useState(20);
   const db = useFirestore()
+  const { user } = useUser()
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -104,9 +105,18 @@ export default function HostelSearchPage() {
     <div className="flex flex-col min-h-screen bg-white">
         <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
             <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
-                <div className="space-y-1">
-                    <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Discover Your Nest</h1>
-                    <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across {allHostels.length} locations in Nagpur.</p>
+                <div className="flex flex-col gap-4">
+                    {/* Public branding for guests */}
+                    {!user && (
+                        <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-4">
+                            <Bird className="h-6 w-6 stroke-[3px]" />
+                            <span className="text-lg font-black tracking-tighter text-foreground uppercase">nesteasy</span>
+                        </Link>
+                    )}
+                    <div className="space-y-1">
+                        <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Discover Your Nest</h1>
+                        <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across {allHostels.length} locations in Nagpur.</p>
+                    </div>
                 </div>
                 <div className="relative w-full max-w-md">
                     <Input 

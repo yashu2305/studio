@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -12,6 +11,7 @@ import {
   Utensils,
   Loader2,
   MapPin,
+  Bird
 } from "lucide-react"
 
 import {
@@ -171,6 +171,7 @@ export default function MessSearchPage() {
     const [searchTerm, setSearchTerm] = React.useState("");
     const [filtered, setFiltered] = React.useState(localMesses);
     const [loading, setLoading] = React.useState(false);
+    const { user } = useUser()
 
     const handleSearch = (e: React.FormEvent) => {
       e.preventDefault();
@@ -185,12 +186,21 @@ export default function MessSearchPage() {
     };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-60px)] bg-background">
+    <div className="flex flex-col min-h-screen bg-background">
         <header className="p-8 md:p-12 border-b bg-card shadow-sm">
             <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
-                <div className="space-y-1">
-                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Daily Tiffins</h1>
-                    <p className="text-muted-foreground text-sm font-medium">Healthy and affordable meals delivered across Nagpur.</p>
+                <div className="flex flex-col gap-4">
+                    {/* Public branding for guests */}
+                    {!user && (
+                        <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-2">
+                            <Bird className="h-6 w-6 stroke-[3px]" />
+                            <span className="text-lg font-black tracking-tighter text-foreground uppercase">nesteasy</span>
+                        </Link>
+                    )}
+                    <div className="space-y-1">
+                        <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Daily Tiffins</h1>
+                        <p className="text-muted-foreground text-sm font-medium">Healthy and affordable meals delivered across Nagpur.</p>
+                    </div>
                 </div>
                 <form onSubmit={handleSearch} className="relative w-full max-w-md">
                     <Input 
@@ -204,7 +214,7 @@ export default function MessSearchPage() {
             </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-8 md:p-12">
+        <main className="flex-1 p-8 md:p-12">
             <div className="max-w-7xl mx-auto">
                 <div className="flex items-center justify-between mb-8">
                     <h2 className="text-2xl font-headline font-bold flex items-center gap-3">
