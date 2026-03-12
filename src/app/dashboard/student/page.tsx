@@ -291,7 +291,8 @@ export default function StudentDashboardPage() {
     const { data: allBookings, isLoading } = useCollection<Booking>(bookingsQuery);
 
     const hostelBookings = React.useMemo(() => {
-        return (allBookings || []).filter(b => b.type === 'hostel')
+        // More robust filter: Check for type 'hostel' OR the presence of hostelId
+        return (allBookings || []).filter(b => b.type === 'hostel' || (b.hostelId && !b.type))
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }, [allBookings]);
 

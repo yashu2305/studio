@@ -74,6 +74,7 @@ export default function RequestToBookPage() {
             ownerId: String(hostel.ownerUid || "demo-owner-id"),
             hostelId: String(hostel.id || id), 
             hostelName: String(hostel.name), 
+            type: 'hostel',
             status: 'pending', 
             price: Number(hostel.price), 
             moveInDate: "2026-04-03", 
