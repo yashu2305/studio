@@ -90,7 +90,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   // List of paths that should NOT have the sidebar layout
-  const isMinimalLayout = ['/login', '/', '/register', '/become-a-host'].includes(pathname) || pathname.startsWith('/hostels/') || pathname.startsWith('/book/');
+  const isMinimalLayout = ['/login', '/', '/register'].includes(pathname) || 
+                          pathname.startsWith('/become-a-host') || 
+                          pathname.startsWith('/hostels/') || 
+                          pathname.startsWith('/book/');
 
   if (isMinimalLayout) {
     return <>{children}</>

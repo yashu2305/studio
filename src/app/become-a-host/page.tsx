@@ -89,9 +89,11 @@ export default function BecomeAHostPage() {
       {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white border-t border-border flex items-center px-6 lg:px-12 z-50">
         <div className="container max-w-[1120px] mx-auto flex items-center justify-end">
-          <Button className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-8 rounded-xl shadow-lg transition-all active:scale-[0.98]">
-            Get started
-          </Button>
+          <Link href="/become-a-host/about-your-place">
+            <Button className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-8 rounded-xl shadow-lg transition-all active:scale-[0.98]">
+              Get started
+            </Button>
+          </Link>
         </div>
       </footer>
     </div>
