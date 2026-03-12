@@ -131,7 +131,7 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
                                     </div>
                                 ) : (
                                     pending.map(req => (
-                                        <div key={req.id} className="flex items-center justify-between p-5 border rounded-2xl bg-card shadow-sm group">
+                                        <div key={req.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 border rounded-2xl bg-card shadow-sm group gap-4">
                                             <div className="flex items-center gap-4">
                                                 <Avatar className="h-10 w-10 border-2 border-primary/5">
                                                     <AvatarFallback className="bg-primary/5 text-primary font-black text-xs uppercase">{req.studentName[0]}</AvatarFallback>
@@ -139,11 +139,12 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
                                                 <div>
                                                     <p className="font-black text-primary">{req.studentName}</p>
                                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">{req.moveInDate} • {req.duration}</p>
+                                                    {req.message && <p className="text-[10px] text-muted-foreground italic mt-1 line-clamp-1">"{req.message}"</p>}
                                                 </div>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <Button size="sm" className="h-8 rounded-lg bg-green-600 hover:bg-green-700 px-4 font-black" onClick={() => handleAction(req.id!, 'confirmed')}>Accept</Button>
-                                                <Button size="sm" variant="outline" className="h-8 rounded-lg border-red-100 text-red-700 hover:bg-red-50 px-4 font-black" onClick={() => handleAction(req.id!, 'rejected')}>Deny</Button>
+                                            <div className="flex gap-2 w-full sm:w-auto">
+                                                <Button size="sm" className="flex-1 sm:flex-none h-8 rounded-lg bg-green-600 hover:bg-green-700 px-4 font-black" onClick={() => handleAction(req.id!, 'confirmed')}>Accept</Button>
+                                                <Button size="sm" variant="outline" className="flex-1 sm:flex-none h-8 rounded-lg border-red-100 text-red-700 hover:bg-red-50 px-4 font-black" onClick={() => handleAction(req.id!, 'rejected')}>Deny</Button>
                                             </div>
                                         </div>
                                     ))
@@ -189,7 +190,6 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
 export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
-    const hasAutoSeeded = React.useRef(false);
 
     const hostelsQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
@@ -203,49 +203,6 @@ export default function OwnerDashboardPage() {
 
     const { data: hostels, loading: hostelsLoading } = useCollection<Hostel>(hostelsQuery);
     const { data: bookings, loading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
-
-    React.useEffect(() => {
-        if (!bookingsLoading && bookings !== null && !hasAutoSeeded.current && user?.uid && db) {
-            const yashExists = bookings.some(b => b.studentName === "Yash Mahadik");
-            const priyaExists = bookings.some(b => b.studentName === "Priya Sharma");
-            
-            if (!yashExists || !priyaExists) {
-                hasAutoSeeded.current = true;
-                
-                // Add Yash Mahadik (Pending)
-                if (!yashExists) {
-                    addDoc(collection(db, "bookings"), {
-                        studentId: `demo-yash-${user.uid}`, 
-                        studentName: "Yash Mahadik",
-                        ownerId: user.uid,
-                        hostelId: "local-2", // Use string for Firestore
-                        hostelName: "Vidarbha PG",
-                        status: 'pending',
-                        price: 12000,
-                        moveInDate: "2024-09-15",
-                        duration: "1 Year",
-                        createdAt: new Date().toISOString(),
-                    }).catch(() => {});
-                }
-
-                // Add Priya Sharma (Confirmed)
-                if (!priyaExists) {
-                    addDoc(collection(db, "bookings"), {
-                        studentId: `demo-priya-${user.uid}`,
-                        studentName: "Priya Sharma",
-                        ownerId: user.uid,
-                        hostelId: "local-1", 
-                        hostelName: "Shanti Niketan",
-                        status: 'confirmed',
-                        price: 8500,
-                        moveInDate: "2024-08-01",
-                        duration: "1 Year",
-                        createdAt: new Date().toISOString(),
-                    }).catch(() => {});
-                }
-            }
-        }
-    }, [bookings, bookingsLoading, user?.uid, db]);
 
     return (
         <div className="p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">

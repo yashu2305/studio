@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -16,7 +17,8 @@ import {
     Info, 
     Bell, 
     Receipt,
-    ChevronRight
+    ChevronRight,
+    Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -158,17 +160,20 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button className="w-full h-11 font-bold shadow-lg"><CreditCard className="mr-2 h-4 w-4"/>Pay Monthly Rent (₹{amount})</Button>
+                <Button className="w-full h-12 font-black shadow-xl bg-primary hover:bg-primary/90 text-white rounded-2xl scale-105 transition-transform">
+                    <CreditCard className="mr-2 h-5 w-5"/> 
+                    Pay Monthly Rent (₹{amount?.toLocaleString()})
+                </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md rounded-3xl mx-4">
                 <DialogHeader>
-                <DialogTitle className="font-headline text-2xl font-black text-primary">Secure Payment</DialogTitle>
-                <DialogDescription>Scan the UPI QR code to complete your payment for {title}.</DialogDescription>
+                <DialogTitle className="font-headline text-2xl font-black text-primary">Confirm Booking</DialogTitle>
+                <DialogDescription>Your request was approved by the host! Scan the QR code to complete the payment for {title}.</DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center justify-center p-8 bg-muted/10 rounded-2xl border-2 border-dashed border-primary/10">
                     <Image src={placeholderImages.qrCode.src} width={250} height={250} alt="QR" className="rounded-xl shadow-md" />
                 </div>
-                <p className="text-center text-xs text-muted-foreground italic font-medium animate-pulse">Encryption active. Waiting for confirmation...</p>
+                <p className="text-center text-xs text-muted-foreground italic font-medium animate-pulse">Payment encrypted. Waiting for Razorpay...</p>
             </DialogContent>
         </Dialog>
     )
@@ -177,7 +182,6 @@ function PaymentDialog({ title, amount }: { title: string, amount: number }) {
 export default function StudentDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
-    const hasAutoSeeded = React.useRef(false);
 
     const bookingQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
@@ -186,37 +190,6 @@ export default function StudentDashboardPage() {
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
-    React.useEffect(() => {
-        if (!loading && latestBookings !== null && !hasAutoSeeded.current && user?.uid && db) {
-            const vidarbhaExists = latestBookings.some(b => b.hostelName === "Vidarbha PG");
-            
-            if (!vidarbhaExists && latestBookings.length === 0) {
-                hasAutoSeeded.current = true;
-                const demoBooking = {
-                    studentId: String(user.uid),
-                    studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"),
-                    ownerId: "demo-owner-id",
-                    hostelId: 2,
-                    hostelName: "Vidarbha PG",
-                    status: 'confirmed',
-                    price: 12000,
-                    moveInDate: "2026-02-10",
-                    duration: "1 Year",
-                    preferences: { 
-                        cleanliness: "Very important", 
-                        noiseLevel: "Moderate", 
-                        studyHabits: "Regular", 
-                        interests: "Tech, Reading", 
-                        sleepSchedule: "Night Owl" 
-                    },
-                    createdAt: new Date().toISOString(),
-                };
-
-                addDoc(collection(db, "bookings"), demoBooking).catch(() => {});
-            }
-        }
-    }, [latestBookings, loading, user?.uid, db]);
-
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         return [...latestBookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
@@ -224,9 +197,9 @@ export default function StudentDashboardPage() {
 
     const getStatusUI = (status: string) => {
         switch (status) {
-            case 'confirmed': return { icon: <CheckCircle2 className="h-5 w-5 text-green-500" />, badge: "Confirmed", variant: "default" as const };
-            case 'rejected': return { icon: <XCircle className="h-5 w-5 text-destructive" />, badge: "Rejected", variant: "destructive" as const };
-            default: return { icon: <Clock className="h-5 w-5 text-yellow-500" />, badge: "Pending", variant: "secondary" as const };
+            case 'confirmed': return { icon: <CheckCircle2 className="h-5 w-5 text-green-500" />, badge: "Request Approved", color: "text-green-600", description: "You can now complete your booking." };
+            case 'rejected': return { icon: <XCircle className="h-5 w-5 text-destructive" />, badge: "Request Declined", color: "text-destructive", description: "The host has declined your request." };
+            default: return { icon: <Clock className="h-5 w-5 text-yellow-500" />, badge: "Request Sent", color: "text-yellow-600", description: "Waiting for host approval..." };
         }
     };
 
@@ -235,7 +208,7 @@ export default function StudentDashboardPage() {
             <header className="mb-8 sm:mb-12">
                 <div className="space-y-1">
                     <h1 className="text-3xl sm:text-4xl font-headline font-black text-primary tracking-tight">Student Dashboard</h1>
-                    <p className="text-muted-foreground text-sm font-medium">Tracking your transition to a new city.</p>
+                    <p className="text-muted-foreground text-sm font-medium">Tracking your relocation status in real-time.</p>
                 </div>
             </header>
             
@@ -244,35 +217,43 @@ export default function StudentDashboardPage() {
                     <CardHeader className="p-6 sm:p-8 border-b bg-muted/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div>
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary">
-                                <Home className="h-6 w-6"/> Relocation Tracker
+                                <Home className="h-6 w-6"/> Residency Tracker
                             </CardTitle>
                             <CardDescription className="text-[10px] font-bold uppercase tracking-widest mt-1">
-                                {booking ? `Target: ${booking.hostelName}` : "Search for hostels to begin"}
+                                {booking ? `Property: ${booking.hostelName}` : "Find a nest to start your journey"}
                             </CardDescription>
                         </div>
-                        {booking && <Badge variant="outline" className="animate-pulse bg-green-50 text-green-700 border-green-200 text-[10px] font-black uppercase">{booking.status}</Badge>}
+                        {booking && (
+                            <Badge variant="outline" className={`bg-white font-black text-[10px] px-3 py-1 rounded-full uppercase border-primary/10`}>
+                                {booking.status}
+                            </Badge>
+                        )}
                     </CardHeader>
                     <CardContent className="flex-grow p-6 sm:p-8">
                         {loading ? (
-                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                            <div className="flex flex-col items-center justify-center py-24 gap-4">
                                 <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
-                                <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Syncing relocation data...</p>
+                                <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Syncing data...</p>
                             </div>
                         ) : booking ? (
                             <div className="space-y-8">
-                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 bg-primary/[0.03] border border-primary/10 rounded-2xl gap-4">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 bg-muted/10 border border-primary/5 rounded-3xl gap-6">
                                     <div className="flex items-center gap-4">
-                                        <div className="p-3 bg-background rounded-xl shadow-sm border border-primary/5">
+                                        <div className="p-4 bg-background rounded-2xl shadow-sm border border-primary/5">
                                             {getStatusUI(booking.status).icon}
                                         </div>
                                         <div>
-                                            <p className="text-xs font-black uppercase text-muted-foreground tracking-widest">Residency Status</p>
-                                            <span className="font-black text-xl text-primary">{getStatusUI(booking.status).badge}</span>
+                                            <p className="text-xs font-black uppercase text-muted-foreground tracking-widest mb-1">Current Progress</p>
+                                            <span className={`font-black text-xl ${getStatusUI(booking.status).color}`}>{getStatusUI(booking.status).badge}</span>
+                                            <p className="text-[10px] font-medium text-muted-foreground mt-0.5">{getStatusUI(booking.status).description}</p>
                                         </div>
                                     </div>
-                                    <div className="sm:text-right">
-                                        <p className="text-[9px] font-black text-muted-foreground uppercase mb-1">Stay Length</p>
-                                        <Badge variant="secondary" className="px-3 py-1 font-black">{booking.duration}</Badge>
+                                    <div className="sm:text-right space-y-1">
+                                        <p className="text-[9px] font-black text-muted-foreground uppercase">Stay Target</p>
+                                        <div className="flex items-center gap-2 font-black text-primary">
+                                            <CalendarDays className="h-4 w-4" />
+                                            <span>{booking.duration}</span>
+                                        </div>
                                     </div>
                                 </div>
                                 
@@ -280,27 +261,26 @@ export default function StudentDashboardPage() {
                                     <div className="space-y-8">
                                         <div className="space-y-2">
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                                                <MapPin className="h-3 w-3" /> Property Details
+                                                <MapPin className="h-3 w-3" /> Location
                                             </p>
                                             <p className="text-2xl font-black text-primary leading-tight">
                                                 {booking.hostelName}
                                             </p>
-                                            <p className="text-xs font-medium text-muted-foreground">Premium Single Occupancy • Nagpur</p>
+                                            <p className="text-xs font-medium text-muted-foreground">Premium Student Accommodation • Nagpur</p>
                                         </div>
                                         <div className="space-y-2">
                                             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                                                <CalendarDays className="h-3 w-3" /> Confirmed Move-in
+                                                <Send className="h-3 w-3" /> Move-in Date
                                             </p>
                                             <p className="text-2xl font-black text-primary">{booking.moveInDate}</p>
-                                            <p className="text-[10px] font-bold text-green-600 bg-green-50 w-fit px-2 py-0.5 rounded uppercase">Room Reserved</p>
+                                            <p className="text-[10px] font-bold text-primary italic">Request sent on {new Date(booking.createdAt).toLocaleDateString()}</p>
                                         </div>
                                     </div>
-                                    <div className="p-8 bg-muted/20 rounded-3xl border border-primary/5 flex flex-col justify-center text-center">
+                                    <div className="p-8 bg-primary/[0.02] rounded-[2.5rem] border border-primary/10 flex flex-col justify-center text-center">
                                          <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground mb-2">Monthly Subscription</p>
                                          <p className="text-4xl sm:text-5xl font-black text-primary tracking-tighter">₹{booking.price?.toLocaleString()}</p>
                                          <div className="mt-4 space-y-1">
-                                            <p className="text-[9px] font-bold text-muted-foreground uppercase">Includes: Wi-Fi, Water, Power</p>
-                                            <p className="text-[10px] font-medium text-primary italic">No hidden charges</p>
+                                            <p className="text-[9px] font-bold text-muted-foreground uppercase">Includes Essential Utilities</p>
                                          </div>
                                     </div>
                                 </div>
