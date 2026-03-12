@@ -7,8 +7,8 @@ const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Ent
 
 const DEMO_OWNER_ID = "demo-owner-id";
 
-export const hostels: Hostel[] = [
-  // --- DHARAMPETH (Near VNIT) ---
+// --- BASE SEED DATA ---
+const baseHostels: Hostel[] = [
   {
     id: 1,
     name: 'Shanti Niketan Girls Hostel',
@@ -46,234 +46,59 @@ export const hostels: Hostel[] = [
     rules: genericRules,
     photos: [placeholderImages.hostel.src],
     ownerUid: DEMO_OWNER_ID
-  },
-  {
-    id: 3,
-    name: 'Ambazari Lake View Co-living',
-    city: 'Nagpur',
-    area: 'Dharampeth',
-    price: 11000,
-    rating: 4.7,
-    gender: 'Co-ed',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: true,
-    safetyScore: 9.0,
-    type: 'Apartment',
-    description: 'Modern co-living space with scenic lake views. Ideal for group study sessions.',
-    address: 'Lake Road, Dharampeth',
-    amenities: [...genericAmenities, 'Kitchenette', 'Lake Access'],
-    rules: ['No loud music after 11 PM'],
-    photos: [placeholderImages.hostel.src],
-    ownerUid: DEMO_OWNER_ID
-  },
-  {
-    id: 4,
-    name: 'Scholar\'s Hub Dharampeth',
-    city: 'Nagpur',
-    area: 'Dharampeth',
-    price: 9000,
-    rating: 4.2,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.8,
-    type: 'Shared Room',
-    description: 'Affordable and clean PG for VNIT students. Quiet neighborhood.',
-    address: 'Ram Nagar Road, Dharampeth',
-    amenities: genericAmenities,
-    rules: genericRules,
-    ownerUid: "owner-4"
-  },
-
-  // --- LONARA (Near JIT) ---
-  {
-    id: 5,
-    name: 'JIT Student Living Lonara',
-    city: 'Nagpur',
-    area: 'Lonara',
-    price: 7500,
-    rating: 4.2,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.8,
-    type: 'Shared Room',
-    description: 'Budget-friendly accommodation for JIT students. Short walk to campus.',
-    address: 'Main Road, Lonara',
-    amenities: [...genericAmenities, 'Sports Area'],
-    rules: genericRules,
-    photos: [placeholderImages.hostel.src],
-    ownerUid: "owner-jit-1"
-  },
-  {
-    id: 6,
-    name: 'Lonara Lake View Girls PG',
-    city: 'Nagpur',
-    area: 'Lonara',
-    price: 11000,
-    rating: 5.0,
-    gender: 'Female',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: true,
-    safetyScore: 9.5,
-    type: 'Single Room',
-    description: 'Safest girls PG in Lonara area. Beautiful views and high-speed internet.',
-    address: 'Near Lake, Lonara',
-    amenities: [...genericAmenities, 'Library', 'Indoor Games'],
-    rules: ['Strict 9:30 PM Curfew'],
-    ownerUid: "owner-lonara-2"
-  },
-  {
-    id: 7,
-    name: 'Tech Park PG Lonara',
-    city: 'Nagpur',
-    area: 'Lonara',
-    price: 8000,
-    rating: 3.9,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 7.5,
-    type: 'Shared Room',
-    description: 'Basic, reliable housing for engineering students. Close to JIT.',
-    address: 'Tech Park Area, Lonara',
-    amenities: ['Wi-Fi', 'Security', 'Water'],
-    rules: genericRules,
-    ownerUid: "owner-7"
-  },
-
-  // --- SITABULDI (Crowded / Metro Interchange) ---
-  {
-    id: 8,
-    name: 'Metro Interlink PG',
-    city: 'Nagpur',
-    area: 'Sitabuldi',
-    price: 12500,
-    rating: 4.8,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 9.2,
-    type: 'Single Room',
-    description: 'Executive PG in the commercial heart of Nagpur. Perfect for commuters.',
-    address: 'Variety Square, Sitabuldi',
-    amenities: [...genericAmenities, 'AC', 'Meeting Room'],
-    rules: genericRules,
-    ownerUid: DEMO_OWNER_ID
-  },
-  {
-    id: 9,
-    name: 'Buldi Junction Student Home',
-    city: 'Nagpur',
-    area: 'Sitabuldi',
-    price: 8500,
-    rating: 4.1,
-    gender: 'Any',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.0,
-    type: 'Shared Room',
-    description: 'Center of everything. Shopping, Metro, and Food at your doorstep.',
-    address: 'Main Market, Sitabuldi',
-    amenities: genericAmenities,
-    rules: ['Moderate noise allowed'],
-    ownerUid: "owner-9"
-  },
-
-  // --- SADAR (Crowded Hub) ---
-  {
-    id: 10,
-    name: 'Sadar Scholars Den',
-    city: 'Nagpur',
-    area: 'Sadar',
-    price: 9500,
-    rating: 4.0,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.1,
-    type: 'Shared Room',
-    description: 'Located in the bustling Sadar market. Perfect for foodies and explorers.',
-    address: 'Mount Road, Sadar',
-    amenities: genericAmenities,
-    rules: genericRules,
-    ownerUid: "owner-sadar-1"
-  },
-  {
-    id: 11,
-    name: 'Zindal Boys Executive',
-    city: 'Nagpur',
-    area: 'Sadar',
-    price: 11000,
-    rating: 4.5,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.0,
-    type: 'Single Room',
-    description: 'Spacious single rooms in the heart of Sadar commercial district.',
-    address: 'Residency Road, Sadar',
-    amenities: [...genericAmenities, 'Parking', 'Breakfast Included'],
-    rules: genericRules,
-    ownerUid: DEMO_OWNER_ID
-  },
-
-  // --- PRATAP NAGAR / MANISH NAGAR ---
-  {
-    id: 12,
-    name: 'Pratap Nagar Nest',
-    city: 'Nagpur',
-    area: 'Pratap Nagar',
-    price: 10000,
-    rating: 4.3,
-    gender: 'Female',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 9.1,
-    type: 'Shared Room',
-    description: 'Quiet residential area, very safe for women. Close to IT Park.',
-    address: 'Ring Road, Pratap Nagar',
-    amenities: [...genericAmenities, 'Kitchen Access'],
-    rules: genericRules,
-    ownerUid: "owner-12"
-  },
-  {
-    id: 13,
-    name: 'Nagpur IT Park Co-living',
-    city: 'Nagpur',
-    area: 'Pratap Nagar',
-    price: 15000,
-    rating: 4.6,
-    gender: 'Co-ed',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.9,
-    type: 'Apartment',
-    description: 'Luxury co-living near the IT hub. Features high speed fiber and pool.',
-    address: 'Parsodi, IT Park',
-    amenities: [...genericAmenities, 'Clubhouse', 'Pool', 'High-speed Fiber'],
-    rules: ['No pets allowed'],
-    ownerUid: "owner-13"
-  },
-  {
-    id: 14,
-    name: 'Manish Nagar Residency',
-    city: 'Nagpur',
-    area: 'Manish Nagar',
-    price: 9000,
-    rating: 4.0,
-    gender: 'Male',
-    imageUrl: placeholderImages.hostel.src,
-    isFavorited: false,
-    safetyScore: 8.2,
-    type: 'Shared Room',
-    description: 'Well-ventilated rooms in a rapidly growing student locality.',
-    address: 'Manish Nagar Main Road',
-    amenities: genericAmenities,
-    rules: genericRules,
-    ownerUid: "owner-14"
   }
 ];
+
+// --- 500 LISTINGS GENERATOR ---
+const areas = [
+    { name: 'Dharampeth', hub: 'Near VNIT', priceBase: 9000 },
+    { name: 'Lonara', hub: 'Near JIT', priceBase: 6500 },
+    { name: 'Pratap Nagar', hub: 'Near YCCE', priceBase: 8000 },
+    { name: 'Sitabuldi', hub: 'Crowded Market', priceBase: 11000 },
+    { name: 'Sadar', hub: 'Food Hub', priceBase: 10000 },
+    { name: 'Civil Lines', hub: 'Premium Area', priceBase: 15000 },
+    { name: 'Manish Nagar', hub: 'Residential Cluster', priceBase: 8500 },
+    { name: 'Hingna', hub: 'Engineering Hub', priceBase: 7000 }
+];
+
+const namePrefixes = ['Peaceful', 'Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic'];
+const nameSuffixes = ['Hostel', 'PG', 'Residency', 'Living', 'Nest', 'Stay', 'Accommodations', 'Studio', 'Hub', 'Suites'];
+
+const generate500Hostels = (): Hostel[] => {
+    const list: Hostel[] = [...baseHostels];
+    const genders: ('Male' | 'Female' | 'Co-ed')[] = ['Male', 'Female', 'Co-ed'];
+    const types = ['Shared Room', 'Single Room', 'Apartment', 'Bunk Bed'];
+
+    for (let i = list.length + 1; i <= 500; i++) {
+        const area = areas[i % areas.length];
+        const prefix = namePrefixes[i % namePrefixes.length];
+        const suffix = nameSuffixes[i % nameSuffixes.length];
+        const gender = genders[i % genders.length];
+        const type = types[i % types.length];
+        
+        list.push({
+            id: i,
+            name: `${prefix} ${area.name} ${suffix} ${i}`,
+            city: 'Nagpur',
+            area: area.name,
+            price: area.priceBase + (Math.floor(Math.random() * 20) * 100),
+            rating: 3.5 + (Math.random() * 1.5),
+            gender: gender,
+            imageUrl: placeholderImages.hostel.src,
+            isFavorited: Math.random() > 0.8,
+            safetyScore: 7.0 + (Math.random() * 3.0),
+            type: type,
+            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}.`,
+            address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
+            amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
+            rules: genericRules,
+            ownerUid: i % 10 === 0 ? DEMO_OWNER_ID : `owner-${i}`
+        });
+    }
+    return list;
+};
+
+export const hostels: Hostel[] = generate500Hostels();
 
 export const messes: Mess[] = [
   {

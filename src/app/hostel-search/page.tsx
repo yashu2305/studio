@@ -10,7 +10,8 @@ import {
   MapPin, 
   Sparkles, 
   Heart,
-  Loader2
+  Loader2,
+  Filter
 } from "lucide-react"
 import { 
   Card, 
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
@@ -58,7 +60,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 <CardTitle className="text-sm font-bold truncate pr-2">{hostel.name}</CardTitle>
                 <div className="flex items-center gap-1 shrink-0">
                     <Star className="h-3 w-3 fill-foreground" />
-                    <span className="text-xs font-medium">{hostel.rating || 5.0}</span>
+                    <span className="text-xs font-medium">{hostel.rating?.toFixed(1) || 5.0}</span>
                 </div>
             </div>
             <CardDescription className="text-sm text-muted-foreground font-medium">{hostel.area || 'Nagpur'}, Nagpur</CardDescription>
@@ -73,6 +75,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [visibleCount, setVisibleCount] = React.useState(20);
   const db = useFirestore()
 
   const hostelsQuery = useMemoFirebase(() => {
@@ -83,7 +86,6 @@ export default function HostelSearchPage() {
   const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    // Real Firestore listings merged with demo data
     const combined = [...(dbHostels || []), ...localHostels]
     if (!searchTerm) return combined
     
@@ -96,13 +98,15 @@ export default function HostelSearchPage() {
     )
   }, [dbHostels, searchTerm])
 
+  const displayedHostels = allHostels.slice(0, visibleCount);
+
   return (
     <div className="flex flex-col min-h-screen bg-white">
         <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
             <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Discover Your Nest</h1>
-                    <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across Nagpur.</p>
+                    <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across {allHostels.length} locations in Nagpur.</p>
                 </div>
                 <div className="relative w-full max-w-md">
                     <Input 
@@ -122,12 +126,27 @@ export default function HostelSearchPage() {
                         <Sparkles className="h-5 w-5 text-primary" />
                         Showing {allHostels.length} Properties
                     </h2>
+                    <Button variant="outline" className="rounded-xl font-bold hidden sm:flex">
+                        <Filter className="mr-2 h-4 w-4" /> Filters
+                    </Button>
                 </div>
                 
-                {allHostels.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                        {allHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
-                    </div>
+                {displayedHostels.length > 0 ? (
+                    <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
+                            {displayedHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
+                        </div>
+                        {visibleCount < allHostels.length && (
+                            <div className="mt-20 flex justify-center">
+                                <Button 
+                                    onClick={() => setVisibleCount(prev => prev + 40)}
+                                    className="h-12 px-12 rounded-xl font-black text-sm uppercase tracking-widest shadow-xl"
+                                >
+                                    Load More Properties
+                                </Button>
+                            </div>
+                        )}
+                    </>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">
                         <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
