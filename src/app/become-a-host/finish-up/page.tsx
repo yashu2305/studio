@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -23,10 +22,18 @@ export default function FinishUpPage() {
 
     setIsSaving(true)
     try {
-      const photoUrls = JSON.parse(sessionStorage.getItem('pending_listing_photos') || '[]')
-      const title = sessionStorage.getItem('pending_listing_title') || "New Student Nest"
-      const description = sessionStorage.getItem('pending_listing_description') || ""
+      const photoUrlsStr = sessionStorage.getItem('pending_listing_photos')
+      const photoUrls = photoUrlsStr ? JSON.parse(photoUrlsStr) : []
       
+      const title = sessionStorage.getItem('pending_listing_title') || "New Student Nest"
+      
+      const highlightsStr = sessionStorage.getItem('pending_listing_highlights')
+      const highlights = highlightsStr ? JSON.parse(highlightsStr) : []
+      
+      const generatedDescription = highlights.length > 0 
+        ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
+        : "Welcome to your new student home. This property offers all the essentials for a successful academic journey."
+
       const hostelData = {
         name: title,
         ownerUid: user.uid,
@@ -40,7 +47,7 @@ export default function FinishUpPage() {
         isFavorited: false,
         safetyScore: 9.0,
         type: "Hostel",
-        description: description,
+        description: generatedDescription,
         createdAt: serverTimestamp(),
       }
 
@@ -49,7 +56,7 @@ export default function FinishUpPage() {
       // Clear session storage
       sessionStorage.removeItem('pending_listing_photos')
       sessionStorage.removeItem('pending_listing_title')
-      sessionStorage.removeItem('pending_listing_description')
+      sessionStorage.removeItem('pending_listing_highlights')
       
       toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
       router.push("/dashboard/owner")
@@ -75,7 +82,7 @@ export default function FinishUpPage() {
           <Link href="/dashboard/owner">
             <Button variant="ghost" className="rounded-full px-6 font-bold text-xs hover:bg-muted border border-border">
               Save & exit
-            </button>
+            </Button>
           </Link>
         </div>
       </header>
@@ -110,7 +117,7 @@ export default function FinishUpPage() {
 
       {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t">
-        {/* Progress Bar Segments - Start of Step 3 */}
+        {/* Progress Bar Segments - Step 3 */}
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
