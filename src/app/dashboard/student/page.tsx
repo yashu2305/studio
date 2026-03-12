@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -9,17 +10,11 @@ import {
     CreditCard, 
     Clock, 
     CheckCircle2, 
-    XCircle, 
     Loader2, 
-    MapPin, 
     CalendarDays, 
     Info, 
-    Bell, 
     Receipt,
     ChevronRight,
-    Send,
-    ShieldCheck,
-    Gem,
     Building
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,12 +30,12 @@ import {
 } from "@/components/ui/dialog"
 import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
-import placeholderImages from "@/app/lib/placeholder-images.json"
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase"
-import { collection, query, where, doc } from "firebase/firestore"
-import { Booking, Hostel } from "@/lib/types"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, where } from "firebase/firestore"
+import { Booking } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import Link from "next/link"
 
 const demoMenu = {
     Monday: { Lunch: "Rajma Chawal, Salad", Dinner: "Paneer Butter Masala, Roti" },
@@ -50,6 +45,60 @@ const demoMenu = {
     Friday: { Lunch: "Sambhar, Rice, Papad", Dinner: "Bhindi Masala, Roti" },
     Saturday: { Lunch: "Aloo Paratha, Curd", Dinner: "Veg Biryani, Raita" },
     Sunday: { Lunch: "Special Thali", Dinner: "Pasta, Garlic Bread" },
+}
+
+function PaymentDialog({ title, amount, hostelName }: { title: string, amount: number, hostelName: string }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className="h-12 px-8 rounded-xl font-black shadow-lg bg-primary hover:bg-primary/90 text-white">
+                    <CreditCard className="mr-2 h-5 w-5"/> Process to Billing
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md rounded-3xl border-none shadow-2xl p-0 overflow-hidden">
+                <DialogHeader className="p-8 bg-primary text-white">
+                    <DialogTitle className="text-2xl font-black font-headline">Relocation Billing</DialogTitle>
+                    <DialogDescription className="text-white/80 font-medium">Verify your move-in costs for {hostelName}.</DialogDescription>
+                </DialogHeader>
+                <div className="p-8 space-y-6">
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-muted-foreground font-medium">Monthly Rent</span>
+                            <span className="font-black text-foreground">₹{amount.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-muted-foreground font-medium">Security Deposit</span>
+                            <span className="font-black text-foreground">₹0</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-muted-foreground font-medium underline">Nest Easy Service Fee</span>
+                            <span className="text-green-600 font-black">WAIVED</span>
+                        </div>
+                        <Separator />
+                        <div className="flex justify-between items-center">
+                            <span className="text-lg font-black text-primary uppercase tracking-tighter">Total Due</span>
+                            <span className="text-2xl font-black text-primary">₹{amount.toLocaleString()}</span>
+                        </div>
+                    </div>
+
+                    <div className="p-4 bg-muted/20 rounded-2xl flex items-center justify-center border-2 border-dashed border-primary/10">
+                        <Image 
+                            src="https://placehold.co/200x200/f8fafc/cbd5e1?text=Scan+to+Pay" 
+                            width={200} 
+                            height={200} 
+                            alt="QR Code" 
+                            className="rounded-xl grayscale"
+                            data-ai-hint="qr code"
+                        />
+                    </div>
+                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Awaiting instant payment verification...</p>
+                </div>
+                <DialogFooter className="p-6 bg-muted/10 border-t">
+                    <DialogClose asChild><Button variant="outline" className="w-full font-black h-11 rounded-xl">Cancel</Button></DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
 }
 
 function MenuDialog() {
@@ -146,6 +195,18 @@ export default function StudentDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
 
+    const bookingsQuery = useMemoFirebase(() => {
+        if (!db || !user?.uid) return null;
+        return query(collection(db, "bookings"), where("studentId", "==", user.uid));
+    }, [db, user?.uid]);
+
+    const { data: bookings, isLoading } = useCollection<Booking>(bookingsQuery);
+
+    const sortedBookings = React.useMemo(() => {
+        if (!bookings) return [];
+        return [...bookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }, [bookings]);
+
     return (
         <div className="p-4 sm:p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">
             <header className="mb-8 sm:mb-12">
@@ -162,10 +223,81 @@ export default function StudentDashboardPage() {
                             <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary uppercase">
                                 <Home className="h-6 w-6"/> Residency Status
                             </CardTitle>
+                            <CardDescription className="text-xs font-bold uppercase tracking-widest mt-1">Live Relocation Requests</CardDescription>
                         </div>
                     </CardHeader>
-                    <CardContent className="flex-grow p-6 sm:p-10">
-                        {/* Information Deleted */}
+                    <CardContent className="flex-grow p-6 sm:p-10 space-y-8">
+                        {isLoading ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
+                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing relocation history...</p>
+                            </div>
+                        ) : sortedBookings.length > 0 ? (
+                            <div className="space-y-10">
+                                {sortedBookings.map((booking) => (
+                                    <div key={booking.id} className="p-8 border-2 border-primary/5 rounded-[2rem] bg-muted/5 space-y-8 relative overflow-hidden group">
+                                        <div className="flex flex-col md:flex-row justify-between items-start gap-6 relative z-10">
+                                            <div>
+                                                <h3 className="text-3xl font-black text-primary font-headline tracking-tighter group-hover:text-foreground transition-colors">{booking.hostelName}</h3>
+                                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mt-2 flex items-center gap-2">
+                                                    <Building className="h-3 w-3" /> Requested on {new Date(booking.createdAt).toLocaleDateString()}
+                                                </p>
+                                            </div>
+                                            <Badge className={`h-8 px-4 rounded-full font-black text-[10px] tracking-widest uppercase border-none ${booking.status === 'confirmed' ? 'bg-green-600 text-white' : 'bg-primary/10 text-primary'}`}>
+                                                {booking.status === 'confirmed' ? 'Request Accepted' : 'Pending Review'}
+                                            </Badge>
+                                        </div>
+
+                                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 py-8 border-y border-primary/10">
+                                            {booking.status === 'confirmed' ? (
+                                                <>
+                                                    <div className="p-4 bg-green-50 rounded-3xl border border-green-100 shadow-inner">
+                                                        <CheckCircle2 className="h-8 w-8 text-green-600" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-lg text-foreground tracking-tight">Step 2: Relocation Approved</p>
+                                                        <p className="text-sm text-muted-foreground font-medium">Host has verified your profile. Proceed to billing to secure your spot.</p>
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <div className="p-4 bg-primary/5 rounded-3xl border border-primary/10 shadow-inner">
+                                                        <Clock className="h-8 w-8 text-primary" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-lg text-foreground tracking-tight">Step 1: Request Under Review</p>
+                                                        <p className="text-sm text-muted-foreground font-medium">The host is currently reviewing your lifestyle preferences and roommate compatibility.</p>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+
+                                        {booking.status === 'confirmed' && (
+                                            <div className="flex flex-col sm:flex-row justify-between items-end gap-6 pt-4">
+                                                <div className="space-y-1">
+                                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
+                                                    <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
+                                                </div>
+                                                <PaymentDialog title="Secure Your Nest" amount={booking.price} hostelName={booking.hostelName} />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="text-center py-24 space-y-6">
+                                <div className="h-24 w-24 bg-muted/10 rounded-[2rem] flex items-center justify-center mx-auto border-2 border-dashed border-primary/10">
+                                    <Building className="h-10 w-10 text-muted-foreground/20" />
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-xl font-black text-primary tracking-tight">No active relocation requests</p>
+                                    <p className="text-sm text-muted-foreground max-w-xs mx-auto font-medium leading-relaxed">Start searching for premium hostels and PGs in Nagpur to begin your journey.</p>
+                                </div>
+                                <Button asChild className="rounded-xl font-black h-12 px-8 shadow-xl mt-4">
+                                    <Link href="/hostel-search">Find Your New Nest</Link>
+                                </Button>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -204,9 +336,9 @@ export default function StudentDashboardPage() {
                         <CardContent className="p-6">
                             <p className="text-xs font-medium text-muted-foreground mb-8 leading-relaxed">Our matching engine has analyzed 120+ community members to find your perfect roommates.</p>
                             <Button variant="outline" className="w-full font-black shadow-sm h-12 border-primary/20 group rounded-xl bg-background hover:bg-muted/5 text-[10px] uppercase tracking-widest" asChild>
-                                <a href="/roommate-finder">
+                                <Link href="/roommate-finder">
                                     View Compatibility Matches <ChevronRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform text-primary" />
-                                </a>
+                                </Link>
                             </Button>
                         </CardContent>
                     </Card>
