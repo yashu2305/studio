@@ -1,4 +1,3 @@
-
 import type { Hostel, Mess } from './types';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
@@ -7,7 +6,6 @@ const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Ent
 
 const DEMO_OWNER_ID = "demo-owner-id";
 
-// --- BASE SEED DATA ---
 const baseHostels: Hostel[] = [
   {
     id: 1,
@@ -49,7 +47,6 @@ const baseHostels: Hostel[] = [
   }
 ];
 
-// --- 500 LISTINGS GENERATOR ---
 const areas = [
     { name: 'Dharampeth', hub: 'Near VNIT', priceBase: 9000 },
     { name: 'Lonara', hub: 'Near JIT', priceBase: 6500 },
@@ -133,49 +130,5 @@ export const messes: Mess[] = [
     isFavorited: false,
     price: 2800,
     ownerUid: "owner-mess-3"
-  },
-  {
-    id: 4,
-    name: 'Lonara Village Home Mess',
-    type: 'Veg',
-    rating: 4.7,
-    distance: 0.4,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: false,
-    price: 3000,
-    ownerUid: "owner-mess-4"
-  },
-  {
-    id: 5,
-    name: 'Sitabuldi Thali Corner',
-    type: 'Both',
-    rating: 4.0,
-    distance: 0.1,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: false,
-    price: 3200,
-    ownerUid: "owner-mess-5"
-  },
-  {
-    id: 6,
-    name: 'Sadar Kebab & Roti Point',
-    type: 'Non-Veg',
-    rating: 4.5,
-    distance: 0.6,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: false,
-    price: 4000,
-    ownerUid: "owner-mess-6"
-  },
-  {
-    id: 7,
-    name: 'Pratap Nagar Diet Kitchen',
-    type: 'Veg',
-    rating: 4.8,
-    distance: 0.8,
-    imageUrl: placeholderImages.mess.src,
-    isFavorited: true,
-    price: 4500,
-    ownerUid: "owner-mess-7"
   }
 ];

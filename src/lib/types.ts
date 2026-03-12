@@ -1,4 +1,3 @@
-
 export interface Hostel {
   id?: string | number;
   name: string;
@@ -43,17 +42,6 @@ export interface RoommatePreferences {
   sleepSchedule: string;
 }
 
-export interface Inquiry {
-  id?: string;
-  senderId: string;
-  senderName: string;
-  ownerId: string;
-  hostelId: string | number;
-  hostelName: string;
-  message: string;
-  createdAt: string;
-}
-
 export interface Booking {
   id?: string;
   studentId: string;
@@ -68,6 +56,7 @@ export interface Booking {
   price: number;
   moveInDate: string;
   duration: string;
+  message?: string;
   preferences?: RoommatePreferences;
   createdAt: string;
 }
