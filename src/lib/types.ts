@@ -20,11 +20,11 @@ export interface Hostel {
   totalCapacity?: number;
   individualBeds?: number;
   studentRooms?: number;
-  paymentQrUrl?: string; // New field for host payment QR
+  paymentQrUrl?: string; 
 }
 
 export interface Mess {
-  id: number;
+  id: number | string;
   name: string;
   type: 'Veg' | 'Non-Veg' | 'Both';
   rating: number;
@@ -59,8 +59,11 @@ export interface Booking {
   studentId: string;
   studentName: string;
   ownerId: string;
-  hostelId: string | number;
-  hostelName: string;
+  hostelId?: string | number;
+  hostelName?: string;
+  messId?: string | number;
+  messName?: string;
+  type: 'hostel' | 'mess';
   status: 'pending' | 'confirmed' | 'rejected';
   price: number;
   moveInDate: string;

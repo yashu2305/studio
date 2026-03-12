@@ -3,6 +3,7 @@
 
 import * as React from "react"
 import Image from "next/image"
+import Link from "next/link"
 import {
   Search,
   Star,
@@ -38,6 +39,9 @@ import { Badge } from "@/components/ui/badge"
 import { messes as localMesses } from "@/lib/data"
 import type { Mess } from "@/lib/types"
 import placeholderImages from "@/app/lib/placeholder-images.json"
+import { useRouter } from "next/navigation"
+import { useUser } from "@/firebase"
+import { useToast } from "@/hooks/use-toast"
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -61,7 +65,7 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
         <DialogTrigger asChild>
           <Button variant="outline" size="sm">
             <MessageCircle className="mr-2 h-4 w-4" />
-            Contact Owner
+            Contact
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
@@ -99,8 +103,20 @@ function ContactOwnerDialog({ messName }: { messName: string }) {
     )
   }
 
-function LocalMessCard({ mess, index }: { mess: Mess, index: number }) {
+function LocalMessCard({ mess }: { mess: Mess }) {
   const [isFavorited, setIsFavorited] = React.useState(mess.isFavorited)
+  const router = useRouter()
+  const { user } = useUser()
+  const { toast } = useToast()
+
+  const handleSubscribe = () => {
+    if (!user) {
+        toast({ title: "Sign in required", description: "Please log in to subscribe to a mess." })
+        router.push("/login")
+        return
+    }
+    router.push(`/subscribe-mess/${mess.id}`)
+  }
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
@@ -127,7 +143,7 @@ function LocalMessCard({ mess, index }: { mess: Mess, index: number }) {
         </Button>
       </CardHeader>
       <CardContent className="p-5 flex-grow">
-        <CardTitle className="text-lg font-headline font-black mb-1 text-primary">{mess.name}</CardTitle>
+        <CardTitle className="text-lg font-headline font-black mb-1 text-primary truncate">{mess.name}</CardTitle>
         <CardDescription className="text-xs mb-4 flex items-center gap-1">
           <MapPin className="h-3 w-3 text-primary"/> {mess.distance}km away
         </CardDescription>
@@ -145,7 +161,7 @@ function LocalMessCard({ mess, index }: { mess: Mess, index: number }) {
       </CardContent>
       <CardFooter className="p-5 pt-0 flex gap-3">
         <ContactOwnerDialog messName={mess.name} />
-        <Button size="sm" className="flex-1 font-black shadow-sm">Subscribe</Button>
+        <Button size="sm" className="flex-1 font-black shadow-sm" onClick={handleSubscribe}>Subscribe</Button>
       </CardFooter>
     </Card>
   )
@@ -178,7 +194,7 @@ export default function MessSearchPage() {
                 </div>
                 <form onSubmit={handleSearch} className="relative w-full max-w-md">
                     <Input 
-                        placeholder="Search mess names or locations..." 
+                        placeholder="Search mess names..." 
                         className="pl-12 h-12 rounded-2xl border-primary/10 shadow-sm focus:ring-primary/20 bg-background" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
@@ -202,7 +218,7 @@ export default function MessSearchPage() {
                     </div>
                 ) : filtered.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {filtered.map((mess, index) => <LocalMessCard key={mess.id} mess={mess} index={index} />)}
+                        {filtered.map((mess) => <LocalMessCard key={mess.id} mess={mess} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 bg-card rounded-3xl border-2 border-dashed border-primary/10 shadow-sm">

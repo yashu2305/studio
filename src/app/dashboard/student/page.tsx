@@ -17,7 +17,8 @@ import {
     ChevronRight,
     Building,
     MapPin,
-    QrCode
+    QrCode,
+    AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -126,7 +127,7 @@ function BookingTracker({ booking }: { booking: Booking }) {
                         {hostelLoading ? (
                             <div className="flex items-center justify-center h-full"><Loader2 className="h-4 w-4 animate-spin opacity-20" /></div>
                         ) : (
-                            <Image src={imageUrl} alt={booking.hostelName} fill className="object-cover" />
+                            <Image src={imageUrl} alt={booking.hostelName || "Hostel"} fill className="object-cover" />
                         )}
                     </div>
                     <div>
@@ -180,13 +181,13 @@ function BookingTracker({ booking }: { booking: Booking }) {
                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
                     <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
                 </div>
-                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName} qrUrl={hostel?.paymentQrUrl} />}
+                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName!} qrUrl={hostel?.paymentQrUrl} />}
             </div>
         </div>
     );
 }
 
-function MenuDialog() {
+function MenuDialog({ messName }: { messName: string }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -197,7 +198,7 @@ function MenuDialog() {
             <DialogContent className="sm:max-w-[600px] max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-3xl mx-4 border-none shadow-2xl">
                 <DialogHeader className="p-6 sm:p-8 border-b bg-muted/10">
                     <DialogTitle className="flex items-center gap-3 font-headline text-xl sm:text-2xl font-black text-primary">
-                        <Utensils className="h-6 w-6 text-primary"/> Nagpur Tiffins Menu
+                        <Utensils className="h-6 w-6 text-primary"/> {messName} Menu
                     </DialogTitle>
                     <DialogDescription className="text-sm font-medium">Standard Veg Thali - Weekly Rotation</DialogDescription>
                 </DialogHeader>
@@ -230,42 +231,44 @@ function MenuDialog() {
     )
 }
 
-function MessDetailsDialog() {
+function MessDetailsDialog({ booking }: { booking: Booking }) {
     return (
         <Dialog>
             <DialogTrigger asChild>
                 <Button variant="outline" className="flex-1 font-black shadow-sm h-10 border-primary/10">
-                    <Info className="mr-2 h-4 w-4" /> Details
+                    <Info className="mr-2 h-4 w-4" /> Subscription Info
                 </Button>
             </DialogTrigger>
             <DialogContent className="rounded-3xl shadow-2xl mx-4 border-none">
                 <DialogHeader className="pb-4">
                     <DialogTitle className="font-headline text-2xl font-black text-primary">Mess Subscription</DialogTitle>
-                    <DialogDescription>Overview of your active meal plan at Nagpur Tiffins.</DialogDescription>
+                    <DialogDescription>Overview of your active meal plan at {booking.messName}.</DialogDescription>
                 </DialogHeader>
                 <div className="space-y-6 py-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="p-4 bg-muted/20 rounded-2xl border border-primary/5">
-                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Starting Date</p>
-                            <p className="font-bold text-primary">01 Aug 2024</p>
+                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Request Date</p>
+                            <p className="font-bold text-primary">{new Date(booking.createdAt).toLocaleDateString()}</p>
                         </div>
                         <div className="p-4 bg-muted/20 rounded-2xl border border-primary/5">
-                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Ending Date</p>
-                            <p className="font-bold text-primary">31 Aug 2024</p>
+                            <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Status</p>
+                            <p className={`font-bold uppercase text-xs ${booking.status === 'confirmed' ? 'text-green-600' : 'text-orange-500'}`}>
+                                {booking.status}
+                            </p>
                         </div>
                     </div>
 
                     <div className="p-5 bg-primary/[0.03] border border-primary/10 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-green-100 rounded-full text-green-600">
+                            <div className={`p-2 rounded-full ${booking.status === 'confirmed' ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'}`}>
                                 <Receipt className="h-5 w-5" />
                             </div>
                             <div>
-                                <p className="text-xs font-black text-primary">Payment Status</p>
-                                <p className="text-[10px] text-muted-foreground">ID: TXN-99281023</p>
+                                <p className="text-xs font-black text-primary">Monthly Fee</p>
+                                <p className="text-sm font-bold text-foreground">₹{booking.price.toLocaleString()}</p>
                             </div>
                         </div>
-                        <Badge className="bg-green-600 font-black text-[8px] h-5 px-2">PAID & VERIFIED</Badge>
+                        {booking.status === 'confirmed' && <Badge className="bg-green-600 font-black text-[8px] h-5 px-2">ACTIVE PLAN</Badge>}
                     </div>
                 </div>
                 <DialogFooter>
@@ -285,12 +288,17 @@ export default function StudentDashboardPage() {
         return query(collection(db, "bookings"), where("studentId", "==", user.uid));
     }, [db, user?.uid]);
 
-    const { data: bookings, isLoading } = useCollection<Booking>(bookingsQuery);
+    const { data: allBookings, isLoading } = useCollection<Booking>(bookingsQuery);
 
-    const sortedBookings = React.useMemo(() => {
-        if (!bookings) return [];
-        return [...bookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    }, [bookings]);
+    const hostelBookings = React.useMemo(() => {
+        return (allBookings || []).filter(b => b.type === 'hostel')
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }, [allBookings]);
+
+    const messSubscriptions = React.useMemo(() => {
+        return (allBookings || []).filter(b => b.type === 'mess')
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }, [allBookings]);
 
     return (
         <div className="p-4 sm:p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">
@@ -317,9 +325,9 @@ export default function StudentDashboardPage() {
                                 <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing relocation history...</p>
                             </div>
-                        ) : sortedBookings.length > 0 ? (
+                        ) : hostelBookings.length > 0 ? (
                             <div className="space-y-10">
-                                {sortedBookings.map((booking) => (
+                                {hostelBookings.map((booking) => (
                                     <BookingTracker key={booking.id} booking={booking} />
                                 ))}
                             </div>
@@ -346,22 +354,43 @@ export default function StudentDashboardPage() {
                             <CardTitle className="flex items-center gap-3 font-headline text-base font-black text-primary uppercase tracking-tight">
                                 <Utensils className="h-4 w-4" /> Active Mess Plan
                             </CardTitle>
-                            <Badge className="bg-orange-100 text-orange-700 border-none font-black text-[8px] h-4">VEG</Badge>
+                            <Badge className="bg-orange-100 text-orange-700 border-none font-black text-[8px] h-4">MANAGEMENT</Badge>
                         </CardHeader>
                         <CardContent className="p-6">
-                            <div className="flex items-center gap-4 mb-8">
-                                <div className="h-16 w-16 rounded-[1.25rem] bg-orange-50 flex items-center justify-center text-orange-600 shadow-inner shrink-0 border border-orange-100">
-                                    <Utensils className="h-8 w-8" />
+                            {isLoading ? (
+                                <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-orange-400" /></div>
+                            ) : messSubscriptions.length > 0 ? (
+                                <div className="space-y-8">
+                                    {messSubscriptions.map(sub => (
+                                        <div key={sub.id} className="space-y-6 animate-in fade-in duration-500">
+                                            <div className="flex items-center gap-4">
+                                                <div className="h-16 w-16 rounded-[1.25rem] bg-orange-50 flex items-center justify-center text-orange-600 shadow-inner shrink-0 border border-orange-100">
+                                                    <Utensils className="h-8 w-8" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-lg font-black text-primary tracking-tight truncate">{sub.messName}</p>
+                                                    <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">
+                                                        {sub.status === 'confirmed' ? 'Active Subscription' : 'Pending Approval'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col gap-3">
+                                                {sub.status === 'confirmed' && <MenuDialog messName={sub.messName!} />}
+                                                <MessDetailsDialog booking={sub} />
+                                            </div>
+                                            <Separator />
+                                        </div>
+                                    ))}
                                 </div>
-                                <div>
-                                    <p className="text-lg font-black text-primary tracking-tight">Nagpur Tiffins</p>
-                                    <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Standard Thali Subscription</p>
+                            ) : (
+                                <div className="text-center py-10 space-y-4">
+                                    <Utensils className="h-10 w-10 text-muted-foreground/20 mx-auto" />
+                                    <p className="text-xs font-bold text-muted-foreground">No active mess plans found.</p>
+                                    <Button asChild variant="outline" className="w-full h-10 rounded-xl border-orange-100 text-orange-700 hover:bg-orange-50 font-black">
+                                        <Link href="/messes">Browse Messes</Link>
+                                    </Button>
                                 </div>
-                            </div>
-                            <div className="flex flex-col gap-3">
-                                <MenuDialog />
-                                <MessDetailsDialog />
-                            </div>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -373,10 +402,10 @@ export default function StudentDashboardPage() {
                             <Badge variant="outline" className="text-[8px] font-black h-4 px-1.5 uppercase border-primary/20 bg-primary/5">AI LIVE</Badge>
                         </CardHeader>
                         <CardContent className="p-6">
-                            <p className="text-xs font-medium text-muted-foreground mb-8 leading-relaxed">Our matching engine has analyzed 120+ community members to find your perfect roommates.</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-8 leading-relaxed">Our matching engine has analyzed community members to find your perfect roommates.</p>
                             <Button variant="outline" className="w-full font-black shadow-sm h-12 border-primary/20 group rounded-xl bg-background hover:bg-muted/5 text-[10px] uppercase tracking-widest" asChild>
                                 <Link href="/roommate-finder">
-                                    View Compatibility Matches <ChevronRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform text-primary" />
+                                    View Matches <ChevronRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform text-primary" />
                                 </Link>
                             </Button>
                         </CardContent>
