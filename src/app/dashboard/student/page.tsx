@@ -256,8 +256,15 @@ export default function StudentDashboardPage() {
 
     const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
     
+    // Find the best booking to show: Prioritize confirmed ones, then newest.
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
+        
+        // Prefer a confirmed booking if one exists
+        const confirmed = latestBookings.find(b => b.status === 'confirmed');
+        if (confirmed) return confirmed;
+
+        // Otherwise return the most recent one
         return [...latestBookings].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
     }, [latestBookings]);
 
