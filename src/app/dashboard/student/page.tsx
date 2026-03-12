@@ -245,7 +245,6 @@ export default function StudentDashboardPage() {
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         
-        // Find the LATEST confirmed booking first, then the absolute latest request.
         const sortedByDate = [...latestBookings].sort((a, b) => {
             const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
             const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
@@ -265,9 +264,27 @@ export default function StudentDashboardPage() {
 
     const getStatusUI = (status: string) => {
         switch (status) {
-            case 'confirmed': return { icon: <CheckCircle2 className="h-6 w-6 text-green-500" />, badge: "ACCEPTED", color: "text-green-600", description: "Relocation spot secured. Please finalize billing." };
-            case 'rejected': return { icon: <XCircle className="h-6 w-6 text-destructive" />, badge: "DECLINED", color: "text-destructive", description: "The host was unable to accommodate this request." };
-            default: return { icon: <Clock className="h-6 w-6 text-yellow-500" />, badge: "PENDING", color: "text-yellow-600", description: "Awaiting approval from the property host." };
+            case 'confirmed': return { 
+                icon: <CheckCircle2 className="h-6 w-6 text-green-500" />, 
+                badge: "ACCEPTED", 
+                color: "text-green-600", 
+                stepTitle: "Step 2: Relocation Approved",
+                description: "Your spot is officially secured! Please proceed to billing to finalize your relocation and move-in." 
+            };
+            case 'rejected': return { 
+                icon: <XCircle className="h-6 w-6 text-destructive" />, 
+                badge: "DECLINED", 
+                color: "text-destructive", 
+                stepTitle: "Request Unavailable",
+                description: "The host was unable to accommodate your relocation request at this time." 
+            };
+            default: return { 
+                icon: <Clock className="h-6 w-6 text-yellow-500" />, 
+                badge: "PENDING", 
+                color: "text-yellow-600", 
+                stepTitle: "Step 1: Request Under Review",
+                description: "The host is currently reviewing your profile and lifestyle preferences for compatibility." 
+            };
         }
     };
 
@@ -311,7 +328,7 @@ export default function StudentDashboardPage() {
                                             {getStatusUI(booking.status).icon}
                                         </div>
                                         <div>
-                                            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1">Process Update</p>
+                                            <p className="text-[10px] font-black uppercase text-primary tracking-widest mb-1">{getStatusUI(booking.status).stepTitle}</p>
                                             <span className={`font-black text-2xl tracking-tight leading-none ${getStatusUI(booking.status).color}`}>{getStatusUI(booking.status).badge === 'ACCEPTED' ? 'Request Approved' : getStatusUI(booking.status).badge}</span>
                                             <p className="text-xs font-medium text-muted-foreground mt-2 max-w-[240px] leading-relaxed italic">"{getStatusUI(booking.status).description}"</p>
                                         </div>
