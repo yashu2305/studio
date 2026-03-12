@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -60,28 +59,11 @@ export default function PhotosPage() {
 
       const downloadUrls = await Promise.all(uploadPromises)
 
-      // Create a draft listing in Firestore
-      // In a real app, you'd carry over state from previous steps
-      const hostelData = {
-        name: "My Student Nest", // Placeholder, ideally from previous step
-        ownerUid: user.uid,
-        city: "Nagpur",
-        area: "Dharampeth",
-        price: 8500,
-        rating: 5.0,
-        gender: "Any",
-        imageUrl: downloadUrls[0], // Primary image
-        photos: downloadUrls,
-        isFavorited: false,
-        safetyScore: 9.0,
-        type: "Draft Listing",
-        createdAt: serverTimestamp(),
-      }
-
-      await addDoc(collection(db, "hostels"), hostelData)
+      // Store temporary URLs in session storage to pass to the next step
+      // In a production app, we would create a draft document and update its ID
+      sessionStorage.setItem('pending_listing_photos', JSON.stringify(downloadUrls))
       
-      toast({ title: "Listing Saved!", description: "Your property photos have been uploaded successfully." })
-      router.push("/dashboard/owner")
+      router.push("/become-a-host/title")
     } catch (error) {
       console.error("Upload error:", error)
       toast({ variant: "destructive", title: "Upload Failed", description: "Something went wrong while saving your photos." })
@@ -91,7 +73,7 @@ export default function PhotosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-body">
+    <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
       {/* Fixed Top Header */}
       <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
@@ -113,11 +95,11 @@ export default function PhotosPage() {
       <main className="flex-grow pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-3xl font-black tracking-tight">
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              You’ll need 5 photos to get started. You can add more or make changes later.
+              You’ll need at least one photo to get started. You can add more later.
             </p>
           </div>
 
@@ -180,7 +162,7 @@ export default function PhotosPage() {
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/amenities" className="text-sm font-bold text-foreground underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
+            <Link href="/become-a-host/amenities" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
               Back
             </Link>
             <Button 
