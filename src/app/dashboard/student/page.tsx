@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -240,23 +239,26 @@ export default function StudentDashboardPage() {
         return query(collection(db, "bookings"), where("studentId", "==", user.uid));
     }, [db, user?.uid]);
 
-    const { data: latestBookings, loading } = useCollection<Booking>(bookingQuery);
+    const { data: latestBookings, isLoading: loading } = useCollection<Booking>(bookingQuery);
     
     const booking = React.useMemo(() => {
         if (!latestBookings || latestBookings.length === 0) return null;
         
+        // Sort by date (newest first)
         const sortedByDate = [...latestBookings].sort((a, b) => {
             const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
             const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
             return dateB - dateA;
         });
 
+        // Try to find the latest confirmed booking first
         const latestConfirmed = sortedByDate.find(b => b.status === 'confirmed');
         return latestConfirmed || sortedByDate[0];
     }, [latestBookings]);
 
     const hostelRef = useMemoFirebase(() => {
         if (!db || !booking?.hostelId) return null;
+        // Handle both numeric and string IDs from Firestore
         return doc(db, "hostels", String(booking.hostelId));
     }, [db, booking?.hostelId]);
 
@@ -317,7 +319,7 @@ export default function StudentDashboardPage() {
                     <CardContent className="flex-grow p-6 sm:p-10">
                         {loading || hostelLoading ? (
                             <div className="flex flex-col items-center justify-center py-24 gap-4">
-                                <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+                                <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
                                 <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Syncing relocation data...</p>
                             </div>
                         ) : booking ? (
