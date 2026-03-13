@@ -1,55 +1,82 @@
 
 {
   "entities": {
-    "Student": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Student",
+    "User": {
+      "title": "User",
       "type": "object",
-      "description": "Represents a student user of the application.",
+      "description": "Unified profile for students, owners, and admins.",
       "properties": {
         "id": { "type": "string" },
-        "firstName": { "type": "string" },
-        "lastName": { "type": "string" },
+        "name": { "type": "string" },
         "email": { "type": "string", "format": "email" },
-        "profilePictureUrl": { "type": "string", "format": "uri" },
-        "collegeId": { "type": "string" },
-        "gender": { "type": "string" }
+        "role": { "type": "string", "enum": ["student", "owner", "admin"] },
+        "college": { "type": "string" },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "cleanliness": { "type": "string" },
+            "noiseLevel": { "type": "string" },
+            "studyHabits": { "type": "string" },
+            "interests": { "type": "string" },
+            "sleepSchedule": { "type": "string" }
+          }
+        },
+        "favorites": {
+          "type": "object",
+          "properties": {
+            "hostels": { "type": "array", "items": { "type": "string" } },
+            "messes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
       },
-      "required": ["id", "firstName", "lastName", "email", "gender"]
+      "required": ["name", "email", "role"]
     },
-    "Owner": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Owner",
+    "Hostel": {
+      "title": "Hostel",
       "type": "object",
-      "description": "Represents an owner of a hostel or mess service.",
       "properties": {
         "id": { "type": "string" },
-        "firstName": { "type": "string" },
-        "lastName": { "type": "string" },
-        "email": { "type": "string", "format": "email" },
-        "phoneNumber": { "type": "string" }
+        "name": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "city": { "type": "string" },
+        "area": { "type": "string" },
+        "address": { "type": "string" },
+        "price": { "type": "number" },
+        "rating": { "type": "number" },
+        "gender": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "description": { "type": "string" },
+        "totalCapacity": { "type": "number" },
+        "individualBeds": { "type": "number" },
+        "studentRooms": { "type": "number" },
+        "paymentQrUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "firstName", "lastName", "email", "phoneNumber"]
+      "required": ["name", "ownerUid", "city", "area", "price"]
     },
     "Booking": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Booking",
       "type": "object",
-      "description": "Represents a reservation for a hostel.",
+      "description": "Represents a relocation request for a hostel or mess.",
       "properties": {
         "id": { "type": "string" },
         "studentId": { "type": "string" },
         "studentName": { "type": "string" },
         "ownerId": { "type": "string" },
-        "hostelId": { "type": "number" },
+        "hostelId": { "type": "string" },
         "hostelName": { "type": "string" },
+        "messId": { "type": "string" },
+        "messName": { "type": "string" },
+        "type": { "type": "string", "enum": ["hostel", "mess"] },
         "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
         "price": { "type": "number" },
         "moveInDate": { "type": "string" },
         "duration": { "type": "string" },
+        "message": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["studentId", "ownerId", "hostelId", "status", "createdAt"]
+      "required": ["studentId", "ownerId", "type", "status", "createdAt"]
     },
     "Inquiry": {
       "title": "Inquiry",
@@ -64,32 +91,7 @@
         "message": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["senderId", "ownerId", "hostelId", "message", "createdAt"]
-    },
-    "Hostel": {
-      "title": "Hostel",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "ownerUid": { "type": "string" },
-        "city": { "type": "string" },
-        "area": { "type": "string" },
-        "price": { "type": "number" },
-        "rating": { "type": "number" },
-        "gender": { "type": "string" },
-        "imageUrl": { "type": "string" },
-        "isFavorited": { "type": "boolean" },
-        "safetyScore": { "type": "number" },
-        "type": { "type": "string" },
-        "description": { "type": "string" },
-        "address": { "type": "string" },
-        "amenities": { "type": "array", "items": { "type": "string" } },
-        "rules": { "type": "array", "items": { "type": "string" } },
-        "photos": { "type": "array", "items": { "type": "string" } },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "ownerUid", "city", "area", "price"]
+      "required": ["senderId", "ownerId", "message", "createdAt"]
     }
   },
   "auth": {
@@ -98,35 +100,11 @@
   "firestore": {
     "structure": [
       {
-        "path": "/students/{studentId}",
+        "path": "/users/{userId}",
         "definition": {
-          "entityName": "Student",
-          "schema": { "$ref": "#/backend/entities/Student" },
-          "description": "Student profiles."
-        }
-      },
-      {
-        "path": "/owners/{ownerId}",
-        "definition": {
-          "entityName": "Owner",
-          "schema": { "$ref": "#/backend/entities/Owner" },
-          "description": "Owner profiles."
-        }
-      },
-      {
-        "path": "/bookings/{bookingId}",
-        "definition": {
-          "entityName": "Booking",
-          "schema": { "$ref": "#/backend/entities/Booking" },
-          "description": "Hostel bookings."
-        }
-      },
-      {
-        "path": "/inquiries/{inquiryId}",
-        "definition": {
-          "entityName": "Inquiry",
-          "schema": { "$ref": "#/backend/entities/Inquiry" },
-          "description": "Student inquiries."
+          "entityName": "User",
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "User profiles and preferences."
         }
       },
       {
@@ -134,7 +112,23 @@
         "definition": {
           "entityName": "Hostel",
           "schema": { "$ref": "#/backend/entities/Hostel" },
-          "description": "Property listings."
+          "description": "Property listings published by owners."
+        }
+      },
+      {
+        "path": "/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": { "$ref": "#/backend/entities/Booking" },
+          "description": "Hostel and Mess relocation requests."
+        }
+      },
+      {
+        "path": "/inquiries/{inquiryId}",
+        "definition": {
+          "entityName": "Inquiry",
+          "schema": { "$ref": "#/backend/entities/Inquiry" },
+          "description": "Direct student inquiries."
         }
       }
     ]
