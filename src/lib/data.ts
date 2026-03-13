@@ -1,5 +1,15 @@
+
 import type { Hostel, Mess, RelocationService } from './types';
 import placeholderImages from '@/app/lib/placeholder-images.json';
+
+/**
+ * @fileOverview This file manages the local simulated dataset for the Nest Easy platform.
+ * 
+ * DATASOURCE STRATEGY:
+ * 1. User-generated listings (Hostels, Bookings, Profiles) save to FIRESTORE.
+ * 2. High-density marketplace data (500+ items) is generated here for instant 
+ *    performance and a "crowded" realistic simulation.
+ */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
 const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Entry restricted to common area', 'Quiet Hours: 11 PM - 6 AM'];
@@ -33,7 +43,7 @@ const generate500Hostels = (): Hostel[] => {
         const type = types[i % types.length];
         
         list.push({
-            id: i,
+            id: `local-hostel-${i}`,
             name: `${prefix} ${area.name} ${suffix} ${i}`,
             city: 'Nagpur',
             area: area.name,
@@ -44,7 +54,7 @@ const generate500Hostels = (): Hostel[] => {
             isFavorited: Math.random() > 0.8,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
-            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}.`,
+            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}. Featuring 24/7 security and high-speed Wi-Fi.`,
             address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
             amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
             rules: genericRules,
@@ -65,7 +75,7 @@ const generate100Messes = (): Mess[] => {
         const name = messNames[i % messNames.length];
         const area = areas[i % areas.length];
         list.push({
-            id: `m-${i}`,
+            id: `local-mess-${i}`,
             name: `${name} Tiffins ${area.name}`,
             type: types[i % types.length],
             rating: 3.8 + (Math.random() * 1.2),
@@ -89,7 +99,7 @@ const generate100Services = (): RelocationService[] => {
         const name = names[i % names.length];
         const area = areas[i % areas.length];
         list.push({
-            id: `s-${i}`,
+            id: `local-service-${i}`,
             name: `${name} ${cat} ${i}`,
             category: cat,
             rating: 4.0 + (Math.random() * 1.0),

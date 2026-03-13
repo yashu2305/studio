@@ -1,52 +1,38 @@
 
 {
-  "hero": {
-    "src": "https://placehold.co/1200x600/f8fafc/cbd5e1?text=Empty+Box",
-    "width": 1200,
-    "height": 600,
-    "alt": "Empty placeholder",
-    "hint": "white background"
-  },
   "hostel": {
-    "src": "https://placehold.co/600x600/f8fafc/cbd5e1?text=Empty+Box",
+    "src": "https://picsum.photos/seed/hostel/600/600",
     "width": 600,
     "height": 600,
-    "alt": "Empty placeholder",
-    "hint": "white background"
+    "alt": "Student Hostel",
+    "hint": "student hostel"
   },
   "hostelRoom": {
-    "src": "https://placehold.co/600x400/f8fafc/cbd5e1?text=Empty+Box",
+    "src": "https://picsum.photos/seed/room/600/400",
     "width": 600,
     "height": 400,
-    "alt": "Empty placeholder",
-    "hint": "white background"
+    "alt": "Hostel Room",
+    "hint": "bedroom interior"
   },
   "mess": {
-    "src": "https://placehold.co/600x600/f8fafc/cbd5e1?text=Empty+Box",
+    "src": "https://picsum.photos/seed/food/600/600",
     "width": 600,
     "height": 600,
-    "alt": "Empty placeholder",
-    "hint": "white background"
+    "alt": "Indian Mess Meal",
+    "hint": "indian food"
   },
   "avatar": {
-    "src": "https://placehold.co/100x100/f1f5f9/94a3b8?text=User",
+    "src": "https://picsum.photos/seed/user/100/100",
     "width": 100,
     "height": 100,
-    "alt": "User placeholder",
-    "hint": "white background"
-  },
-  "qrCode": {
-    "src": "https://placehold.co/250x250/f8fafc/cbd5e1?text=QR+Code",
-    "width": 250,
-    "height": 250,
-    "alt": "QR placeholder",
-    "hint": "white background"
+    "alt": "User Profile",
+    "hint": "student portrait"
   },
   "community": {
-    "src": "https://placehold.co/800x500/f8fafc/cbd5e1?text=Empty+Box",
+    "src": "https://picsum.photos/seed/community/800/500",
     "width": 800,
     "height": 500,
-    "alt": "Community placeholder",
-    "hint": "white background"
+    "alt": "Student Community",
+    "hint": "students studying"
   }
 }
