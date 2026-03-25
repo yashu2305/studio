@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { 
   Search, 
   Star, 
@@ -27,11 +29,21 @@ import { collection, query } from "firebase/firestore"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
+  const mainImage = hostel.photos?.[0] || hostel.imageUrl;
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
         <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted flex items-center justify-center">
-            <Building className="h-16 w-16 text-muted-foreground/20 group-hover:scale-105 transition-transform duration-700" />
+            {mainImage ? (
+                <Image 
+                    src={mainImage} 
+                    alt={hostel.name} 
+                    fill 
+                    className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                />
+            ) : (
+                <Building className="h-16 w-16 text-muted-foreground/20 group-hover:scale-105 transition-transform duration-700" />
+            )}
             <div className="absolute top-3 left-3">
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
                     Guest favourite
@@ -73,6 +85,7 @@ export default function HostelSearchPage() {
   const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
+    // Merge database hostels with generated local dataset
     const combined = [...(dbHostels || []), ...localHostels]
     if (!searchTerm) return combined
     

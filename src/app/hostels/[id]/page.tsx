@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
+import Image from "next/image"
 import { 
   Star, 
   Share, 
@@ -65,7 +67,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
         senderId: String(user.uid), 
         senderName: String(user.displayName || user.email || "Student User"), 
         ownerId: String(hostel.ownerUid || "demo-owner-id"),
-        hostelId: Number(hostel.id || 0), 
+        hostelId: String(hostel.id || 0), 
         hostelName: String(hostel.name), 
         message: String(message), 
         createdAt: new Date().toISOString() 
@@ -216,6 +218,8 @@ export default function HostelPage() {
         );
     }
 
+    const photos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [hostel.imageUrl].filter(Boolean);
+
     return (
         <div className="min-h-screen bg-white pb-20">
             <header className="sticky top-0 z-50 w-full bg-white border-b h-20 flex items-center px-6 lg:px-20 justify-between">
@@ -235,22 +239,37 @@ export default function HostelPage() {
                     <div className="flex flex-wrap items-center gap-4 text-sm font-bold text-foreground">
                         <div className="flex items-center gap-1">
                             <Star className="w-3.5 h-3.5 fill-foreground" />
-                            <span>{hostel.rating || 5.0}</span>
+                            <span>{hostel.rating?.toFixed(1) || 5.0}</span>
                         </div>
                         <span>·</span>
                         <span className="underline">{hostel.area || "Dharampeth"}, {hostel.city || "Nagpur"}</span>
                     </div>
                 </div>
 
+                {/* Main Gallery */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md bg-muted">
-                    <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50 flex items-center justify-center">
-                        <Building className="h-24 w-24 text-muted-foreground/20" />
-                    </div>
-                    {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden flex items-center justify-center">
-                             <Layout className="h-8 w-8 text-muted-foreground/10" />
+                    {photos.length > 0 ? (
+                        <>
+                            <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50">
+                                <Image src={photos[0]} alt={hostel.name} fill className="object-cover" />
+                            </div>
+                            {[1, 2, 3, 4].map((i) => (
+                                <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden">
+                                    {photos[i] ? (
+                                        <Image src={photos[i]} alt={`${hostel.name} ${i}`} fill className="object-cover" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center">
+                                            <ImageIcon className="h-8 w-8 text-muted-foreground/10" />
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </>
+                    ) : (
+                        <div className="col-span-4 row-span-2 flex items-center justify-center">
+                            <Building className="h-24 w-24 text-muted-foreground/20" />
                         </div>
-                    ))}
+                    )}
                     <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Portfolio Mode</Button>
                 </div>
 

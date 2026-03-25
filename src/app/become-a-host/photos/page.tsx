@@ -1,13 +1,15 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X, FileImage } from "lucide-react"
+import { Bird, Camera, Plus, Loader2, X, FileImage, Image as ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUser, useStorage } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { useToast } from "@/hooks/use-toast"
+import Image from "next/image"
 
 export default function PhotosPage() {
   const [selectedFiles, setSelectedFiles] = React.useState<File[]>([])
@@ -40,8 +42,7 @@ export default function PhotosPage() {
 
   const handleNext = async () => {
     if (!user || !storage) {
-        sessionStorage.setItem('pending_listing_photos', JSON.stringify([]))
-        router.push("/become-a-host/title")
+        toast({ title: "System Error", description: "Storage services are currently unavailable." })
         return
     }
     
@@ -54,17 +55,20 @@ export default function PhotosPage() {
     try {
       const uploadPromises = selectedFiles.map(async (file) => {
         const timestamp = Date.now()
+        // Save to cloud storage under user's specific path
         const storageRef = ref(storage, `hostel-photos/${user.uid}/${timestamp}_${file.name}`)
         const snapshot = await uploadBytes(storageRef, file)
+        // Retrieve the permanent cloud URL
         return getDownloadURL(snapshot.ref)
       })
 
       const downloadUrls = await Promise.all(uploadPromises)
+      // Pass the URLs to the next step via session storage
       sessionStorage.setItem('pending_listing_photos', JSON.stringify(downloadUrls))
       router.push("/become-a-host/title")
     } catch (error) {
       console.error("Upload error:", error)
-      toast({ variant: "destructive", title: "Upload Failed", description: "Something went wrong while saving your photos." })
+      toast({ variant: "destructive", title: "Upload Failed", description: "Something went wrong while saving your photos to the cloud." })
     } finally {
       setIsUploading(false)
     }
@@ -110,9 +114,14 @@ export default function PhotosPage() {
 
           {previews.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
-              {previews.map((_, i) => (
-                <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-muted flex items-center justify-center group">
-                  <FileImage className="h-10 w-10 text-muted-foreground/30" />
+              {previews.map((src, i) => (
+                <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-muted group">
+                  <Image 
+                    src={src} 
+                    alt={`Preview ${i}`} 
+                    fill 
+                    className="object-cover"
+                  />
                   <button 
                     onClick={() => removePhoto(i)}
                     className="absolute top-2 right-2 p-1.5 bg-white/90 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
@@ -135,13 +144,13 @@ export default function PhotosPage() {
               className="aspect-[4/3] w-full border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-6 group hover:border-foreground transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
             >
               <div className="relative">
-                  <Camera className="h-16 w-16 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.5} />
+                  <Camera className="h-16 w-16 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
                   <div className="absolute -top-2 -right-2 bg-foreground text-background rounded-full p-1 shadow-lg border-2 border-white">
                       <Plus className="h-4 w-4" />
                   </div>
               </div>
               <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground">
-                  Upload photos
+                  Upload from device
               </Button>
             </div>
           )}
