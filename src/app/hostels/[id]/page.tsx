@@ -17,7 +17,8 @@ import {
   MessageCircle,
   Loader2,
   Zap,
-  Layout
+  Layout,
+  Image as ImageIcon
 } from "lucide-react"
 import { 
   Card, 
@@ -218,7 +219,8 @@ export default function HostelPage() {
         );
     }
 
-    const photos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [hostel.imageUrl].filter(Boolean);
+    const DEMO_IMAGE = "https://placehold.co/600x400?text=demo+image";
+    const photos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE];
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -248,28 +250,14 @@ export default function HostelPage() {
 
                 {/* Main Gallery */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md bg-muted">
-                    {photos.length > 0 ? (
-                        <>
-                            <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50">
-                                <Image src={photos[0]} alt={hostel.name} fill className="object-cover" />
-                            </div>
-                            {[1, 2, 3, 4].map((i) => (
-                                <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden">
-                                    {photos[i] ? (
-                                        <Image src={photos[i]} alt={`${hostel.name} ${i}`} fill className="object-cover" />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <ImageIcon className="h-8 w-8 text-muted-foreground/10" />
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </>
-                    ) : (
-                        <div className="col-span-4 row-span-2 flex items-center justify-center">
-                            <Building className="h-24 w-24 text-muted-foreground/20" />
+                    <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50">
+                        <Image src={photos[0] || DEMO_IMAGE} alt={hostel.name} fill className="object-cover" />
+                    </div>
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden">
+                            <Image src={photos[i] || DEMO_IMAGE} alt={`${hostel.name} ${i}`} fill className="object-cover" />
                         </div>
-                    )}
+                    ))}
                     <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Portfolio Mode</Button>
                 </div>
 

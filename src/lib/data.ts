@@ -1,20 +1,16 @@
 
 import type { Hostel, Mess, RelocationService } from './types';
-import placeholderImages from '@/app/lib/placeholder-images.json';
 
 /**
  * @fileOverview This file manages the local simulated dataset for the Nest Easy platform.
- * 
- * DATASOURCE STRATEGY:
- * 1. User-generated listings (Hostels, Bookings, Profiles) save to FIRESTORE.
- * 2. High-density marketplace data (500+ items) is generated here for instant 
- *    performance and a "crowded" realistic simulation.
+ * All images are set to "demo image" placeholders as requested.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
 const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Entry restricted to common area', 'Quiet Hours: 11 PM - 6 AM'];
 
 const DEMO_OWNER_ID = "demo-owner-id";
+const DEMO_IMAGE_URL = "https://placehold.co/600x400?text=demo+image";
 
 const areas = [
     { name: 'Dharampeth', hub: 'Near VNIT', priceBase: 9000 },
@@ -50,11 +46,12 @@ const generate500Hostels = (): Hostel[] => {
             price: area.priceBase + (Math.floor(Math.random() * 20) * 100),
             rating: 3.5 + (Math.random() * 1.5),
             gender: gender,
-            imageUrl: placeholderImages.hostel.src,
+            imageUrl: DEMO_IMAGE_URL,
+            photos: [DEMO_IMAGE_URL, DEMO_IMAGE_URL, DEMO_IMAGE_URL],
             isFavorited: Math.random() > 0.8,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
-            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}. Featuring 24/7 security and high-speed Wi-Fi.`,
+            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}.`,
             address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
             amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
             rules: genericRules,
@@ -80,7 +77,7 @@ const generate100Messes = (): Mess[] => {
             type: types[i % types.length],
             rating: 3.8 + (Math.random() * 1.2),
             distance: Number((Math.random() * 3).toFixed(1)),
-            imageUrl: placeholderImages.mess.src,
+            imageUrl: "https://placehold.co/600x600?text=demo+image",
             isFavorited: Math.random() > 0.9,
             price: 2500 + (Math.floor(Math.random() * 15) * 100),
             ownerUid: `owner-mess-${i}`
@@ -104,7 +101,7 @@ const generate100Services = (): RelocationService[] => {
             category: cat,
             rating: 4.0 + (Math.random() * 1.0),
             price: 500 + (Math.floor(Math.random() * 50) * 100),
-            imageUrl: placeholderImages.community.src,
+            imageUrl: "https://placehold.co/600x400?text=demo+image",
             area: area.name,
             ownerUid: `owner-service-${i}`
         });

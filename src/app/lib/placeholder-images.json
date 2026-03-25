@@ -1,38 +1,38 @@
 
 {
   "hostel": {
-    "src": "https://picsum.photos/seed/hostel/600/600",
+    "src": "https://placehold.co/600x600?text=demo+image",
     "width": 600,
     "height": 600,
-    "alt": "Student Hostel",
-    "hint": "student hostel"
+    "alt": "demo image",
+    "hint": "demo image"
   },
   "hostelRoom": {
-    "src": "https://picsum.photos/seed/room/600/400",
+    "src": "https://placehold.co/600x400?text=demo+image",
     "width": 600,
     "height": 400,
-    "alt": "Hostel Room",
-    "hint": "bedroom interior"
+    "alt": "demo image",
+    "hint": "demo image"
   },
   "mess": {
-    "src": "https://picsum.photos/seed/food/600/600",
+    "src": "https://placehold.co/600x600?text=demo+image",
     "width": 600,
     "height": 600,
-    "alt": "Indian Mess Meal",
-    "hint": "indian food"
+    "alt": "demo image",
+    "hint": "demo image"
   },
   "avatar": {
-    "src": "https://picsum.photos/seed/user/100/100",
+    "src": "https://placehold.co/100x100?text=demo+image",
     "width": 100,
     "height": 100,
-    "alt": "User Profile",
-    "hint": "student portrait"
+    "alt": "demo image",
+    "hint": "demo image"
   },
   "community": {
-    "src": "https://picsum.photos/seed/community/800/500",
+    "src": "https://placehold.co/800x500?text=demo+image",
     "width": 800,
     "height": 500,
-    "alt": "Student Community",
-    "hint": "students studying"
+    "alt": "demo image",
+    "hint": "demo image"
   }
 }
