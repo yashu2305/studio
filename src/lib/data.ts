@@ -1,4 +1,3 @@
-
 import type { Hostel, Mess, RelocationService } from './types';
 
 /**
