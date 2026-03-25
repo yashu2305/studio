@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
 import {
   Search,
@@ -11,7 +10,8 @@ import {
   Utensils,
   Loader2,
   MapPin,
-  Bird
+  Bird,
+  Soup
 } from "lucide-react"
 
 import {
@@ -38,7 +38,6 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { messes as localMesses } from "@/lib/data"
 import type { Mess } from "@/lib/types"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useRouter } from "next/navigation"
 import { useUser } from "@/firebase"
 import { useToast } from "@/hooks/use-toast"
@@ -120,15 +119,8 @@ function LocalMessCard({ mess }: { mess: Mess }) {
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
-      <CardHeader className="p-0 relative">
-        <Image
-          src={placeholderImages.mess.src}
-          alt={mess.name}
-          width={400}
-          height={250}
-          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
-          data-ai-hint={placeholderImages.mess.hint}
-        />
+      <CardHeader className="p-0 relative h-48 bg-muted flex items-center justify-center">
+        <Soup className="h-16 w-16 text-muted-foreground/20 group-hover:scale-110 transition-transform duration-500" />
         <Button
           size="icon"
           variant="secondary"
@@ -190,7 +182,6 @@ export default function MessSearchPage() {
         <header className="p-8 md:p-12 border-b bg-card shadow-sm">
             <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="flex flex-col gap-4">
-                    {/* Public branding for guests */}
                     {!user && (
                         <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-2">
                             <Bird className="h-6 w-6 stroke-[3px]" />

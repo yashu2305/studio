@@ -1,19 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { 
     Home, 
-    Utensils, 
-    Sparkles, 
     CreditCard, 
     Clock, 
     CheckCircle2, 
     Loader2, 
     CalendarDays, 
-    Info, 
-    Receipt,
-    ChevronRight,
     MapPin,
     QrCode,
     Building
@@ -29,15 +24,12 @@ import {
     DialogFooter,
     DialogClose
 } from "@/components/ui/dialog"
-import Image from "next/image"
 import { Separator } from "@/components/ui/separator"
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase"
 import { collection, query, where, doc } from "firebase/firestore"
 import { Booking, Hostel } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import Link from "next/link"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 
 function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelName: string, qrUrl?: string }) {
     return (
@@ -70,16 +62,12 @@ function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelNa
                     </div>
 
                     <div className="p-4 bg-muted/20 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-primary/10 gap-4 min-h-[250px]">
-                        {qrUrl ? (
-                            <div className="relative h-48 w-48 rounded-xl overflow-hidden shadow-md">
-                                <Image src={qrUrl} fill alt="Payment QR" className="object-contain bg-white" />
-                            </div>
-                        ) : (
-                            <div className="text-center space-y-2">
-                                <QrCode className="h-12 w-12 text-muted-foreground/30 mx-auto" />
-                                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Host QR code pending...</p>
-                            </div>
-                        )}
+                        <div className="text-center space-y-2">
+                            <QrCode className="h-16 w-16 text-primary/40 mx-auto" />
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                {qrUrl ? "Host QR available" : "Host QR pending..."}
+                            </p>
+                        </div>
                     </div>
                     <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Awaiting direct payment verification...</p>
                 </div>
@@ -99,18 +87,17 @@ function BookingTracker({ booking }: { booking: Booking }) {
     }, [db, booking.hostelId]);
 
     const { data: hostel, isLoading: hostelLoading } = useDoc<Hostel>(docRef);
-    const imageUrl = hostel?.imageUrl || hostel?.photos?.[0] || placeholderImages.hostel.src;
     const isAccepted = booking.status === 'confirmed';
 
     return (
         <div className="p-8 border-2 border-primary/5 rounded-[2rem] bg-muted/5 space-y-8 relative overflow-hidden group hover:border-primary/10 transition-all mb-8">
             <div className="flex flex-col md:flex-row justify-between items-start gap-6">
                 <div className="flex gap-6 items-center">
-                    <div className="relative h-20 w-20 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-muted">
+                    <div className="relative h-20 w-20 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-muted flex items-center justify-center">
                         {hostelLoading ? (
-                            <div className="flex items-center justify-center h-full"><Loader2 className="h-4 w-4 animate-spin opacity-20" /></div>
+                            <Loader2 className="h-4 w-4 animate-spin opacity-20" />
                         ) : (
-                            <Image src={imageUrl} alt={booking.hostelName || "Hostel"} fill className="object-cover" />
+                            <Building className="h-10 w-10 text-muted-foreground/20" />
                         )}
                     </div>
                     <div>

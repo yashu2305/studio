@@ -1,11 +1,9 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Bird, Loader2 } from "lucide-react"
+import { Bird, Loader2, Sparkles, Rocket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
@@ -25,18 +23,13 @@ export default function FinishUpPage() {
     try {
       const photoUrlsStr = sessionStorage.getItem('pending_listing_photos')
       const photoUrls = photoUrlsStr ? JSON.parse(photoUrlsStr) : []
-      
       const title = sessionStorage.getItem('pending_listing_title') || "New Student Nest"
-      
       const highlightsStr = sessionStorage.getItem('pending_listing_highlights')
       const highlights = highlightsStr ? JSON.parse(highlightsStr) : []
-      
       const capacityStr = sessionStorage.getItem('pending_listing_capacity')
       const capacity = capacityStr ? JSON.parse(capacityStr) : { totalStudents: 4, individualBeds: 4, studentRooms: 2 }
-
       const addressStr = sessionStorage.getItem('pending_listing_address')
       const address = addressStr ? JSON.parse(addressStr) : { locality: "Dharampeth", city: "Nagpur", street: "", state: "Maharashtra" }
-
       const qrUrl = sessionStorage.getItem('pending_listing_qr') || ""
 
       const generatedDescription = highlights.length > 0 
@@ -52,7 +45,7 @@ export default function FinishUpPage() {
         price: 8500,
         rating: 5.0,
         gender: "Any",
-        imageUrl: photoUrls[0] || "",
+        imageUrl: "",
         photos: photoUrls,
         isFavorited: false,
         safetyScore: 9.0,
@@ -67,13 +60,7 @@ export default function FinishUpPage() {
 
       await addDoc(collection(db, "hostels"), hostelData)
       
-      // Clear session storage
-      sessionStorage.removeItem('pending_listing_photos')
-      sessionStorage.removeItem('pending_listing_title')
-      sessionStorage.removeItem('pending_listing_highlights')
-      sessionStorage.removeItem('pending_listing_capacity')
-      sessionStorage.removeItem('pending_listing_address')
-      sessionStorage.removeItem('pending_listing_qr')
+      sessionStorage.clear()
       
       toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
       router.push("/dashboard/owner")
@@ -87,7 +74,6 @@ export default function FinishUpPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
-      {/* Fixed Top Header */}
       <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -104,11 +90,9 @@ export default function FinishUpPage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow flex items-center justify-center pt-24 pb-32 px-6 lg:px-12">
         <div className="container max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           
-          {/* Left Column: Content */}
           <div className="space-y-6">
             <span className="text-base font-bold text-foreground">Step 3</span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
@@ -119,22 +103,19 @@ export default function FinishUpPage() {
             </p>
           </div>
 
-          {/* Right Column: Isometric Illustration */}
-          <div className="relative aspect-video lg:aspect-square w-full">
-            <Image 
-              src="https://placehold.co/800x800/f8fafc/cbd5e1?text=Final+Review" 
-              alt="Isometric Checkout" 
-              fill 
-              className="object-contain"
-              data-ai-hint="white background"
-            />
+          <div className="relative aspect-square w-full bg-primary/5 rounded-[3rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-6 overflow-hidden">
+            <div className="p-8 bg-white rounded-[2rem] shadow-2xl animate-float">
+                <Rocket className="h-20 w-20 text-primary" />
+            </div>
+            <div className="flex gap-2">
+                <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+                <span className="text-sm font-black uppercase tracking-widest text-primary">Ready for launch</span>
+            </div>
           </div>
         </div>
       </main>
 
-      {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t">
-        {/* Progress Bar Segments - Step 3 */}
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />

@@ -1,11 +1,9 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Bird, QrCode, Plus, Loader2, X } from "lucide-react"
+import { Bird, QrCode, Plus, Loader2, X, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUser, useStorage } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
@@ -13,7 +11,6 @@ import { useToast } from "@/hooks/use-toast"
 
 export default function PaymentSetupPage() {
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
-  const [preview, setPreview] = React.useState<string | null>(null)
   const [isUploading, setIsUploading] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { user } = useUser()
@@ -25,14 +22,7 @@ export default function PaymentSetupPage() {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
       setSelectedFile(file)
-      setPreview(URL.createObjectURL(file))
     }
-  }
-
-  const removePhoto = () => {
-    if (preview) URL.revokeObjectURL(preview)
-    setSelectedFile(null)
-    setPreview(null)
   }
 
   const handleNext = async () => {
@@ -42,8 +32,7 @@ export default function PaymentSetupPage() {
     }
 
     if (!user || !storage) {
-        // Fallback for demo
-        sessionStorage.setItem('pending_listing_qr', 'https://placehold.co/250x250?text=Payment+QR')
+        sessionStorage.setItem('pending_listing_qr', 'demo-qr-url')
         router.push("/become-a-host/finish-up")
         return
     }
@@ -99,12 +88,16 @@ export default function PaymentSetupPage() {
             onChange={handleFileChange}
           />
 
-          {preview ? (
-            <div className="relative aspect-square max-w-[300px] mx-auto rounded-2xl overflow-hidden border-4 border-muted group shadow-xl">
-              <Image src={preview} alt="QR Preview" fill className="object-cover" />
+          {selectedFile ? (
+            <div className="relative aspect-square max-w-[300px] mx-auto rounded-[3rem] bg-primary/5 flex flex-col items-center justify-center gap-4 border-2 border-primary shadow-xl animate-in zoom-in-95 duration-300">
+              <Check className="h-16 w-16 text-primary" />
+              <div className="text-center">
+                <p className="font-black text-sm uppercase tracking-widest text-primary">File Selected</p>
+                <p className="text-xs text-muted-foreground mt-1 truncate max-w-[200px]">{selectedFile.name}</p>
+              </div>
               <button 
-                onClick={removePhoto}
-                className="absolute top-4 right-4 p-2 bg-white/90 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => setSelectedFile(null)}
+                className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border"
               >
                 <X className="h-5 w-5 text-foreground" />
               </button>

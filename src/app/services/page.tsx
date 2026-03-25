@@ -1,16 +1,13 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
 import {
   Search,
   Star,
-  Shield,
   Loader2,
   MapPin,
   Briefcase,
-  Zap,
   Truck,
   WashingMachine,
   Sparkles,
@@ -32,18 +29,17 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { services as localServices } from "@/lib/data"
 import type { RelocationService } from "@/lib/types"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser } from "@/firebase"
 import { useToast } from "@/hooks/use-toast"
 
 const CategoryIcon = ({ category }: { category: RelocationService['category'] }) => {
     switch (category) {
-        case 'Laundry': return <WashingMachine className="h-4 w-4" />;
-        case 'Packers & Movers': return <Truck className="h-4 w-4" />;
-        case 'Cleaning': return <Sparkles className="h-4 w-4" />;
-        case 'Maintenance': return <Wrench className="h-4 w-4" />;
-        case 'Furniture': return <Armchair className="h-4 w-4" />;
-        default: return <Briefcase className="h-4 w-4" />;
+        case 'Laundry': return <WashingMachine className="h-8 w-8" />;
+        case 'Packers & Movers': return <Truck className="h-8 w-8" />;
+        case 'Cleaning': return <Sparkles className="h-8 w-8" />;
+        case 'Maintenance': return <Wrench className="h-8 w-8" />;
+        case 'Furniture': return <Armchair className="h-8 w-8" />;
+        default: return <Briefcase className="h-8 w-8" />;
     }
 };
 
@@ -61,14 +57,10 @@ function ServiceCard({ service }: { service: RelocationService }) {
 
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
-      <CardHeader className="p-0 relative">
-        <Image
-          src={placeholderImages.community.src}
-          alt={service.name}
-          width={400}
-          height={250}
-          className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
-        />
+      <CardHeader className="p-0 relative h-40 bg-muted flex items-center justify-center">
+        <div className="text-muted-foreground/20 group-hover:scale-110 transition-transform duration-500">
+            <CategoryIcon category={service.category} />
+        </div>
         <Badge className="absolute top-3 left-3 bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
             {service.category}
         </Badge>
@@ -87,7 +79,7 @@ function ServiceCard({ service }: { service: RelocationService }) {
         
         <div className="flex items-center justify-between text-sm text-muted-foreground bg-muted/20 p-3 rounded-xl border border-primary/5">
           <div className="flex items-center gap-2">
-            <CategoryIcon category={service.category} />
+            <Briefcase className="h-4 w-4 text-primary" />
             <span className="text-[10px] font-bold uppercase tracking-widest">Starting Price</span>
           </div>
           <span className="font-black text-primary text-base tracking-tighter">₹{service.price.toLocaleString()}</span>
@@ -125,7 +117,6 @@ export default function ServicesSearchPage() {
         <header className="p-8 md:p-12 border-b bg-card shadow-sm">
             <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="flex flex-col gap-4">
-                    {/* Public branding for guests */}
                     {!user && (
                         <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-2">
                             <Bird className="h-6 w-6 stroke-[3px]" />

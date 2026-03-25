@@ -1,24 +1,21 @@
-
 "use client"
 
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
-import Image from "next/image"
 import { 
   Star, 
   Share, 
   Heart, 
   Wifi, 
   Shield, 
-  Zap, 
   Coffee, 
   ShieldCheck, 
   Building, 
   ArrowLeft,
   MessageCircle,
   Loader2,
-  Calendar,
-  User
+  Zap,
+  Layout
 } from "lucide-react"
 import { 
   Card, 
@@ -44,7 +41,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
@@ -189,10 +185,8 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
-    // Check local data first
     const localHostel = localHostels.find(h => String(h.id) === String(id));
     
-    // If not found locally, check Firestore
     const docRef = useMemoFirebase(() => {
         if (!db || localHostel || !id) return null;
         return doc(db, "hostels", String(id));
@@ -222,8 +216,6 @@ export default function HostelPage() {
         );
     }
 
-    const coverImage = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
-
     return (
         <div className="min-h-screen bg-white pb-20">
             <header className="sticky top-0 z-50 w-full bg-white border-b h-20 flex items-center px-6 lg:px-20 justify-between">
@@ -250,20 +242,16 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md">
-                    <div className="col-span-2 row-span-2 relative bg-muted border border-border/50">
-                        <Image src={coverImage} alt="Cover" fill className="object-cover" />
+                <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md bg-muted">
+                    <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50 flex items-center justify-center">
+                        <Building className="h-24 w-24 text-muted-foreground/20" />
                     </div>
                     {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="relative bg-muted/50 border border-border/50 overflow-hidden">
-                             {hostel.photos && hostel.photos[i] ? (
-                                <Image src={hostel.photos[i]} alt={`Photo ${i}`} fill className="object-cover" />
-                             ) : (
-                                <div className="absolute inset-0 flex items-center justify-center text-muted-foreground/20"><Building className="h-6 w-6" /></div>
-                             )}
+                        <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden flex items-center justify-center">
+                             <Layout className="h-8 w-8 text-muted-foreground/10" />
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Show all photos</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Portfolio Mode</Button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">

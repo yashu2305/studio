@@ -2,15 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { Bird } from "lucide-react"
+import { Bird, Home, Utensils, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 
 export default function BecomeAHostPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
-      {/* Fixed Top Header */}
       <header className="h-20 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -22,20 +19,16 @@ export default function BecomeAHostPage() {
         </Link>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow flex items-center justify-center pt-20 pb-24 px-6 lg:px-12">
         <div className="container max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           
-          {/* Left Column: Heading */}
           <div className="space-y-6">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
               It’s easy to host students on Nest Easy
             </h1>
           </div>
 
-          {/* Right Column: Steps */}
           <div className="space-y-8">
-            {/* Step 1 */}
             <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">1</span>
@@ -46,12 +39,11 @@ export default function BecomeAHostPage() {
                   </p>
                 </div>
               </div>
-              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
-                <Image src={placeholderImages.hostel.src} alt="Step 1" fill className="object-cover" />
+              <div className="relative h-16 w-16 rounded-xl bg-muted flex items-center justify-center shrink-0 shadow-sm border border-border/50">
+                <Home className="h-8 w-8 text-muted-foreground/30" />
               </div>
             </div>
 
-            {/* Step 2 */}
             <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">2</span>
@@ -62,12 +54,11 @@ export default function BecomeAHostPage() {
                   </p>
                 </div>
               </div>
-              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
-                <Image src={placeholderImages.hostelRoom.src} alt="Step 2" fill className="object-cover" />
+              <div className="relative h-16 w-16 rounded-xl bg-muted flex items-center justify-center shrink-0 shadow-sm border border-border/50">
+                <Utensils className="h-8 w-8 text-muted-foreground/30" />
               </div>
             </div>
 
-            {/* Step 3 */}
             <div className="flex items-center justify-between group cursor-pointer py-6 border-b border-border hover:bg-muted/10 transition-colors">
               <div className="flex gap-6 max-w-sm">
                 <span className="text-xl font-black text-foreground/20">3</span>
@@ -78,15 +69,14 @@ export default function BecomeAHostPage() {
                   </p>
                 </div>
               </div>
-              <div className="relative h-16 w-16 rounded-xl bg-muted overflow-hidden shrink-0 shadow-sm border border-border/50">
-                <Image src={placeholderImages.avatar.src} alt="Step 3" fill className="object-cover" />
+              <div className="relative h-16 w-16 rounded-xl bg-muted flex items-center justify-center shrink-0 shadow-sm border border-border/50">
+                <ShieldCheck className="h-8 w-8 text-muted-foreground/30" />
               </div>
             </div>
           </div>
         </div>
       </main>
 
-      {/* Fixed Bottom Footer */}
       <footer className="h-24 fixed bottom-0 w-full bg-white border-t border-border flex items-center px-6 lg:px-12 z-50">
         <div className="container max-w-[1120px] mx-auto flex items-center justify-end">
           <Link href="/become-a-host/about-your-place">

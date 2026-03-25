@@ -1,9 +1,7 @@
-
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
-import { Heart, Star, Shield, MapPin, BedDouble, Users, Utensils, Vegan, Drumstick, MessageCircle } from "lucide-react"
+import { Heart, Star, Shield, MapPin, BedDouble, Utensils, Vegan, Drumstick, Building, Soup } from "lucide-react"
 
 import {
   Card,
@@ -15,11 +13,9 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
 import { hostels, messes } from "@/lib/data"
 import type { Hostel, Mess } from "@/lib/types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 
 function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: number }) {
   return (
@@ -36,24 +32,17 @@ function StarRating({ rating, totalStars = 5 }: { rating: number; totalStars?: n
   )
 }
 
-function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (id: number) => void }) {
+function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (id: string | number) => void }) {
   return (
-    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
-      <CardHeader className="p-0 relative">
-        <Image
-          src={placeholderImages.hostel.src}
-          alt={hostel.name}
-          width={placeholderImages.hostel.width}
-          height={placeholderImages.hostel.height}
-          className="w-full h-48 object-cover"
-          data-ai-hint="white background"
-        />
+    <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl group">
+      <CardHeader className="p-0 relative h-48 bg-muted flex items-center justify-center">
+        <Building className="h-16 w-16 text-muted-foreground/20 group-hover:scale-110 transition-transform duration-500" />
         <Button
           size="icon"
           variant="secondary"
           className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm"
           aria-label="Remove from favorites"
-          onClick={() => onRemove(hostel.id)}
+          onClick={() => onRemove(hostel.id!)}
         >
           <Heart className="w-4 h-4 text-red-500 fill-red-500" />
         </Button>
@@ -84,7 +73,7 @@ function FavoriteHostelCard({ hostel, onRemove }: { hostel: Hostel; onRemove: (i
   )
 }
 
-function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: number) => void }) {
+function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: string | number) => void }) {
     const MessTypeIcon = ({ type }: { type: Mess["type"] }) => {
         switch (type) {
             case "Veg": return <Vegan className="w-4 h-4 text-green-600" />;
@@ -94,16 +83,9 @@ function FavoriteMessCard({ mess, onRemove }: { mess: Mess; onRemove: (id: numbe
         }
     };
     return (
-        <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl">
-            <CardHeader className="p-0 relative">
-                <Image 
-                    src={placeholderImages.mess.src} 
-                    alt={mess.name} 
-                    width={placeholderImages.mess.width} 
-                    height={placeholderImages.mess.height} 
-                    className="w-full h-48 object-cover" 
-                    data-ai-hint="white background"
-                />
+        <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl group">
+            <CardHeader className="p-0 relative h-48 bg-muted flex items-center justify-center">
+                <Soup className="h-16 w-16 text-muted-foreground/20 group-hover:scale-110 transition-transform duration-500" />
                 <Button size="icon" variant="secondary" className="absolute top-3 right-3 rounded-full h-8 w-8 bg-white/80 backdrop-blur-sm" onClick={() => onRemove(mess.id)}>
                     <Heart className="w-4 h-4 text-red-500 fill-red-500" />
                 </Button>
@@ -131,11 +113,11 @@ export default function FavoritesPage() {
   const [favoriteHostels, setFavoriteHostels] = React.useState(hostels.filter(h => h.isFavorited));
   const [favoriteMesses, setFavoriteMesses] = React.useState(messes.filter(m => m.isFavorited));
 
-  const handleRemoveHostel = (id: number) => {
+  const handleRemoveHostel = (id: string | number) => {
     setFavoriteHostels(prev => prev.filter(h => h.id !== id));
   }
 
-  const handleRemoveMess = (id: number) => {
+  const handleRemoveMess = (id: string | number) => {
     setFavoriteMesses(prev => prev.filter(m => m.id !== id));
   }
 
@@ -159,7 +141,7 @@ export default function FavoritesPage() {
           <TabsContent value="hostels">
             {favoriteHostels.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {favoriteHostels.map(hostel => <FavoriteHostelCard key={hostel.id} hostel={hostel} onRemove={handleRemoveHostel} />)}
+                {favoriteHostels.map(hostel => <FavoriteHostelCard key={String(hostel.id)} hostel={hostel} onRemove={handleRemoveHostel} />)}
               </div>
             ) : (
               <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
@@ -174,7 +156,7 @@ export default function FavoritesPage() {
           <TabsContent value="messes">
              {favoriteMesses.length > 0 ? (
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {favoriteMesses.map(mess => <FavoriteMessCard key={mess.id} mess={mess} onRemove={handleRemoveMess} />)}
+                {favoriteMesses.map(mess => <FavoriteMessCard key={String(mess.id)} mess={mess} onRemove={handleRemoveMess} />)}
               </div>
             ) : (
                 <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">

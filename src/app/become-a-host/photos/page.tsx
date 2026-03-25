@@ -2,11 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X } from "lucide-react"
+import { Bird, Camera, Plus, Loader2, X, FileImage } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useUser, useStorage, useFirestore } from "@/firebase"
+import { useUser, useStorage } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { useToast } from "@/hooks/use-toast"
 
@@ -41,8 +40,7 @@ export default function PhotosPage() {
 
   const handleNext = async () => {
     if (!user || !storage) {
-        // Fallback for demo if firebase isn't fully configured
-        sessionStorage.setItem('pending_listing_photos', JSON.stringify(['https://placehold.co/600x400?text=Demo+Hostel']))
+        sessionStorage.setItem('pending_listing_photos', JSON.stringify([]))
         router.push("/become-a-host/title")
         return
     }
@@ -112,9 +110,9 @@ export default function PhotosPage() {
 
           {previews.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
-              {previews.map((src, i) => (
-                <div key={i} className="relative aspect-video rounded-xl overflow-hidden group">
-                  <Image src={src} alt="Preview" fill className="object-cover" />
+              {previews.map((_, i) => (
+                <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-muted flex items-center justify-center group">
+                  <FileImage className="h-10 w-10 text-muted-foreground/30" />
                   <button 
                     onClick={() => removePhoto(i)}
                     className="absolute top-2 right-2 p-1.5 bg-white/90 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
@@ -143,7 +141,7 @@ export default function PhotosPage() {
                   </div>
               </div>
               <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground">
-                  Add photos
+                  Upload photos
               </Button>
             </div>
           )}

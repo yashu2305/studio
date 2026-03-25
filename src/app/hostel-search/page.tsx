@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { 
   Search, 
@@ -9,12 +8,11 @@ import {
   MapPin, 
   Sparkles, 
   Heart,
-  Loader2,
   Filter,
-  Bird
+  Bird,
+  Building
 } from "lucide-react"
 import { 
-  Card, 
   CardContent, 
   CardDescription, 
   CardTitle 
@@ -24,28 +22,16 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
 import { collection, query } from "firebase/firestore"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
-  const imageUrl = (hostel.imageUrl && hostel.imageUrl.length > 0) 
-    ? hostel.imageUrl 
-    : (hostel.photos && hostel.photos.length > 0) 
-        ? hostel.photos[0] 
-        : placeholderImages.hostel.src;
-  
   const displayId = hostel.id || hostel.name;
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
-        <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted">
-            <Image 
-                src={imageUrl} 
-                alt={hostel.name} 
-                fill 
-                className="object-cover group-hover:scale-105 transition-transform duration-700" 
-            />
+        <div className="relative aspect-square rounded-2xl overflow-hidden mb-3 bg-muted flex items-center justify-center">
+            <Building className="h-16 w-16 text-muted-foreground/20 group-hover:scale-105 transition-transform duration-700" />
             <div className="absolute top-3 left-3">
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
                     Guest favourite
@@ -106,7 +92,6 @@ export default function HostelSearchPage() {
         <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
             <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
                 <div className="flex flex-col gap-4">
-                    {/* Public branding for guests */}
                     {!user && (
                         <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-4">
                             <Bird className="h-6 w-6 stroke-[3px]" />

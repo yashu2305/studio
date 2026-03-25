@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { 
@@ -16,7 +15,7 @@ import {
   Home as HomeIcon,
   Utensils,
   Briefcase,
-  Loader2
+  Building
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -28,11 +27,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { hostels as localHostels, messes as localMesses, services as localServices } from "@/lib/data"
-import placeholderImages from "@/app/lib/placeholder-images.json"
+import { hostels as localHostels } from "@/lib/data"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, limit } from "firebase/firestore"
-import { Hostel, Mess, RelocationService } from "@/lib/types"
+import { Hostel } from "@/lib/types"
 
 const categories = [
   { icon: HomeIcon, label: "Hostel", href: "/hostel-search" },
@@ -161,12 +159,11 @@ export default function WelcomePage() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
             {displayHostels.map((hostel) => {
-                const imageUrl = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
                 const displayId = hostel.id || hostel.name;
                 return (
                     <Link key={String(displayId)} href={`/hostels/${displayId}`} className="group cursor-pointer">
-                        <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none">
-                            <Image src={imageUrl} alt={hostel.name} fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                        <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-muted border-none shadow-none flex items-center justify-center">
+                            <Building className="h-12 w-12 text-muted-foreground/20 group-hover:scale-110 transition-transform duration-700" />
                             <div className="absolute top-3 left-3">
                                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">Guest favourite</Badge>
                             </div>

@@ -1,9 +1,7 @@
-
 "use client"
 
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
-import Image from "next/image"
 import Link from "next/link"
 import { 
   ChevronLeft, 
@@ -13,7 +11,6 @@ import {
   Loader2,
   Calendar,
   Utensils,
-  MapPin,
   Gem
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -21,7 +18,6 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { messes as localMesses } from "@/lib/data"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
@@ -154,8 +150,8 @@ export default function SubscribeMessPage() {
                         <Card className="sticky top-32 shadow-2xl border-border rounded-3xl overflow-hidden bg-card border-t-0">
                             <CardContent className="p-0">
                                 <div className="p-6 flex gap-4 bg-muted/5">
-                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-                                        <Image src={placeholderImages.mess.src} alt="Mess" fill className="object-cover" />
+                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex items-center justify-center flex-shrink-0">
+                                        <Utensils className="h-10 w-10 text-muted-foreground/20" />
                                     </div>
                                     <div className="space-y-1">
                                         <h3 className="font-black text-sm tracking-tight">{mess.name}</h3>

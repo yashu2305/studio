@@ -1,27 +1,23 @@
-
 "use client"
 
 import * as React from "react"
 import { useParams, useRouter } from "next/navigation"
-import Image from "next/image"
 import Link from "next/link"
 import { 
   ChevronLeft, 
   Star, 
-  Shield, 
   Info, 
   Send,
   Gem,
   Loader2,
-  Clock
+  Clock,
+  Building
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { hostels as localHostels } from "@/lib/data"
-import placeholderImages from "@/app/lib/placeholder-images.json"
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
@@ -38,10 +34,8 @@ export default function RequestToBookPage() {
     const [message, setMessage] = React.useState("");
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-    // Check local data first
     const localHostel = localHostels.find(h => String(h.id) === String(id));
     
-    // If not found locally, check Firestore
     const docRef = useMemoFirebase(() => {
         if (!db || localHostel || !id) return null;
         return doc(db, "hostels", String(id));
@@ -95,11 +89,8 @@ export default function RequestToBookPage() {
             .finally(() => setIsSubmitting(false));
     }
 
-    const coverImage = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholderImages.hostel.src;
-
     return (
         <div className="min-h-screen bg-white pb-20">
-            {/* Minimal Header */}
             <header className="h-20 border-b flex items-center px-6 lg:px-20 bg-white sticky top-0 z-50">
                 <Link href={`/hostels/${id}`} className="flex items-center gap-2 text-foreground hover:bg-muted p-2 rounded-full transition-colors">
                     <ChevronLeft className="h-5 w-5" />
@@ -110,10 +101,8 @@ export default function RequestToBookPage() {
             <main className="container mx-auto px-6 lg:px-20 py-12 max-w-[1120px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
                     
-                    {/* Left Column: Form Details */}
                     <div className="lg:col-span-7 space-y-12">
                         
-                        {/* Request Summary */}
                         <section className="space-y-6">
                             <div className="space-y-2">
                                 <h2 className="text-2xl font-black text-foreground">Your relocation request</h2>
@@ -133,7 +122,6 @@ export default function RequestToBookPage() {
                             </div>
                         </section>
 
-                        {/* Message Section */}
                         <section className="space-y-6">
                             <div className="space-y-2">
                                 <h2 className="text-xl font-black text-foreground">Message the host</h2>
@@ -154,7 +142,6 @@ export default function RequestToBookPage() {
 
                         <Separator />
 
-                        {/* Process Info */}
                         <section className="space-y-6">
                             <div className="p-6 bg-muted/20 rounded-3xl space-y-4">
                                 <div className="flex items-center gap-3">
@@ -181,13 +168,12 @@ export default function RequestToBookPage() {
                         </section>
                     </div>
 
-                    {/* Right Column: Price Summary Sidebar */}
                     <div className="lg:col-span-5">
                         <Card className="sticky top-32 shadow-2xl border-border rounded-3xl overflow-hidden bg-card border-t-0">
                             <CardContent className="p-0">
                                 <div className="p-6 flex gap-4 bg-muted/5">
-                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-                                        <Image src={coverImage} alt="Hostel" fill className="object-cover" />
+                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex items-center justify-center flex-shrink-0">
+                                        <Building className="h-10 w-10 text-muted-foreground/20" />
                                     </div>
                                     <div className="space-y-1">
                                         <h3 className="font-black text-sm tracking-tight">{hostel.name}</h3>

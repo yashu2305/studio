@@ -2,14 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { Bird } from "lucide-react"
+import { Bird, Layout } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export default function AboutYourPlacePage() {
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
-      {/* Fixed Top Header */}
       <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -26,11 +24,9 @@ export default function AboutYourPlacePage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow flex items-center justify-center pt-24 pb-32 px-6 lg:px-12">
         <div className="container max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           
-          {/* Left Column: Content */}
           <div className="space-y-6">
             <span className="text-base font-bold text-foreground">Step 1</span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
@@ -41,22 +37,18 @@ export default function AboutYourPlacePage() {
             </p>
           </div>
 
-          {/* Right Column: Isometric Illustration */}
-          <div className="relative aspect-video lg:aspect-square w-full">
-            <Image 
-              src="https://placehold.co/800x800/f8fafc/cbd5e1?text=Student+Hostel+Plan" 
-              alt="Isometric Hostel Room" 
-              fill 
-              className="object-contain"
-              data-ai-hint="isometric room"
-            />
+          <div className="relative aspect-square w-full bg-muted/30 rounded-[3rem] border-2 border-dashed border-primary/10 flex items-center justify-center overflow-hidden">
+            <div className="absolute inset-0 opacity-10 flex flex-wrap gap-4 p-8 pointer-events-none">
+                {Array.from({ length: 16 }).map((_, i) => (
+                    <div key={i} className="h-20 w-20 border border-primary rounded-xl" />
+                ))}
+            </div>
+            <Layout className="h-32 w-32 text-primary opacity-20" />
           </div>
         </div>
       </main>
 
-      {/* Fixed Bottom Footer with Progress Navigation */}
       <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50">
-        {/* Progress Bar Segments */}
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-muted rounded-full h-full" />
