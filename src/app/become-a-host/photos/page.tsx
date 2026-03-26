@@ -3,23 +3,15 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, X, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
+import { Bird, Camera, Plus, X, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
-import { cn } from "@/lib/utils"
-import { Progress } from "@/components/ui/progress"
-import { useStorage } from "@/firebase"
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
+import placeholders from "@/app/lib/placeholder-images.json"
 
 interface PhotoItem {
   id: string;
   localUrl: string;
-  remoteUrl: string;
-  isUploading: boolean;
-  progress: number;
-  statusText: string;
-  error?: string;
 }
 
 export default function PhotosPage() {
@@ -27,73 +19,18 @@ export default function PhotosPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
-  const storage = useStorage()
 
-  const uploadToFirebase = (file: File, id: string): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      if (!storage) {
-        reject(new Error("Storage not initialized"))
-        return
-      }
-
-      const storageRef = ref(storage, `hostels/${Date.now()}_${file.name}`)
-      const uploadTask = uploadBytesResumable(storageRef, file)
-
-      uploadTask.on(
-        "state_changed",
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
-          setPhotos(prev => prev.map(p => 
-            p.id === id ? { ...p, progress, statusText: `Syncing ${Math.round(progress)}%` } : p
-          ))
-        },
-        (error) => {
-          reject(error)
-        },
-        () => {
-          getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-            resolve(downloadURL)
-          })
-        }
-      )
-    })
-  }
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
 
     const files = Array.from(e.target.files)
     const newItems = files.map(f => ({
       id: Math.random().toString(36).substr(2, 9),
       localUrl: URL.createObjectURL(f),
-      remoteUrl: "",
-      isUploading: true,
-      progress: 0,
-      statusText: "Initializing..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const targetId = newItems[i].id;
-      
-      try {
-        const remoteUrl = await uploadToFirebase(file, targetId);
-        
-        setPhotos(prev => prev.map(p => 
-          p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
-        ));
-      } catch (err: any) {
-        console.error("Upload Error:", err);
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
-        toast({ 
-          variant: "destructive", 
-          title: "Upload Failed", 
-          description: "Could not sync image to storage." 
-        });
-      }
-    }
+    toast({ title: "Preview added", description: "Photos added to preview. No storage storage is active." })
   }
 
   const removePhoto = (id: string) => {
@@ -101,12 +38,8 @@ export default function PhotosPage() {
   }
 
   const handleNext = () => {
-    const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
-    if (uploadedUrls.length === 0) {
-      toast({ title: "Visuals required", description: "Please upload at least one property photo." })
-      return
-    }
-    sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
+    // We don't store real URLs anymore, so we just proceed
+    sessionStorage.setItem('pending_listing_photos_simulated', 'true')
     router.push("/become-a-host/title")
   }
 
@@ -129,10 +62,10 @@ export default function PhotosPage() {
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
-              Add visuals of your nest
+              Preview your visuals
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Secure Storage Sync Active. Images stored in Firebase.
+              Image storage is disabled. Placeholders will be used for the live listing.
             </p>
           </div>
 
@@ -142,31 +75,11 @@ export default function PhotosPage() {
             <div className="grid grid-cols-2 gap-6">
               {photos.map((photo) => (
                 <div key={photo.id} className="relative aspect-video rounded-[2rem] overflow-hidden bg-muted group border-2 shadow-md">
-                  <Image src={photo.localUrl} alt="Preview" fill className={cn("object-cover transition-all duration-500", photo.isUploading ? "opacity-40 grayscale blur-[2px]" : "opacity-100")} />
+                  <Image src={photo.localUrl} alt="Preview" fill className="object-cover" />
                   
-                  {photo.isUploading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary/10 p-6 text-center">
-                        <div className="w-full space-y-3">
-                            <Progress value={photo.progress} className="h-2 bg-primary/20" />
-                            <p className="text-[10px] font-black text-primary uppercase tracking-widest animate-pulse">
-                                {photo.statusText}
-                            </p>
-                        </div>
-                    </div>
-                  )}
-
-                  {photo.error && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-destructive/10 text-destructive backdrop-blur-sm">
-                        <AlertCircle className="h-8 w-8 mb-2" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">{photo.error}</span>
-                    </div>
-                  )}
-
-                  {!photo.isUploading && !photo.error && (
-                    <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5 animate-in zoom-in-50">
-                        <CheckCircle2 className="h-5 w-5 text-green-600" />
-                    </div>
-                  )}
+                  <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5">
+                      <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  </div>
 
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <button onClick={() => removePhoto(photo.id)} className="p-3 bg-white rounded-full shadow-2xl hover:scale-110 transition-transform active:scale-90">
@@ -193,8 +106,8 @@ export default function PhotosPage() {
                   </div>
               </div>
               <div className="text-center space-y-2">
-                <p className="font-black text-xl text-primary tracking-tight">Sync real photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Direct storage pipeline active</p>
+                <p className="font-black text-xl text-primary tracking-tight">Select property photos</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Visual preview only (No cloud storage)</p>
               </div>
             </div>
           )}
@@ -213,8 +126,8 @@ export default function PhotosPage() {
             <Link href="/become-a-host/amenities" className="text-sm font-black underline hover:bg-muted px-6 py-2 rounded-xl transition-colors text-foreground uppercase tracking-widest">
               Back
             </Link>
-            <Button disabled={photos.length === 0 || photos.some(p => p.isUploading)} onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
-              {photos.some(p => p.isUploading) ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next Step"}
+            <Button onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
+              Next Step
             </Button>
           </div>
         </div>

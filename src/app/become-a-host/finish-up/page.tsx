@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { useUser, useFirestore } from "@/firebase"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
+import placeholders from "@/app/lib/placeholder-images.json"
 
 export default function FinishUpPage() {
   const [isSaving, setIsSaving] = React.useState(false)
@@ -21,8 +22,6 @@ export default function FinishUpPage() {
 
     setIsSaving(true)
     try {
-      const photoUrlsStr = sessionStorage.getItem('pending_listing_photos')
-      const photoUrls = photoUrlsStr ? JSON.parse(photoUrlsStr) : []
       const title = sessionStorage.getItem('pending_listing_title') || "New Student Nest"
       const highlightsStr = sessionStorage.getItem('pending_listing_highlights')
       const highlights = highlightsStr ? JSON.parse(highlightsStr) : []
@@ -30,12 +29,12 @@ export default function FinishUpPage() {
       const capacity = capacityStr ? JSON.parse(capacityStr) : { totalStudents: 4, individualBeds: 4, studentRooms: 2 }
       const addressStr = sessionStorage.getItem('pending_listing_address')
       const address = addressStr ? JSON.parse(addressStr) : { locality: "Dharampeth", city: "Nagpur", street: "", state: "Maharashtra" }
-      const qrUrl = sessionStorage.getItem('pending_listing_qr') || ""
 
       const generatedDescription = highlights.length > 0 
         ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
         : "Welcome to your new student home. This property offers all the essentials for a successful academic journey."
 
+      // Storage is disabled, so we strictly use placeholders
       const hostelData = {
         name: title,
         ownerUid: user.uid,
@@ -45,8 +44,8 @@ export default function FinishUpPage() {
         price: 8500,
         rating: 5.0,
         gender: "Any",
-        imageUrl: photoUrls[0] || "", // Main image is the first uploaded photo
-        photos: photoUrls,
+        imageUrl: placeholders.hostel.src,
+        photos: [placeholders.hostel.src],
         isFavorited: false,
         safetyScore: 9.0,
         type: "Hostel",
@@ -54,7 +53,7 @@ export default function FinishUpPage() {
         totalCapacity: capacity.totalStudents,
         individualBeds: capacity.individualBeds,
         studentRooms: capacity.studentRooms,
-        paymentQrUrl: qrUrl,
+        paymentQrUrl: "",
         createdAt: serverTimestamp(),
       }
 
@@ -62,8 +61,8 @@ export default function FinishUpPage() {
       
       sessionStorage.clear()
       
-      toast({ title: "Success!", description: "Your student nest is now live on Nest Easy." })
-      router.push("/dashboard/owner")
+      toast({ title: "Success!", description: "Your student nest is now live. Storage was skipped." })
+      router.push("/dashboard/owner/listings")
     } catch (error) {
       console.error("Save error:", error)
       toast({ variant: "destructive", title: "Error", description: "Failed to publish listing." })
@@ -96,20 +95,20 @@ export default function FinishUpPage() {
           <div className="space-y-6">
             <span className="text-base font-bold text-foreground">Step 3</span>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight leading-[1.1]">
-              Finish up and publish
+              Ready to publish your nest
             </h1>
             <p className="text-lg text-muted-foreground font-medium leading-relaxed max-w-md">
-              Finally, you'll choose if you'd like to start with student-friendly pricing, verify your documents, and launch your listing.
+              Visual storage is disabled. Your listing will launch instantly with verified high-quality placeholders.
             </p>
           </div>
 
           <div className="relative aspect-square w-full bg-primary/5 rounded-[3rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-6 overflow-hidden">
-            <div className="p-8 bg-white rounded-[2rem] shadow-2xl animate-float">
+            <div className="p-8 bg-white rounded-[2rem] shadow-2xl">
                 <Rocket className="h-20 w-20 text-primary" />
             </div>
             <div className="flex gap-2">
                 <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-                <span className="text-sm font-black uppercase tracking-widest text-primary">Ready for launch</span>
+                <span className="text-sm font-black uppercase tracking-widest text-primary">Live Hub Ready</span>
             </div>
           </div>
         </div>

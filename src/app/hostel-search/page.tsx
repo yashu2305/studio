@@ -9,8 +9,7 @@ import {
   Sparkles, 
   Heart,
   Bird,
-  Loader2,
-  Building2
+  Loader2
 } from "lucide-react"
 import { 
   CardContent, 
@@ -27,8 +26,8 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  const hasRealPhotos = hostel.photos && hostel.photos.length > 0;
-  const mainImage = hasRealPhotos ? hostel.photos![0] : (hostel.imageUrl || placeholders.hostel.src);
+  // Always use placeholder since image storage is disabled
+  const mainImage = placeholders.hostel.src;
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">

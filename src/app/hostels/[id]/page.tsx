@@ -21,7 +21,6 @@ import {
 import { 
   Card, 
   CardContent, 
-  CardHeader, 
   CardFooter,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -212,8 +211,8 @@ export default function HostelPage() {
         );
     }
 
-    const hasRealPhotos = hostel.photos && hostel.photos.length > 0;
-    const galleryImages = hasRealPhotos ? hostel.photos! : [hostel.imageUrl || placeholders.hostel.src];
+    // Always use placeholder since image storage is disabled
+    const galleryImages = [placeholders.hostel.src];
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -248,35 +247,10 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                <div className={`grid gap-3 ${galleryImages.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
-                    {galleryImages.length > 1 ? (
-                        <>
-                            <div className="col-span-2 row-span-2 relative bg-muted/50">
-                                <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
-                            </div>
-                            {[1, 2, 3, 4].map((idx) => (
-                                <div key={idx} className="relative bg-muted/30">
-                                    {galleryImages[idx] ? (
-                                        <Image src={galleryImages[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
-                                            <Building className="h-10 w-10 text-muted-foreground/10" />
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </>
-                    ) : (
-                        <div className="relative bg-muted/50">
-                            <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
-                        </div>
-                    )}
-                    
-                    {galleryImages.length > 1 && (
-                        <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">
-                            View all {galleryImages.length} images
-                        </Button>
-                    )}
+                <div className={`grid grid-cols-1 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
+                    <div className="relative bg-muted/50">
+                        <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
