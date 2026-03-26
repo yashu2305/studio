@@ -54,19 +54,19 @@ export default function PaymentSetupPage() {
   const { toast } = useToast()
   const router = useRouter()
   const storage = useStorage()
-  const { user } = useUser()
+  const { user, isUserLoading } = useUser()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && storage && user) {
       const file = e.target.files[0]
       setIsUploading(true)
       setProgress(5)
-      setStatusText("Initializing...")
+      setStatusText("Optimizing...")
       setError(null)
 
       try {
-        setStatusText("Optimizing...")
         const compressedBlob = await compressImage(file);
+        setStatusText("Streaming to cloud...")
         
         const path = `payment-qrs/${user.uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
         const storageRef = ref(storage, path);
@@ -85,6 +85,7 @@ export default function PaymentSetupPage() {
             toast({ variant: "destructive", title: "Storage Error", description: error.message });
           }, 
           () => {
+            setStatusText("Finalizing...")
             getDownloadURL(uploadTask.snapshot.ref).then((downloadUrl) => {
               setUploadedUrl(downloadUrl);
               setIsUploading(false);
@@ -99,6 +100,8 @@ export default function PaymentSetupPage() {
         setError("Local Error")
         toast({ variant: "destructive", title: "File Error", description: "Unable to process this image." })
       }
+    } else if (!user && !isUserLoading) {
+        toast({ variant: "destructive", title: "Auth Required", description: "Please sign in to set up payments." });
     }
   }
 

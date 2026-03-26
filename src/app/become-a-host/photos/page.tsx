@@ -67,11 +67,11 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
   const storage = useStorage()
-  const { user } = useUser()
+  const { user, isUserLoading } = useUser()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !storage || !user) {
-        if (!storage) toast({ variant: "destructive", title: "Storage Error", description: "Cloud storage service is offline." });
+        if (!user && !isUserLoading) toast({ variant: "destructive", title: "Access Denied", description: "You must be signed in to upload photos." });
         return;
     }
 
@@ -81,8 +81,8 @@ export default function PhotosPage() {
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
       isUploading: true,
-      progress: 5, // Start at 5% to show movement immediately
-      statusText: "Starting..."
+      progress: 0,
+      statusText: "Initializing..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
@@ -90,7 +90,7 @@ export default function PhotosPage() {
     files.forEach(async (file, index) => {
       const targetId = newItems[index].id;
       try {
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Optimizing..." } : p));
+        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Compressing..." } : p));
         const compressedBlob = await compressImage(file);
         
         const path = `hostel-photos/${user.uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
@@ -101,7 +101,7 @@ export default function PhotosPage() {
           (snapshot) => {
             const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
             setPhotos(prev => prev.map(p => 
-              p.id === targetId ? { ...p, progress: Math.max(progress, 10), statusText: `Uploading ${Math.round(progress)}%` } : p
+              p.id === targetId ? { ...p, progress: Math.max(progress, 5), statusText: `Uploading ${Math.round(progress)}%` } : p
             ));
           }, 
           (error) => {
@@ -110,9 +110,10 @@ export default function PhotosPage() {
             toast({ variant: "destructive", title: "Upload Failed", description: error.message });
           }, 
           async () => {
+            setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Finalizing...", progress: 100 } : p));
             const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
             setPhotos(prev => prev.map(p => 
-              p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false, progress: 100, statusText: "Ready" } : p
+              p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false, statusText: "Ready" } : p
             ));
           }
         );

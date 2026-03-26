@@ -7,7 +7,8 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
 /**
- * Initializes Firebase services with explicit bucket binding for storage.
+ * Initializes Firebase services.
+ * We let the SDK handle bucket discovery from the config for maximum reliability.
  */
 export function initializeFirebase() {
   let app: FirebaseApp;
@@ -18,14 +19,11 @@ export function initializeFirebase() {
     app = getApp();
   }
 
-  // Use explicit bucket name from config to ensure Storage is correctly initialized
-  const storageBucket = firebaseConfig.storageBucket || "student-nest-d7t9k.firebasestorage.app";
-
   return {
     firebaseApp: app,
     auth: getAuth(app),
     firestore: getFirestore(app),
-    storage: getStorage(app, storageBucket)
+    storage: getStorage(app)
   };
 }
 
