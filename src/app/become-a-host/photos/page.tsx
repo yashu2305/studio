@@ -10,8 +10,8 @@ import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { useStorage, useUser } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { cn } from "@/lib/utils"
 
-// Helper to compress image before upload
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -71,7 +71,6 @@ export default function PhotosPage() {
 
     const files = Array.from(e.target.files)
     
-    // 1. Create local placeholders for instant feedback
     const newItems = files.map(f => ({
       id: Math.random().toString(36).substr(2, 9),
       localUrl: URL.createObjectURL(f),
@@ -81,14 +80,13 @@ export default function PhotosPage() {
     
     setPhotos(prev => [...prev, ...newItems])
 
-    // 2. Start optimized background uploads
-    files.forEach(async (file, index) => {
-      const targetId = newItems[index].id;
+    // Upload files
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const targetId = newItems[i].id;
       
       try {
-        // Compress locally first (drastically speeds up network time)
         const compressedBlob = await compressImage(file);
-        
         const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name}`)
         const snapshot = await uploadBytes(storageRef, compressedBlob)
         const downloadUrl = await getDownloadURL(snapshot.ref)
@@ -101,9 +99,9 @@ export default function PhotosPage() {
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, isUploading: false, error: true } : p
         ))
-        toast({ variant: "destructive", title: "Upload Failed", description: "Could not save one of your photos." })
+        toast({ variant: "destructive", title: "Upload Failed", description: "One or more photos could not be saved." })
       }
-    })
+    }
   }
 
   const removePhoto = (id: string) => {
@@ -113,15 +111,15 @@ export default function PhotosPage() {
   const handleNext = () => {
     const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Photos required", description: "Please wait for at least one photo to finish uploading." })
+      toast({ title: "Photos required", description: "Please add at least one photo." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
     router.push("/become-a-host/title")
   }
 
-  const allUploaded = photos.every(p => !p.isUploading);
-  const someUploaded = photos.some(p => !!p.remoteUrl);
+  const allFinished = photos.every(p => !p.isUploading);
+  const someSuccessful = photos.some(p => !!p.remoteUrl);
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
@@ -145,7 +143,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              We'll optimize your photos automatically for a faster experience.
+              Real photos attract students. We'll optimize them automatically.
             </p>
           </div>
 
@@ -235,15 +233,15 @@ export default function PhotosPage() {
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/amenities" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
+            <Link href="/become-a-host/amenities" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors text-foreground">
               Back
             </Link>
             <Button 
-              disabled={!someUploaded || !allUploaded}
+              disabled={!someSuccessful || !allFinished}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {!allUploaded ? (
+              {!allFinished ? (
                 <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing...</>
               ) : "Next"}
             </Button>
@@ -252,8 +250,4 @@ export default function PhotosPage() {
       </footer>
     </div>
   )
-}
-
-function cn(...classes: any[]) {
-  return classes.filter(Boolean).join(' ')
 }

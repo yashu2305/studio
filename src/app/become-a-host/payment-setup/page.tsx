@@ -19,7 +19,7 @@ async function compressImage(file: File): Promise<Blob> {
       img.src = event.target?.result as string;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_DIM = 800; // QRs don't need to be huge
+        const MAX_DIM = 800; 
         let width = img.width;
         let height = img.height;
         if (width > height) {
@@ -63,10 +63,10 @@ export default function PaymentSetupPage() {
         const downloadUrl = await getDownloadURL(snapshot.ref)
         
         setUploadedUrl(downloadUrl)
-        toast({ title: "QR Code Ready", description: "Your payment code has been optimized and saved." })
+        toast({ title: "QR Code Ready", description: "Your payment code has been saved." })
       } catch (error) {
         console.error("QR Upload error:", error)
-        toast({ variant: "destructive", title: "Upload Failed", description: "Failed to save QR code." })
+        toast({ variant: "destructive", title: "Upload Failed", description: "Failed to save QR code. Please try again." })
       } finally {
         setIsUploading(false)
       }
@@ -104,7 +104,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Upload your UPI or Banking QR code. We'll optimize it automatically for students.
+              Students will use this to pay you directly. We recommend a UPI or Banking QR.
             </p>
           </div>
 
@@ -149,9 +149,9 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center">
                 <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
-                    {isUploading ? "Optimizing..." : "Add QR Code"}
+                    {isUploading ? "Uploading..." : "Add QR Code"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Faster cloud syncing enabled</p>
+                <p className="text-xs text-muted-foreground mt-1">Direct student billing enabled</p>
               </div>
             </div>
           )}
@@ -167,7 +167,7 @@ export default function PaymentSetupPage() {
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/description" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors">
+            <Link href="/become-a-host/description" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors text-foreground">
               Back
             </Link>
             <Button 
@@ -175,7 +175,7 @@ export default function PaymentSetupPage() {
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? "Syncing..." : "Next"}
+              {isUploading ? "Uploading..." : "Next"}
             </Button>
           </div>
         </div>
