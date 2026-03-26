@@ -1,12 +1,6 @@
+
 {
   "hostel": {
-    "src": "https://placehold.co/600x600?text=demo+image",
-    "width": 600,
-    "height": 600,
-    "alt": "demo image",
-    "hint": "demo image"
-  },
-  "hostelRoom": {
     "src": "https://placehold.co/600x400?text=demo+image",
     "width": 600,
     "height": 400,
@@ -14,23 +8,16 @@
     "hint": "demo image"
   },
   "mess": {
-    "src": "https://placehold.co/600x600?text=demo+image",
+    "src": "https://placehold.co/600x400?text=demo+image",
     "width": 600,
-    "height": 600,
+    "height": 400,
     "alt": "demo image",
     "hint": "demo image"
   },
-  "avatar": {
-    "src": "https://placehold.co/100x100?text=demo+image",
-    "width": 100,
-    "height": 100,
-    "alt": "demo image",
-    "hint": "demo image"
-  },
-  "community": {
-    "src": "https://placehold.co/800x500?text=demo+image",
-    "width": 800,
-    "height": 500,
+  "service": {
+    "src": "https://placehold.co/600x400?text=demo+image",
+    "width": 600,
+    "height": 400,
     "alt": "demo image",
     "hint": "demo image"
   }

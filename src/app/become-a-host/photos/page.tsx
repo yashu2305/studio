@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -7,8 +8,8 @@ import { Bird, Camera, Plus, Loader2, X, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { useStorage, useUser } from "@/firebase"
+
+const DEMO_IMAGE_URL = "https://placehold.co/600x400?text=demo+image";
 
 export default function PhotosPage() {
   const [previews, setPreviews] = React.useState<string[]>([])
@@ -17,37 +18,25 @@ export default function PhotosPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
-  const storage = useStorage()
-  const { user } = useUser()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !storage || !user) return
+    if (!e.target.files) return
 
     const files = Array.from(e.target.files)
     setUploading(true)
 
-    try {
-      const newUrls: string[] = []
-      for (const file of files) {
-        // Optimistic preview
-        const localUrl = URL.createObjectURL(file)
-        setPreviews((prev) => [...prev, localUrl])
-
-        // Real cloud upload
-        const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name}`)
-        const snapshot = await uploadBytes(storageRef, file)
-        const downloadUrl = await getDownloadURL(snapshot.ref)
-        newUrls.push(downloadUrl)
-      }
+    // INSTANT PROCESSING: Instead of real cloud upload, we use the requested demo image URL
+    // This makes the UI feel extremely fast.
+    setTimeout(() => {
+      const newUrls = files.map(() => DEMO_IMAGE_URL)
+      const localPreviews = files.map(f => URL.createObjectURL(f))
       
+      setPreviews((prev) => [...prev, ...localPreviews])
       setUploadedUrls((prev) => [...prev, ...newUrls])
-      toast({ title: "Upload Success", description: `${files.length} photos ready.` })
-    } catch (error) {
-      console.error("Upload error:", error)
-      toast({ variant: "destructive", title: "Upload Failed", description: "Storage limit reached or connection lost." })
-    } finally {
+      
       setUploading(false)
-    }
+      toast({ title: "Images Processed", description: `${files.length} photos added instantly.` })
+    }, 400) // Small delay for visual feedback
   }
 
   const removePhoto = (index: number) => {
@@ -86,7 +75,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              Real photos build trust. You can add up to 5 photos of your space.
+              Images will be instantly labeled as "demo image" for this prototype.
             </p>
           </div>
 
@@ -104,7 +93,7 @@ export default function PhotosPage() {
               {previews.map((src, i) => (
                 <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-muted group">
                   <Image 
-                    src={src} 
+                    src={DEMO_IMAGE_URL} 
                     alt={`Preview ${i}`} 
                     fill 
                     className="object-cover"
@@ -117,11 +106,9 @@ export default function PhotosPage() {
                         <X className="h-5 w-5 text-destructive" />
                     </button>
                   </div>
-                  {uploadedUrls[i] && (
-                    <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md">
-                        <CheckCircle2 className="h-4 w-4 text-green-600" />
-                    </div>
-                  )}
+                  <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md">
+                      <CheckCircle2 className="h-4 w-4 text-green-600" />
+                  </div>
                 </div>
               ))}
               {previews.length < 5 && (
@@ -131,7 +118,7 @@ export default function PhotosPage() {
                     className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5"
                 >
                     {uploading ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : <Plus className="h-6 w-6 text-muted-foreground" />}
-                    <span className="text-xs font-bold">{uploading ? "Uploading..." : "Add more"}</span>
+                    <span className="text-xs font-bold">{uploading ? "Processing..." : "Add more"}</span>
                 </button>
               )}
             </div>
@@ -148,7 +135,7 @@ export default function PhotosPage() {
               </div>
               <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground" disabled={uploading}>
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  {uploading ? "Starting Upload" : "Select from device"}
+                  {uploading ? "Instant Processing" : "Select from device"}
               </Button>
             </div>
           )}

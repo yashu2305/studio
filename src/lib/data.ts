@@ -1,8 +1,9 @@
+
 import type { Hostel, Mess, RelocationService } from './types';
 
 /**
  * @fileOverview This file manages the local simulated dataset for the Nest Easy platform.
- * All images are set to "demo image" placeholders as requested.
+ * All listings are standardized to use the requested "demo image" placeholder.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
@@ -76,7 +77,7 @@ const generate100Messes = (): Mess[] => {
             type: types[i % types.length],
             rating: 3.8 + (Math.random() * 1.2),
             distance: Number((Math.random() * 3).toFixed(1)),
-            imageUrl: "https://placehold.co/600x600?text=demo+image",
+            imageUrl: DEMO_IMAGE_URL,
             isFavorited: Math.random() > 0.9,
             price: 2500 + (Math.floor(Math.random() * 15) * 100),
             ownerUid: `owner-mess-${i}`
@@ -100,7 +101,7 @@ const generate100Services = (): RelocationService[] => {
             category: cat,
             rating: 4.0 + (Math.random() * 1.0),
             price: 500 + (Math.floor(Math.random() * 50) * 100),
-            imageUrl: "https://placehold.co/600x400?text=demo+image",
+            imageUrl: DEMO_IMAGE_URL,
             area: area.name,
             ownerUid: `owner-service-${i}`
         });

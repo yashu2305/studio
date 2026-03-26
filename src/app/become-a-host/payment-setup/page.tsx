@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -6,8 +7,8 @@ import { useRouter } from "next/navigation"
 import { Bird, QrCode, Plus, Loader2, X, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { useStorage, useUser } from "@/firebase"
+
+const DEMO_IMAGE_URL = "https://placehold.co/600x400?text=demo+image";
 
 export default function PaymentSetupPage() {
   const [isUploading, setIsUploading] = React.useState(false)
@@ -16,26 +17,19 @@ export default function PaymentSetupPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
-  const storage = useStorage()
-  const { user } = useUser()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0] && storage && user) {
+    if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
       setFileName(file.name)
       setIsUploading(true)
 
-      try {
-        const storageRef = ref(storage, `payment-qrs/${user.uid}/${Date.now()}-${file.name}`)
-        const snapshot = await uploadBytes(storageRef, file)
-        const url = await getDownloadURL(snapshot.ref)
-        setUploadedUrl(url)
-        toast({ title: "QR Code Ready", description: "Successfully linked to your profile." })
-      } catch (error) {
-        toast({ variant: "destructive", title: "Upload Error", description: "Failed to store QR code." })
-      } finally {
+      // INSTANT PROCESSING: Simulate QR upload with instant placeholder
+      setTimeout(() => {
+        setUploadedUrl(DEMO_IMAGE_URL)
         setIsUploading(false)
-      }
+        toast({ title: "QR Code Ready", description: "Standardized demo image linked successfully." })
+      }, 500)
     }
   }
 
@@ -70,7 +64,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Upload your UPI or Banking QR code. This will be shared with students once you approve their request.
+              Upload your UPI or Banking QR code. This will be instantly processed as a demo image.
             </p>
           </div>
 
@@ -115,9 +109,9 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center">
                 <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
-                    {isUploading ? "Uploading QR..." : "Upload QR Code"}
+                    {isUploading ? "Processing QR..." : "Add QR Code"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">PNG, JPG or JPEG</p>
+                <p className="text-xs text-muted-foreground mt-1">Instant linking</p>
               </div>
             </div>
           )}
