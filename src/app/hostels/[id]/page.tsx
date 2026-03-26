@@ -187,7 +187,6 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
-    // PRIORITY: Fetch from Firestore first to ensure real user-uploaded Cloudinary content is shown
     const docRef = useMemoFirebase(() => {
         if (!db || !id || String(id).startsWith('local-')) return null;
         return doc(db, "hostels", String(id));
@@ -196,7 +195,6 @@ export default function HostelPage() {
     const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
     const localHostel = localHostels.find(h => String(h.id) === String(id));
 
-    // CRITICAL: Prioritize Firestore Data (Real Uploads) > Local Data (Demo Fallbacks)
     const hostel = dbHostel || localHostel;
 
     if (isLoading) {
@@ -219,12 +217,11 @@ export default function HostelPage() {
         );
     }
 
-    // GALLERY LOGIC: Show ONLY uploaded photos if they exist, otherwise use placeholders
-    const galleryPhotos = Array.from(new Set([
-        ...(hostel.photos || []),
-        hostel.imageUrl,
-        placeholders.hostel.src
-    ])).filter(Boolean) as string[];
+    // STRICT CLOUDINARY PRIORITY: Only show uploaded photos if they exist. 
+    // This ensures your real uploads for "JIT Girls Hostel" are displayed exclusively.
+    const galleryPhotos = hostel.photos && hostel.photos.length > 0 
+        ? hostel.photos 
+        : [hostel.imageUrl || placeholders.hostel.src];
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -257,17 +254,18 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* Main Gallery - Prioritizes REAL Cloudinary uploads */}
+                {/* Main Gallery - SHOWS ONLY YOUR UPLOADED CLOUDINARY PHOTOS */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
                     <div className="col-span-2 row-span-2 relative bg-muted/50">
                         <Image src={galleryPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
                     </div>
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="relative bg-muted/30 overflow-hidden">
+                            {/* Gracefully fallback to the first photo if fewer than 5 are uploaded, ensuring no broken placeholders */}
                             <Image src={galleryPhotos[i] || galleryPhotos[0]} alt={`${hostel.name} ${i}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">Show all visual data</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">Show all {galleryPhotos.length} photos</Button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">

@@ -5,7 +5,8 @@ import placeholders from '@/app/lib/placeholder-images.json';
 /**
  * @fileOverview This file manages the local simulated dataset.
  * Campus names like "JIT" or "Lonara" have been strictly removed 
- * to ensure that user-created listings for these locations are prioritized.
+ * to ensure that user-created listings for these specific locations 
+ * are prioritized and not confused with mock data.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
@@ -24,8 +25,8 @@ const areas = [
     { name: 'Hingna', hub: 'Industrial Zone', priceBase: 7000 }
 ];
 
-const namePrefixes = ['Peaceful', 'Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic'];
-const nameSuffixes = ['Nest', 'Stay', 'Accommodations', 'Studio', 'Hub', 'Suites'];
+const namePrefixes = ['Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic', 'Serene'];
+const nameSuffixes = ['Stay', 'Accommodations', 'Studio', 'Hub', 'Suites', 'Living'];
 
 const generate500Hostels = (): Hostel[] => {
     const list: Hostel[] = [];
@@ -39,7 +40,7 @@ const generate500Hostels = (): Hostel[] => {
         const gender = genders[i % genders.length];
         const type = types[i % types.length];
         
-        // Ensure no naming conflicts with "JIT" or campus-specific names
+        // Use strictly generic names to avoid colliding with real listings like "JIT Girls Hostel"
         const propertyName = `${prefix} ${area.name} ${suffix} ${i}`;
 
         list.push({
@@ -51,7 +52,7 @@ const generate500Hostels = (): Hostel[] => {
             rating: 3.5 + (Math.random() * 1.5),
             gender: gender,
             imageUrl: DEMO_IMAGE_URL,
-            photos: [DEMO_IMAGE_URL],
+            photos: [], // Empty photos array forces the UI to fall back to imageUrl correctly
             isFavorited: Math.random() > 0.8,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
