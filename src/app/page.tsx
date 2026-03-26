@@ -1,11 +1,13 @@
+
 "use client"
 
 import Link from "next/link"
 import * as React from "react"
-import { ChevronRight, Star, Heart } from "lucide-react"
+import { ChevronRight, Star, Heart, ArrowRight } from "lucide-react"
 import Image from "next/image"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/site-header"
 import { hostels as localHostels } from "@/lib/data"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
@@ -39,7 +41,8 @@ export default function WelcomePage() {
       <SiteHeader />
 
       <main className="flex-1 container mx-auto px-6 lg:px-20 py-12">
-        <section className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+        {/* Popular Listings Section */}
+        <section className="animate-in fade-in slide-in-from-bottom-2 duration-500 mb-20">
           <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-foreground mb-8">
             Popular homes in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
           </h2>
@@ -83,7 +86,99 @@ export default function WelcomePage() {
           })}
           </div>
         </section>
+
+        {/* Become a Host CTA Section */}
+        <section className="mb-20">
+            <div className="relative rounded-[2.5rem] bg-foreground text-background overflow-hidden p-8 md:p-16 lg:p-20 flex flex-col md:flex-row items-center justify-between gap-12 group">
+                <div className="relative z-10 max-w-xl text-center md:text-left space-y-6">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase tracking-widest">
+                        Hosting opportunities
+                    </div>
+                    <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1]">
+                        Earn extra income by hosting students.
+                    </h2>
+                    <p className="text-lg opacity-70 font-medium leading-relaxed">
+                        Join the Nest Easy community as a property owner. List your hostel, PG, or mess service and reach thousands of verified students in Nagpur.
+                    </p>
+                    <div className="pt-4">
+                        <Button asChild size="lg" className="bg-white text-foreground hover:bg-white/90 font-black rounded-2xl h-14 px-10 text-lg shadow-2xl transition-all hover:scale-[1.02] active:scale-[0.98]">
+                            <Link href="/become-a-host">Try hosting <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                        </Button>
+                    </div>
+                </div>
+                
+                <div className="relative w-full md:w-1/2 aspect-square md:aspect-auto h-full min-h-[300px] hidden md:block">
+                    <div className="absolute inset-0 bg-primary/10 rounded-[3rem] -rotate-6 scale-90 group-hover:rotate-0 group-hover:scale-95 transition-transform duration-1000" />
+                    <div className="absolute inset-0 bg-white/5 rounded-[3rem] rotate-3 scale-95" />
+                    <div className="absolute inset-0 flex items-center justify-center p-12">
+                        <div className="w-full h-full relative rounded-3xl overflow-hidden border-4 border-white/10">
+                            <Image 
+                                src="https://picsum.photos/seed/host/800/600" 
+                                alt="Happy Host" 
+                                fill 
+                                className="object-cover opacity-80"
+                                data-ai-hint="happy person"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Decorative Elements */}
+                <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/20 rounded-full blur-[100px] pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
+            </div>
+        </section>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-muted/30 border-t py-12">
+          <div className="container mx-auto px-6 lg:px-20 grid grid-cols-1 md:grid-cols-4 gap-12">
+              <div className="space-y-4">
+                  <h4 className="font-black text-xs uppercase tracking-widest">Support</h4>
+                  <ul className="space-y-2 text-sm font-medium text-muted-foreground">
+                      <li><Link href="#" className="hover:underline">Help Centre</Link></li>
+                      <li><Link href="#" className="hover:underline">AirCover</Link></li>
+                      <li><Link href="#" className="hover:underline">Anti-discrimination</Link></li>
+                      <li><Link href="#" className="hover:underline">Disability support</Link></li>
+                  </ul>
+              </div>
+              <div className="space-y-4">
+                  <h4 className="font-black text-xs uppercase tracking-widest">Hosting</h4>
+                  <ul className="space-y-2 text-sm font-medium text-muted-foreground">
+                      <li><Link href="/become-a-host" className="hover:underline">Nest your home</Link></li>
+                      <li><Link href="#" className="hover:underline">Hosting resources</Link></li>
+                      <li><Link href="#" className="hover:underline">Community forum</Link></li>
+                      <li><Link href="#" className="hover:underline">Hosting responsibly</Link></li>
+                  </ul>
+              </div>
+              <div className="space-y-4">
+                  <h4 className="font-black text-xs uppercase tracking-widest">Nest Easy</h4>
+                  <ul className="space-y-2 text-sm font-medium text-muted-foreground">
+                      <li><Link href="#" className="hover:underline">Newsroom</Link></li>
+                      <li><Link href="#" className="hover:underline">New features</Link></li>
+                      <li><Link href="#" className="hover:underline">Careers</Link></li>
+                      <li><Link href="#" className="hover:underline">Investors</Link></li>
+                  </ul>
+              </div>
+              <div className="space-y-6">
+                  <h4 className="font-black text-xs uppercase tracking-widest">Connect</h4>
+                  <p className="text-sm text-muted-foreground">The student relocation platform for Nagpur's academic community.</p>
+                  <div className="flex gap-4">
+                      {/* Social Icons Placeholder */}
+                      <div className="h-8 w-8 rounded-full bg-muted" />
+                      <div className="h-8 w-8 rounded-full bg-muted" />
+                      <div className="h-8 w-8 rounded-full bg-muted" />
+                  </div>
+              </div>
+          </div>
+          <div className="container mx-auto px-6 lg:px-20 mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-muted-foreground">
+              <p>© 2024 Nest Easy Inc. · Privacy · Terms · Sitemap</p>
+              <div className="flex gap-6 font-bold text-foreground">
+                  <span>English (IN)</span>
+                  <span>INR</span>
+              </div>
+          </div>
+      </footer>
     </div>
   )
 }
