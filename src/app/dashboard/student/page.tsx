@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -11,7 +12,9 @@ import {
     CalendarDays, 
     MapPin,
     QrCode,
-    Building
+    Building,
+    ShieldCheck,
+    Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -29,9 +32,87 @@ import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@
 import { collection, query, where, doc } from "firebase/firestore"
 import { Booking, Hostel } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
+import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
 
-function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelName: string, qrUrl?: string }) {
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
+
+function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amount: number, hostelName: string }) {
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const handlePayment = async () => {
+        if (!user) return;
+        setIsSubmitting(true);
+
+        try {
+            // 1. Create Order
+            const res = await fetch('/api/payment/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    price: amount,
+                    hostelId: booking.hostelId,
+                    ownerId: booking.ownerId
+                })
+            });
+            const order = await res.json();
+
+            // 2. Open Razorpay
+            const options = {
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
+                amount: order.amount,
+                currency: order.currency,
+                name: "NestEase Billing",
+                description: `Relocation payment for ${hostelName}`,
+                order_id: order.id,
+                handler: async function (response: any) {
+                    // 3. Verify
+                    const verifyRes = await fetch('/api/payment/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            bookingDetails: {
+                                studentId: user.uid,
+                                hostelId: booking.hostelId,
+                                ownerId: booking.ownerId,
+                                hostelName: hostelName,
+                                totalAmount: order.totalAmount,
+                                commission: order.commission,
+                            }
+                        })
+                    });
+
+                    const result = await verifyRes.json();
+                    if (result.success) {
+                        toast({ title: "Relocation Finalized", description: "Your payment was successful and stay is secured." });
+                        window.location.reload(); // Refresh to update UI state
+                    }
+                },
+                prefill: {
+                    name: user.displayName || "",
+                    email: user.email || "",
+                },
+                theme: { color: "#FF385C" },
+            };
+
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } catch (error) {
+            toast({ variant: "destructive", title: "Billing Error", description: "Could not initiate payment." });
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -39,10 +120,10 @@ function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelNa
                     <CreditCard className="mr-2 h-5 w-5"/> Process to Billing
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md rounded-3xl border-none shadow-2xl p-0 overflow-hidden">
+            <DialogContent className="sm:max-w-md rounded-[2rem] border-none shadow-2xl p-0 overflow-hidden bg-white">
                 <DialogHeader className="p-8 bg-primary text-white">
-                    <DialogTitle className="text-2xl font-black font-headline">Relocation Billing</DialogTitle>
-                    <DialogDescription className="text-white/80 font-medium">Verify move-in costs for {hostelName}.</DialogDescription>
+                    <DialogTitle className="text-2xl font-black font-headline tracking-tight">NestEase Billing</DialogTitle>
+                    <DialogDescription className="text-white/80 font-medium">Secure your student residency for {hostelName}.</DialogDescription>
                 </DialogHeader>
                 <div className="p-8 space-y-6">
                     <div className="space-y-4">
@@ -51,28 +132,36 @@ function PaymentDialog({ amount, hostelName, qrUrl }: { amount: number, hostelNa
                             <span className="font-black text-foreground">₹{amount.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground font-medium underline">Nest Easy Service Fee</span>
-                            <span className="text-green-600 font-black">WAIVED</span>
+                            <span className="text-muted-foreground font-medium">Marketplace Commission (10%)</span>
+                            <span className="text-foreground font-black">₹{(amount * 0.1).toLocaleString()}</span>
                         </div>
                         <Separator />
                         <div className="flex justify-between items-center">
                             <span className="text-lg font-black text-primary uppercase tracking-tighter">Total Due</span>
-                            <span className="text-2xl font-black text-primary">₹{amount.toLocaleString()}</span>
+                            <span className="text-3xl font-black text-primary">₹{(amount * 1.1).toLocaleString()}</span>
                         </div>
                     </div>
 
-                    <div className="p-4 bg-muted/20 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-primary/10 gap-4 min-h-[250px]">
-                        <div className="text-center space-y-2">
-                            <QrCode className="h-16 w-16 text-primary/40 mx-auto" />
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                                {qrUrl ? "Host QR available" : "Host QR pending..."}
-                            </p>
+                    <div className="p-5 bg-muted/20 rounded-2xl border-2 border-dashed border-primary/10 space-y-4">
+                        <div className="flex items-center gap-3">
+                            <ShieldCheck className="h-5 w-5 text-primary" />
+                            <p className="text-[10px] font-black uppercase tracking-widest text-primary">Buyer Protection Enabled</p>
                         </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">Your payment is held in escrow and only released to the owner after your verified check-in.</p>
                     </div>
-                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Awaiting direct payment verification...</p>
+
+                    <Button 
+                        onClick={handlePayment} 
+                        disabled={isSubmitting}
+                        className="w-full h-14 rounded-2xl font-black text-lg bg-primary shadow-xl hover:scale-[1.02] transition-transform active:scale-[0.98]"
+                    >
+                        {isSubmitting ? <Loader2 className="h-6 w-6 animate-spin" /> : "Pay & Secure Nest"}
+                    </Button>
+                    
+                    <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-50">Powered by Razorpay Secure</p>
                 </div>
-                <DialogFooter className="p-6 bg-muted/10 border-t">
-                    <DialogClose asChild><Button variant="outline" className="w-full font-black h-11 rounded-xl">Cancel</Button></DialogClose>
+                <DialogFooter className="p-4 bg-muted/5 border-t">
+                    <DialogClose asChild><Button variant="ghost" className="w-full font-black h-10 rounded-xl text-muted-foreground">Cancel Transaction</Button></DialogClose>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -114,7 +203,7 @@ function BookingTracker({ booking }: { booking: Booking }) {
                     </div>
                 </div>
                 <Badge className={`h-8 px-4 rounded-full font-black text-[10px] tracking-widest uppercase border-none shadow-sm ${isAccepted ? 'bg-green-600 text-white' : 'bg-primary/10 text-primary'}`}>
-                    {isAccepted ? 'Accepted' : 'Under Review'}
+                    {isAccepted ? 'Ready for Payment' : 'Request Pending'}
                 </Badge>
             </div>
 
@@ -122,12 +211,12 @@ function BookingTracker({ booking }: { booking: Booking }) {
                 {isAccepted ? (
                     <>
                         <div className="p-4 bg-green-50 rounded-3xl border border-green-100 shadow-inner">
-                            <CheckCircle2 className="h-8 w-8 text-green-600" />
+                            <Zap className="h-8 w-8 text-green-600" />
                         </div>
                         <div className="space-y-1">
-                            <p className="font-black text-xl text-foreground tracking-tight">Step 2: Relocation Approved</p>
+                            <p className="font-black text-xl text-foreground tracking-tight">Step 2: Relocation Authorized</p>
                             <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                                Great news! The host has verified your student profile. Proceed to billing to finalize your move-in.
+                                Great news! The owner has verified your profile. Complete the billing below to finalize your booking and receive check-in details.
                             </p>
                         </div>
                     </>
@@ -139,7 +228,7 @@ function BookingTracker({ booking }: { booking: Booking }) {
                         <div className="space-y-1">
                             <p className="font-black text-xl text-foreground tracking-tight">Step 1: Request Under Review</p>
                             <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                                The host is currently reviewing your application and preferences. You'll be notified via email.
+                                The owner is currently reviewing your student profile and move-in preferences. We'll alert you as soon as they approve.
                             </p>
                         </div>
                     </>
@@ -148,10 +237,10 @@ function BookingTracker({ booking }: { booking: Booking }) {
 
             <div className="flex flex-col sm:flex-row justify-between items-end gap-6 pt-4">
                 <div className="space-y-1">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Monthly Commitment</p>
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Base Rent</p>
                     <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
                 </div>
-                {isAccepted && <PaymentDialog amount={booking.price} hostelName={booking.hostelName!} qrUrl={hostel?.paymentQrUrl} />}
+                {isAccepted && <PaymentDialog booking={booking} amount={booking.price} hostelName={booking.hostelName!} />}
             </div>
         </div>
     );
@@ -169,7 +258,7 @@ export default function StudentDashboardPage() {
     const { data: allBookings, isLoading } = useCollection<Booking>(bookingsQuery);
 
     const hostelBookings = React.useMemo(() => {
-        return (allBookings || []).filter(b => b.type === 'hostel' || (b.hostelId && !b.type))
+        return (allBookings || [])
             .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }, [allBookings]);
 
