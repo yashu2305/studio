@@ -18,6 +18,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu"
 
 export default function WelcomePage() {
@@ -205,20 +206,23 @@ export default function WelcomePage() {
                         <span>{language === 'en' ? 'English (IN)' : language === 'hi' ? 'हिन्दी (IN)' : 'मराठी (IN)'}</span>
                       </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="rounded-2xl p-2 shadow-2xl w-48 border-none bg-white animate-in slide-in-from-bottom-2 duration-200">
-                      <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                        <span className={language === 'en' ? 'font-black' : ''}>English</span>
-                        {language === 'en' && <Check className="h-4 w-4" />}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                        <span className={language === 'hi' ? 'font-black' : ''}>हिन्दी</span>
-                        {language === 'hi' && <Check className="h-4 w-4" />}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                        <span className={language === 'mr' ? 'font-black' : ''}>मराठी</span>
-                        {language === 'mr' && <Check className="h-4 w-4" />}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
+                    <DropdownMenuPortal>
+                      <DropdownMenuContent align="end" className="rounded-2xl p-2 shadow-2xl w-52 border border-border/50 bg-white animate-in slide-in-from-bottom-2 duration-200 z-[110]">
+                        <div className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">Select Language</div>
+                        <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary mb-1">
+                          <span className={language === 'en' ? 'font-black' : 'font-medium'}>English</span>
+                          {language === 'en' && <Check className="h-4 w-4 text-primary" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary mb-1">
+                          <span className={language === 'hi' ? 'font-black' : 'font-medium'}>हिन्दी</span>
+                          {language === 'hi' && <Check className="h-4 w-4 text-primary" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                          <span className={language === 'mr' ? 'font-black' : 'font-medium'}>मराठी</span>
+                          {language === 'mr' && <Check className="h-4 w-4 text-primary" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenuPortal>
                   </DropdownMenu>
                   <span>INR</span>
               </div>

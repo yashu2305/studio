@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu"
 import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
@@ -71,10 +72,10 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b">
+    <header className="sticky top-0 z-[100] w-full bg-white/95 backdrop-blur-md border-b shadow-sm">
       <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-1.5 text-primary">
-          <Bird className="h-8 w-8 stroke-[3px]" />
+        <Link href="/" className="flex items-center gap-1.5 text-primary group">
+          <Bird className="h-8 w-8 stroke-[3px] group-hover:scale-110 transition-transform" />
           <h1 className="text-xl font-black tracking-tighter hidden md:block text-foreground uppercase">nesteasy</h1>
         </Link>
 
@@ -99,25 +100,27 @@ export function SiteHeader() {
         <div className="flex items-center gap-4">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 hover:bg-muted transition-colors">
+              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 hover:bg-muted transition-colors focus-visible:ring-0">
                 <Globe className="h-5 w-5 text-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-2xl mt-2 p-2 shadow-2xl bg-white border-none w-48 animate-in fade-in zoom-in duration-200">
-              <div className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">Select Language</div>
-              <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                <span className={language === 'en' ? 'font-black' : 'font-medium'}>English (EN)</span>
-                {language === 'en' && <Check className="h-4 w-4" />}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                <span className={language === 'hi' ? 'font-black' : 'font-medium'}>हिन्दी (HI)</span>
-                {language === 'hi' && <Check className="h-4 w-4" />}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
-                <span className={language === 'mr' ? 'font-black' : 'font-medium'}>मराठी (MR)</span>
-                {language === 'mr' && <Check className="h-4 w-4" />}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
+            <DropdownMenuPortal>
+              <DropdownMenuContent align="end" className="rounded-2xl mt-2 p-2 shadow-2xl bg-white border border-border/50 w-52 animate-in fade-in zoom-in duration-200 z-[110]">
+                <div className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">Select Language</div>
+                <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary mb-1">
+                  <span className={language === 'en' ? 'font-black' : 'font-medium'}>English (EN)</span>
+                  {language === 'en' && <Check className="h-4 w-4 text-primary" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary mb-1">
+                  <span className={language === 'hi' ? 'font-black' : 'font-medium'}>हिन्दी (HI)</span>
+                  {language === 'hi' && <Check className="h-4 w-4 text-primary" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-3 px-4 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                  <span className={language === 'mr' ? 'font-black' : 'font-medium'}>मराठी (MR)</span>
+                  {language === 'mr' && <Check className="h-4 w-4 text-primary" />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenuPortal>
           </DropdownMenu>
 
           <Link 
@@ -138,26 +141,26 @@ export function SiteHeader() {
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-2xl mt-2 p-2 shadow-2xl bg-white border-none">
-                <DropdownMenuItem className="py-2.5 font-bold rounded-xl cursor-pointer" asChild>
+              <DropdownMenuContent align="end" className="w-64 rounded-2xl mt-2 p-2 shadow-2xl bg-white border border-border/50 z-[110]">
+                <DropdownMenuItem className="py-3 px-4 font-bold rounded-xl cursor-pointer" asChild>
                   <Link href="/dashboard/student">{t("my_tracker")}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="py-2.5 font-medium rounded-xl cursor-pointer" onClick={handleLogout}>
+                <DropdownMenuItem className="py-3 px-4 font-medium rounded-xl cursor-pointer" onClick={handleLogout}>
                   {t("log_out")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="my-2" />
-                <DropdownMenuItem className="py-2.5 font-bold rounded-xl cursor-pointer" asChild>
+                <DropdownMenuItem className="py-3 px-4 font-bold rounded-xl cursor-pointer" asChild>
                   <Link href="/become-a-host">{t("become_owner")}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="py-2.5 font-medium rounded-xl cursor-pointer" asChild>
+                <DropdownMenuItem className="py-3 px-4 font-medium rounded-xl cursor-pointer" asChild>
                   <Link href="#">{t("help_centre")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
+            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white group">
               <Menu className="h-4 w-4 text-foreground" />
-              <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
+              <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border group-hover:bg-primary transition-colors">
                 <UserIcon className="h-5 w-5 text-white" />
               </div>
             </Link>
