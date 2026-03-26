@@ -10,9 +10,11 @@ import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
+import { useFirebaseApp, useUser } from "@/firebase"
 
 /**
- * High-speed browser-side image compression for student-speed hosting.
+ * High-speed browser-side image compression.
  */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -65,63 +67,41 @@ export default function PhotosPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
+  const app = useFirebaseApp()
+  const { user } = useUser()
 
-  const uploadToCloudinary = (file: Blob, targetId: string): Promise<string> => {
+  const uploadToFirebase = (file: Blob, targetId: string): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+      if (!app || !user) return reject(new Error("Firebase not initialized or user not logged in"));
       
-      // Prototype Fallback: ensures the flow completes even without credentials
-      if (!cloudName || !uploadPreset) {
-        console.warn("Cloudinary credentials missing. Entering High-Speed Prototype Mode.");
-        let p = 0;
-        const interval = setInterval(() => {
-          p += 20;
+      const storage = getStorage(app);
+      const storageRef = ref(storage, `hostels/${user.uid}/${targetId}.jpg`);
+      const uploadTask = uploadBytesResumable(storageRef, file);
+
+      uploadTask.on('state_changed', 
+        (snapshot) => {
+          const p = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
           setPhotos(prev => prev.map(photo => 
-            photo.id === targetId ? { ...photo, progress: p, statusText: `Prototype Sync ${p}%` } : photo
+            photo.id === targetId ? { ...photo, progress: Math.max(p, 5), statusText: `Uploading ${p}%` } : photo
           ));
-          if (p >= 100) {
-            clearInterval(interval);
-            resolve(`https://picsum.photos/seed/${targetId}/1200/800`);
-          }
-        }, 150);
-        return;
-      }
-
-      const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
-      const xhr = new XMLHttpRequest();
-      const fd = new FormData();
-      
-      xhr.open('POST', url, true);
-      xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable) {
-          const p = Math.round((e.loaded * 100.0) / e.total);
-          setPhotos(prev => prev.map(photo => 
-            photo.id === targetId ? { ...photo, progress: Math.max(p, 10), statusText: `Cloud Sync ${p}%` } : photo
-          ));
+        }, 
+        (error) => {
+          console.error("Storage Error:", error);
+          reject(error);
+        }, 
+        async () => {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          resolve(downloadURL);
         }
-      });
-
-      xhr.onreadystatechange = () => {
-        if (xhr.readyState === 4) {
-          if (xhr.status === 200) {
-            const response = JSON.parse(xhr.responseText);
-            resolve(response.secure_url);
-          } else {
-            console.error("Cloudinary Error:", xhr.responseText);
-            reject(new Error("Cloud Sync Failed"));
-          }
-        }
-      };
-
-      fd.append('upload_preset', uploadPreset);
-      fd.append('file', file);
-      xhr.send(fd);
+      );
     });
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
+    if (!e.target.files || !user) {
+        if (!user) toast({ variant: "destructive", title: "Auth Required", description: "Please sign in to upload photos." });
+        return;
+    }
 
     const files = Array.from(e.target.files)
     const newItems = files.map(f => ({
@@ -140,14 +120,14 @@ export default function PhotosPage() {
       try {
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Optimizing..." } : p));
         const compressedBlob = await compressImage(file);
-        const remoteUrl = await uploadToCloudinary(compressedBlob, targetId);
+        const remoteUrl = await uploadToFirebase(compressedBlob, targetId);
         
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
         ));
       } catch (err: any) {
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Issue", statusText: "Failed" } : p));
-        toast({ variant: "destructive", title: "Storage Issue", description: "Failed to sync photo with cloud." });
+        toast({ variant: "destructive", title: "Upload Failed", description: "Ensure your storage rules allow uploads." });
       }
     });
   }
@@ -188,7 +168,7 @@ export default function PhotosPage() {
               Add some photos of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Upload up to 10 images of rooms, mess areas, or building exterior.
+              High-resolution photos will replace all demo images.
             </p>
           </div>
 
@@ -249,8 +229,8 @@ export default function PhotosPage() {
                   </div>
               </div>
               <div className="text-center space-y-2">
-                <p className="font-black text-xl text-primary tracking-tight">Upload property photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">High-resolution preferred</p>
+                <p className="font-black text-xl text-primary tracking-tight">Upload real property photos</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">High-resolution images will be shown to students</p>
               </div>
             </div>
           )}

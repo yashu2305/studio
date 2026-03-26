@@ -23,8 +23,6 @@ import {
   CardContent, 
   CardHeader, 
   CardFooter,
-  CardDescription,
-  CardTitle
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -130,12 +128,12 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
 
     return (
         <Card className="sticky top-24 shadow-2xl border-border rounded-3xl overflow-hidden bg-card border-t-0">
-            <CardHeader className="p-6 pb-2">
+            <div className="p-6 pb-2">
                 <div className="flex justify-between items-baseline">
                     <p className="text-2xl font-black text-foreground tracking-tighter">₹{hostel.price.toLocaleString()}</p>
                     <span className="text-sm font-medium text-muted-foreground">/ month</span>
                 </div>
-            </CardHeader>
+            </div>
             <CardContent className="p-6 space-y-4">
                 <div className="grid grid-cols-2 border rounded-xl overflow-hidden border-border/60">
                     <div className="p-3 border-r border-b space-y-1">
@@ -188,11 +186,9 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
-    // Prioritize DB results to ensure newly uploaded images are shown
+    // Explicit lookup: Priority to Firestore for real uploaded content
     const docRef = useMemoFirebase(() => {
-        if (!db || !id) return null;
-        // Don't search DB if ID looks like a local one
-        if (String(id).startsWith('local-')) return null;
+        if (!db || !id || String(id).startsWith('local-')) return null;
         return doc(db, "hostels", String(id));
     }, [db, id]);
 
@@ -223,7 +219,7 @@ export default function HostelPage() {
     }
 
     const DEMO_IMAGE = placeholders.hostel.src;
-    // Collect all valid images, prioritizing the 'photos' array from Cloudinary
+    // CRITICAL: Ensure real uploaded photos are at the top of the gallery
     const photos = Array.from(new Set([
         ...(hostel.photos || []),
         hostel.imageUrl,
@@ -258,7 +254,7 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* Main Gallery */}
+                {/* Main Gallery - Shows REAL uploaded photos first */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] sm:h-[550px] w-full rounded-[2rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
                     <div className="col-span-2 row-span-2 relative bg-muted/50">
                         <Image src={photos[0] || DEMO_IMAGE} alt={hostel.name} fill className="object-cover" priority />
@@ -276,7 +272,7 @@ export default function HostelPage() {
                         <div className="space-y-2">
                             <h2 className="text-3xl font-black text-foreground tracking-tight">Accommodation in {hostel.area || "Nagpur"}</h2>
                             <p className="text-base text-muted-foreground font-medium uppercase tracking-wider text-xs">
-                                {hostel.type} · 1 student · shared amenities
+                                {hostel.type} · {hostel.gender} Students · Verified Identity
                             </p>
                         </div>
 
@@ -285,8 +281,8 @@ export default function HostelPage() {
                                 <AvatarFallback className="bg-primary/5 font-black text-primary text-xl">SN</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="text-lg font-black text-primary">Hosted by Nest Easy Owner</p>
-                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Verified Identity · Superhost</p>
+                                <p className="text-lg font-black text-primary">Hosted by Nest Easy Verified Owner</p>
+                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Verified Identity · Real property visuals</p>
                             </div>
                         </div>
 

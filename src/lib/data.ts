@@ -3,8 +3,9 @@ import type { Hostel, Mess, RelocationService } from './types';
 import placeholders from '@/app/lib/placeholder-images.json';
 
 /**
- * @fileOverview This file manages the local simulated dataset for the Nest Easy platform.
- * Names have been updated to avoid conflicts with user-created JIT or Lonara listings.
+ * @fileOverview This file manages the local simulated dataset.
+ * Campus names like "JIT" or "Lonara" have been removed to avoid conflict 
+ * with user-created listings.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
@@ -14,13 +15,13 @@ const DEMO_OWNER_ID = "demo-owner-id";
 const DEMO_IMAGE_URL = placeholders.hostel.src;
 
 const areas = [
-    { name: 'Dharampeth', hub: 'VNIT', priceBase: 9000 },
-    { name: 'Pratap Nagar', hub: 'YCCE', priceBase: 8000 },
-    { name: 'Sitabuldi', hub: 'Central', priceBase: 11000 },
-    { name: 'Sadar', hub: 'Food Hub', priceBase: 10000 },
-    { name: 'Civil Lines', hub: 'Premium', priceBase: 15000 },
-    { name: 'Manish Nagar', hub: 'Residential', priceBase: 8500 },
-    { name: 'Hingna', hub: 'Engineering', priceBase: 7000 }
+    { name: 'Dharampeth', hub: 'Core Area', priceBase: 9000 },
+    { name: 'Pratap Nagar', hub: 'South Hub', priceBase: 8000 },
+    { name: 'Sitabuldi', hub: 'Central Junction', priceBase: 11000 },
+    { name: 'Sadar', hub: 'Food District', priceBase: 10000 },
+    { name: 'Civil Lines', hub: 'Premium Zone', priceBase: 15000 },
+    { name: 'Manish Nagar', hub: 'Residential Hub', priceBase: 8500 },
+    { name: 'Hingna', hub: 'Industrial Zone', priceBase: 7000 }
 ];
 
 const namePrefixes = ['Peaceful', 'Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic'];
@@ -51,7 +52,7 @@ const generate500Hostels = (): Hostel[] => {
             isFavorited: Math.random() > 0.8,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
-            description: `Quality student living in the heart of ${area.name}. Optimized for students attending ${area.hub}.`,
+            description: `Quality student living in the heart of ${area.name}. Optimized for students looking for affordability and safety.`,
             address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
             amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
             rules: genericRules,
