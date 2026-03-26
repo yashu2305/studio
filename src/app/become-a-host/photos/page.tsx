@@ -4,17 +4,62 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X, CheckCircle2 } from "lucide-react"
+import { Bird, Camera, Plus, Loader2, X, CheckCircle2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { useStorage, useUser } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 
+// Helper to compress image before upload
+async function compressImage(file: File): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new window.Image();
+      img.src = event.target?.result as string;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_DIM = 1200;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_DIM) {
+            height *= MAX_DIM / width;
+            width = MAX_DIM;
+          }
+        } else {
+          if (height > MAX_DIM) {
+            width *= MAX_DIM / height;
+            height = MAX_DIM;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Compression failed'));
+        }, 'image/jpeg', 0.7);
+      };
+    };
+    reader.onerror = reject;
+  });
+}
+
+interface PhotoItem {
+  id: string;
+  localUrl: string;
+  remoteUrl: string;
+  isUploading: boolean;
+  error?: boolean;
+}
+
 export default function PhotosPage() {
-  const [previews, setPreviews] = React.useState<string[]>([])
-  const [uploading, setUploading] = React.useState(false)
-  const [uploadedUrls, setUploadedUrls] = React.useState<string[]>([])
+  const [photos, setPhotos] = React.useState<PhotoItem[]>([])
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
@@ -25,47 +70,58 @@ export default function PhotosPage() {
     if (!e.target.files || !storage || !user) return
 
     const files = Array.from(e.target.files)
-    setUploading(true)
+    
+    // 1. Create local placeholders for instant feedback
+    const newItems = files.map(f => ({
+      id: Math.random().toString(36).substr(2, 9),
+      localUrl: URL.createObjectURL(f),
+      remoteUrl: "",
+      isUploading: true
+    }))
+    
+    setPhotos(prev => [...prev, ...newItems])
 
-    try {
-      const uploadPromises = files.map(async (file) => {
-        // Create a unique path for each image
+    // 2. Start optimized background uploads
+    files.forEach(async (file, index) => {
+      const targetId = newItems[index].id;
+      
+      try {
+        // Compress locally first (drastically speeds up network time)
+        const compressedBlob = await compressImage(file);
+        
         const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name}`)
-        const snapshot = await uploadBytes(storageRef, file)
+        const snapshot = await uploadBytes(storageRef, compressedBlob)
         const downloadUrl = await getDownloadURL(snapshot.ref)
-        return { downloadUrl, localUrl: URL.createObjectURL(file) }
-      })
-
-      const results = await Promise.all(uploadPromises)
-      
-      const newDownloadUrls = results.map(r => r.downloadUrl)
-      const newLocalUrls = results.map(r => r.localUrl)
-      
-      setPreviews((prev) => [...prev, ...newLocalUrls])
-      setUploadedUrls((prev) => [...prev, ...newDownloadUrls])
-      
-      toast({ title: "Upload Complete", description: `${files.length} photos saved to cloud.` })
-    } catch (error) {
-      console.error("Upload error:", error)
-      toast({ variant: "destructive", title: "Upload Failed", description: "Could not save photos. Please check your connection." })
-    } finally {
-      setUploading(false)
-    }
+        
+        setPhotos(prev => prev.map(p => 
+          p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false } : p
+        ))
+      } catch (error) {
+        console.error("Upload error:", error)
+        setPhotos(prev => prev.map(p => 
+          p.id === targetId ? { ...p, isUploading: false, error: true } : p
+        ))
+        toast({ variant: "destructive", title: "Upload Failed", description: "Could not save one of your photos." })
+      }
+    })
   }
 
-  const removePhoto = (index: number) => {
-    setPreviews((prev) => prev.filter((_, i) => i !== index))
-    setUploadedUrls((prev) => prev.filter((_, i) => i !== index))
+  const removePhoto = (id: string) => {
+    setPhotos((prev) => prev.filter((p) => p.id !== id))
   }
 
   const handleNext = () => {
+    const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Photos required", description: "Please add at least one photo of your student nest." })
+      toast({ title: "Photos required", description: "Please wait for at least one photo to finish uploading." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
     router.push("/become-a-host/title")
   }
+
+  const allUploaded = photos.every(p => !p.isUploading);
+  const someUploaded = photos.some(p => !!p.remoteUrl);
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
@@ -89,7 +145,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              Real photos help students trust your listing and make faster decisions.
+              We'll optimize your photos automatically for a faster experience.
             </p>
           </div>
 
@@ -102,54 +158,68 @@ export default function PhotosPage() {
             onChange={handleFileChange}
           />
 
-          {previews.length > 0 ? (
+          {photos.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
-              {previews.map((src, i) => (
-                <div key={i} className="relative aspect-video rounded-xl overflow-hidden bg-muted group">
+              {photos.map((photo) => (
+                <div key={photo.id} className="relative aspect-video rounded-xl overflow-hidden bg-muted group">
                   <Image 
-                    src={src} 
-                    alt={`Preview ${i}`} 
+                    src={photo.localUrl} 
+                    alt="Preview" 
                     fill 
-                    className="object-cover"
+                    className={cn("object-cover transition-opacity", photo.isUploading ? "opacity-50" : "opacity-100")}
                   />
+                  
+                  {photo.isUploading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <Loader2 className="h-6 w-6 animate-spin text-white drop-shadow-md" />
+                    </div>
+                  )}
+
+                  {photo.error && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-destructive/20">
+                        <AlertCircle className="h-6 w-6 text-destructive" />
+                    </div>
+                  )}
+
+                  {!photo.isUploading && !photo.error && (
+                    <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md shadow-sm animate-in zoom-in-50">
+                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    </div>
+                  )}
+
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <button 
-                        onClick={() => removePhoto(i)}
+                        onClick={() => removePhoto(photo.id)}
                         className="p-2 bg-white rounded-full shadow-xl"
                     >
                         <X className="h-5 w-5 text-destructive" />
                     </button>
                   </div>
-                  <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md">
-                      <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  </div>
                 </div>
               ))}
-              {previews.length < 10 && (
+              {photos.length < 10 && (
                 <button 
-                    disabled={uploading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5"
+                    className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5 group"
                 >
-                    {uploading ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : <Plus className="h-6 w-6 text-muted-foreground" />}
-                    <span className="text-xs font-bold">{uploading ? "Uploading..." : "Add more"}</span>
+                    <Plus className="h-6 w-6 text-muted-foreground group-hover:text-foreground" />
+                    <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground">Add more</span>
                 </button>
               )}
             </div>
           ) : (
             <div 
-              onClick={() => !uploading && fileInputRef.current?.click()}
+              onClick={() => fileInputRef.current?.click()}
               className="aspect-[4/3] w-full border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-6 group hover:border-foreground transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
             >
               <div className="relative">
                   <Camera className="h-16 w-16 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
                   <div className="absolute -top-2 -right-2 bg-foreground text-background rounded-full p-1 shadow-lg border-2 border-white">
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-5 w-5" />
                   </div>
               </div>
-              <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground" disabled={uploading}>
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  {uploading ? "Uploading to Cloud..." : "Select from device"}
+              <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground">
+                  Select from device
               </Button>
             </div>
           )}
@@ -169,15 +239,21 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button 
-              disabled={uploading || uploadedUrls.length === 0}
+              disabled={!someUploaded || !allUploaded}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              {!allUploaded ? (
+                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing...</>
+              ) : "Next"}
             </Button>
           </div>
         </div>
       </footer>
     </div>
   )
+}
+
+function cn(...classes: any[]) {
+  return classes.filter(Boolean).join(' ')
 }
