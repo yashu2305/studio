@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -33,6 +32,7 @@ import { Booking, Hostel } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
+import { useLanguage } from "@/components/language-provider"
 
 declare global {
   interface Window {
@@ -48,7 +48,6 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
     const handlePayment = async () => {
         if (!user) return;
         
-        // Safety check for Razorpay script
         if (typeof window === 'undefined' || !window.Razorpay) {
             toast({ 
                 variant: "destructive", 
@@ -61,7 +60,6 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
         setIsSubmitting(true);
 
         try {
-            // 1. Create Order on Backend
             const res = await fetch('/api/payment/create-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -75,7 +73,6 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
             if (!res.ok) throw new Error("Failed to create order");
             const order = await res.json();
 
-            // 2. Configure Razorpay Checkout
             const options = {
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
                 amount: order.amount,
@@ -84,7 +81,6 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                 description: `Relocation payment for ${hostelName}`,
                 order_id: order.id,
                 handler: async function (response: any) {
-                    // 3. Verify Payment
                     const verifyRes = await fetch('/api/payment/verify', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -270,6 +266,7 @@ function BookingTracker({ booking }: { booking: Booking }) {
 export default function StudentDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
+    const { t } = useLanguage();
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
@@ -286,14 +283,14 @@ export default function StudentDashboardPage() {
     return (
         <div className="p-4 sm:p-8 md:p-12 bg-background min-h-screen">
             <header className="mb-12">
-                <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Nest Tracker</h1>
-                <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">Active Relocation Journey</p>
+                <h1 className="text-4xl font-headline font-black text-primary tracking-tight">{t("student_dashboard_title")}</h1>
+                <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">{t("student_dashboard_subtitle")}</p>
             </header>
             
             <Card className="shadow-2xl border-primary/5 rounded-[2.5rem] overflow-hidden bg-card border-t-4 border-t-primary">
                 <CardHeader className="p-10 border-b bg-muted/5">
                     <CardTitle className="flex items-center gap-3 font-headline text-xl font-black text-primary uppercase">
-                        <Home className="h-6 w-6"/> Residency Status
+                        <Home className="h-6 w-6"/> {t("residency_status")}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-10">

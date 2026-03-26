@@ -16,29 +16,7 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
-
-const studentMenuItems = [
-  { href: "/dashboard/student", label: "Tracker" },
-  { href: "/hostel-search", label: "Hostels" },
-  { href: "/messes", label: "Messes" },
-  { href: "/roommate-finder", label: "Match" },
-  { href: "/bundles", label: "Bundles" },
-  { href: "/favorites", label: "Favorites" },
-]
-
-const ownerMenuItems = [
-    { href: "/dashboard/owner", label: "Hub" },
-    { href: "/dashboard/owner/listings", label: "Listings" },
-    { href: "/dashboard/owner/analytics", label: "Analytics" },
-    { href: "/dashboard/owner/settings", label: "Settings" },
-]
-
-const adminMenuItems = [
-    { href: "/dashboard/admin", label: "Overview" },
-    { href: "/dashboard/admin/users", label: "Users" },
-    { href: "/dashboard/admin/listings", label: "Listings" },
-    { href: "/dashboard/admin/reports", label: "Reports" },
-]
+import { useLanguage } from "@/components/language-provider"
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -46,7 +24,31 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { toast } = useToast()
   const { user, isUserLoading: loading } = useUser()
   const auth = useAuth()
+  const { t } = useLanguage()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
+
+  const studentMenuItems = [
+    { href: "/dashboard/student", label: t("tracker") },
+    { href: "/hostel-search", label: t("hostels") },
+    { href: "/messes", label: t("messes") },
+    { href: "/roommate-finder", label: t("match") },
+    { href: "/bundles", label: t("bundles") },
+    { href: "/favorites", label: t("favorites") },
+  ]
+
+  const ownerMenuItems = [
+      { href: "/dashboard/owner", label: t("hub") },
+      { href: "/dashboard/owner/listings", label: t("listings") },
+      { href: "/dashboard/owner/analytics", label: t("analytics") },
+      { href: "/dashboard/owner/settings", label: t("settings") },
+  ]
+
+  const adminMenuItems = [
+      { href: "/dashboard/admin", label: t("overview") },
+      { href: "/dashboard/admin/users", label: t("users") },
+      { href: "/dashboard/admin/listings", label: t("listings") },
+      { href: "/dashboard/admin/reports", label: t("reports") },
+  ]
 
   const getMenuItems = () => {
     if (pathname.startsWith('/dashboard/owner')) {
@@ -64,7 +66,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     if (!auth) return;
     try {
       await signOut(auth);
-      toast({ title: "Logged Out" });
+      toast({ title: t("log_out") });
       router.push('/');
     } catch (error) {
       toast({ variant: "destructive", title: "Logout Failed" });

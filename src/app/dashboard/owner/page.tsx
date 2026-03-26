@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -20,10 +19,12 @@ import { Badge } from "@/components/ui/badge";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
 import Link from "next/link";
+import { useLanguage } from "@/components/language-provider"
 
 export default function OwnerDashboardPage() {
     const { user } = useUser();
     const db = useFirestore();
+    const { t } = useLanguage();
 
     const bookingsQuery = useMemoFirebase(() => {
         if (!db || !user?.uid) return null;
@@ -37,7 +38,6 @@ export default function OwnerDashboardPage() {
         const confirmed = list.filter(b => b.status === 'confirmed');
         const earnings = confirmed.reduce((acc, curr) => acc + (curr.price || 0), 0);
         const ownerShare = earnings * 0.9;
-        const pendingPayout = list.filter(b => b.status === 'confirmed').length * 5000; // Mock pending
 
         return {
             totalEarnings: ownerShare,
@@ -50,8 +50,8 @@ export default function OwnerDashboardPage() {
         <div className="p-8 md:p-12 bg-background min-h-[calc(100vh-60px)]">
             <header className="mb-12 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
                 <div className="space-y-1">
-                    <h1 className="text-4xl font-headline font-black text-primary tracking-tight">Owner Hub</h1>
-                    <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">Marketplace Financials & Growth</p>
+                    <h1 className="text-4xl font-headline font-black text-primary tracking-tight">{t("owner_dashboard_title")}</h1>
+                    <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">{t("owner_dashboard_subtitle")}</p>
                 </div>
                 <div className="flex gap-4">
                     <Button asChild className="rounded-xl font-black h-12 px-6 shadow-xl bg-primary hover:bg-primary/90 text-white">
@@ -64,13 +64,12 @@ export default function OwnerDashboardPage() {
             
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
                 <div className="xl:col-span-2 space-y-10">
-                    {/* Financial Summary */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <Card className="rounded-[2rem] border-primary/5 shadow-xl bg-card overflow-hidden group">
                             <CardHeader className="p-6">
                                 <div className="flex justify-between items-center mb-2">
                                     <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Total Revenue</p>
-                                    <Badge variant="outline" className="bg-green-50 text-green-600 border-green-100 text-[8px] font-black uppercase">Marketplace Share: 90%</Badge>
+                                    <Badge variant="outline" className="bg-green-50 text-green-600 border-green-100 text-[8px] font-black uppercase">90% Share</Badge>
                                 </div>
                                 <CardTitle className="text-3xl font-black text-primary mt-1">₹{stats.totalEarnings.toLocaleString()}</CardTitle>
                             </CardHeader>
