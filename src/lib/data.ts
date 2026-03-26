@@ -3,7 +3,7 @@ import placeholders from '@/app/lib/placeholder-images.json';
 
 /**
  * @fileOverview This file manages the local simulated dataset.
- * All campus-specific names (JIT, Lonara, Girls Hostel) have been strictly removed 
+ * ALL campus-specific names (JIT, Lonara, Girls Hostel) have been PERMANENTLY REMOVED
  * to ensure that user-created Cloudinary-backed listings are unique and prioritized.
  */
 
@@ -38,7 +38,7 @@ const generate500Hostels = (): Hostel[] => {
         const gender = genders[i % genders.length];
         const type = types[i % types.length];
         
-        // COMPLETELY GENERIC NAMES: Removed all "JIT", "Lonara", or "Girls Hostel" conflicts.
+        // STRICT GENERIC NAMES ONLY: No "JIT" or "Girls Hostel" allowed in mock data
         const propertyName = `${prefix} ${area.name} ${suffix} ${i}`;
 
         list.push({
