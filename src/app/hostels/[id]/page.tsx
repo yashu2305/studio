@@ -16,9 +16,7 @@ import {
   ArrowLeft,
   MessageCircle,
   Loader2,
-  Zap,
-  Layout,
-  Image as ImageIcon
+  Zap
 } from "lucide-react"
 import { 
   Card, 
@@ -50,6 +48,7 @@ import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
 import Link from "next/link"
+import placeholders from "@/app/lib/placeholder-images.json"
 
 function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   const { user } = useUser();
@@ -219,7 +218,7 @@ export default function HostelPage() {
         );
     }
 
-    const DEMO_IMAGE = "https://placehold.co/600x400?text=demo+image";
+    const DEMO_IMAGE = placeholders.hostel.src;
     const photos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE, DEMO_IMAGE];
 
     return (
@@ -251,11 +250,11 @@ export default function HostelPage() {
                 {/* Main Gallery */}
                 <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] sm:h-[500px] w-full rounded-2xl overflow-hidden relative mb-12 shadow-md bg-muted">
                     <div className="col-span-2 row-span-2 relative bg-muted/50 border border-border/50">
-                        <Image src={photos[0] || DEMO_IMAGE} alt={hostel.name} fill className="object-cover" />
+                        <Image src={photos[0] || DEMO_IMAGE} alt={hostel.name} fill className="object-cover" data-ai-hint="demo image" />
                     </div>
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="relative bg-muted/30 border border-border/50 overflow-hidden">
-                            <Image src={photos[i] || DEMO_IMAGE} alt={`${hostel.name} ${i}`} fill className="object-cover" />
+                            <Image src={photos[i] || DEMO_IMAGE} alt={`${hostel.name} ${i}`} fill className="object-cover" data-ai-hint="demo image" />
                         </div>
                     ))}
                     <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-bold bg-white border border-black shadow-md rounded-lg px-4">Portfolio Mode</Button>

@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import {
   Search,
   Star,
@@ -41,6 +43,7 @@ import type { Mess } from "@/lib/types"
 import { useRouter } from "next/navigation"
 import { useUser } from "@/firebase"
 import { useToast } from "@/hooks/use-toast"
+import placeholders from "@/app/lib/placeholder-images.json"
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -120,7 +123,13 @@ function LocalMessCard({ mess }: { mess: Mess }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl border-border bg-card group">
       <CardHeader className="p-0 relative h-48 bg-muted flex items-center justify-center">
-        <Soup className="h-16 w-16 text-muted-foreground/20 group-hover:scale-110 transition-transform duration-500" />
+        <Image 
+            src={mess.imageUrl || placeholders.mess.src} 
+            alt={mess.name} 
+            fill 
+            className="object-cover group-hover:scale-110 transition-transform duration-500" 
+            data-ai-hint="demo image"
+        />
         <Button
           size="icon"
           variant="secondary"

@@ -7,12 +7,10 @@ import Image from "next/image"
 import { 
   Search, 
   Star, 
-  MapPin, 
   Sparkles, 
   Heart,
   Filter,
-  Bird,
-  Building
+  Bird
 } from "lucide-react"
 import { 
   CardContent, 
@@ -26,10 +24,11 @@ import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
 import { collection, query } from "firebase/firestore"
+import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  const mainImage = hostel.photos?.[0] || hostel.imageUrl || "https://placehold.co/600x400?text=demo+image";
+  const mainImage = hostel.photos?.[0] || hostel.imageUrl || placeholders.hostel.src;
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
@@ -39,6 +38,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 alt={hostel.name} 
                 fill 
                 className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                data-ai-hint="demo image"
             />
             <div className="absolute top-3 left-3">
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
