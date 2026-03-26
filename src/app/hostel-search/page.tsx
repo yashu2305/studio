@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -27,13 +28,15 @@ import placeholders from "@/app/lib/placeholder-images.json"
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
   
-  // Safe Image Protocol: Filter out unauthorized Cloudinary URLs and use high-fidelity placeholders
+  // Safe Image Protocol: Filter out legacy or unauthorized URLs
   const getSafeImage = (url?: string) => {
-    if (!url || url.includes('cloudinary.com')) return placeholders.hostel.src;
+    if (!url || url.includes('cloudinary.com') || url === "") {
+      return "https://placehold.co/600x400?text=Student+Nest";
+    }
     return url;
   };
 
-  const mainImage = getSafeImage(hostel.imageUrl);
+  const mainImage = getSafeImage(hostel.imageUrl || (hostel.photos && hostel.photos[0]));
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
