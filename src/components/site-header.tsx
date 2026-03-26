@@ -60,6 +60,13 @@ export function SiteHeader() {
     }
   }
 
+  const handleBecomeOwnerClick = (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      router.push("/login?redirect=/become-a-host");
+    }
+  }
+
   return (
     <header className="sticky top-0 z-[100] w-full bg-white border-b">
       <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
@@ -87,7 +94,11 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-4">
-          <Link href="/become-a-host" className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors text-foreground">
+          <Link 
+            href="/become-a-host" 
+            onClick={handleBecomeOwnerClick}
+            className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors text-foreground"
+          >
             Become an owner
           </Link>
           <button className="p-3 hover:bg-muted rounded-full transition-colors hidden sm:block text-foreground">
@@ -124,7 +135,7 @@ export function SiteHeader() {
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
-                <Link href="/become-a-host">Become an owner</Link>
+                <Link href="/become-a-host" onClick={handleBecomeOwnerClick}>Become an owner</Link>
               </DropdownMenuItem>
               <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
                 <Link href="#">Help Centre</Link>
