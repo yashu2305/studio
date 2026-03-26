@@ -1,18 +1,15 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
-  Search,
   Star,
   Heart,
   MessageCircle,
   Utensils,
   Loader2,
   MapPin,
-  Bird,
   Soup
 } from "lucide-react"
 
@@ -43,6 +40,7 @@ import type { Mess } from "@/lib/types"
 import { useRouter } from "next/navigation"
 import { useUser } from "@/firebase"
 import { useToast } from "@/hooks/use-toast"
+import { SiteHeader } from "@/components/site-header"
 import placeholders from "@/app/lib/placeholder-images.json"
 
 function StarRating({ rating }: { rating: number }) {
@@ -169,50 +167,12 @@ function LocalMessCard({ mess }: { mess: Mess }) {
 }
 
 export default function MessSearchPage() {
-    const [searchTerm, setSearchTerm] = React.useState("");
     const [filtered, setFiltered] = React.useState(localMesses);
     const [loading, setLoading] = React.useState(false);
-    const { user } = useUser()
-
-    const handleSearch = (e: React.FormEvent) => {
-      e.preventDefault();
-      setLoading(true);
-      setTimeout(() => {
-        const lower = searchTerm.toLowerCase();
-        setFiltered(localMesses.filter(m => 
-            m.name.toLowerCase().includes(lower)
-        ));
-        setLoading(false);
-      }, 300);
-    };
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-        <header className="p-8 md:p-12 border-b bg-card shadow-sm">
-            <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
-                <div className="flex flex-col gap-4">
-                    {!user && (
-                        <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-2">
-                            <Bird className="h-6 w-6 stroke-[3px]" />
-                            <span className="text-lg font-black tracking-tighter text-foreground uppercase">nesteasy</span>
-                        </Link>
-                    )}
-                    <div className="space-y-1">
-                        <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Daily Tiffins</h1>
-                        <p className="text-muted-foreground text-sm font-medium">Healthy and affordable meals delivered across Nagpur.</p>
-                    </div>
-                </div>
-                <form onSubmit={handleSearch} className="relative w-full max-w-md">
-                    <Input 
-                        placeholder="Search mess names..." 
-                        className="pl-12 h-12 rounded-2xl border-primary/10 shadow-sm focus:ring-primary/20 bg-background" 
-                        value={searchTerm} 
-                        onChange={e => setSearchTerm(e.target.value)} 
-                    />
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                </form>
-            </div>
-        </header>
+        <SiteHeader />
 
         <main className="flex-1 p-8 md:p-12">
             <div className="max-w-7xl mx-auto">
@@ -228,13 +188,11 @@ export default function MessSearchPage() {
                     </div>
                 ) : filtered.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {filtered.map((mess) => <LocalMessCard key={mess.id} mess={mess} />)}
+                        {filtered.map((mess) => <LocalMessCard key={String(mess.id)} mess={mess} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 bg-card rounded-3xl border-2 border-dashed border-primary/10 shadow-sm">
-                        <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
                         <p className="text-lg font-bold text-muted-foreground">No services found</p>
-                        <p className="text-muted-foreground text-xs mt-1">Try a different search term.</p>
                     </div>
                 )}
             </div>

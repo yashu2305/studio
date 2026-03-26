@@ -1,15 +1,12 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { 
-  Search, 
   Star, 
   Sparkles, 
   Heart,
-  Bird,
   Loader2
 } from "lucide-react"
 import { 
@@ -17,20 +14,18 @@ import {
   CardDescription, 
   CardTitle 
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
-import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query } from "firebase/firestore"
-import placeholders from "@/app/lib/placeholder-images.json"
+import { SiteHeader } from "@/components/site-header"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
   
-  // Safe Image Protocol: Filter out legacy or unauthorized URLs
   const getSafeImage = (url?: string) => {
-    if (!url || url.includes('cloudinary.com') || url === "") {
+    if (!url || url.includes('cloudinary.com') || url === "" || !url.startsWith('http')) {
       return "https://placehold.co/600x400?text=Student+Nest";
     }
     return url;
@@ -76,9 +71,7 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 }
 
 export default function HostelSearchPage() {
-  const [searchTerm, setSearchTerm] = React.useState("");
   const db = useFirestore()
-  const { user } = useUser()
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -88,42 +81,12 @@ export default function HostelSearchPage() {
   const { data: dbHostels, isLoading } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    const combined = [...(dbHostels || []), ...localHostels]
-    if (!searchTerm) return combined
-    const lower = searchTerm.toLowerCase()
-    return combined.filter(h => 
-        h.name.toLowerCase().includes(lower) || 
-        (h.area && h.area.toLowerCase().includes(lower))
-    )
-  }, [dbHostels, searchTerm])
+    return [...(dbHostels || []), ...localHostels]
+  }, [dbHostels])
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
-        <header className="px-6 sm:px-10 lg:px-20 py-8 border-b bg-white">
-            <div className="max-w-[1120px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
-                <div className="flex flex-col gap-4">
-                    {!user && (
-                        <Link href="/" className="flex items-center gap-2 text-primary w-fit hover:opacity-80 transition-opacity mb-4">
-                            <Bird className="h-6 w-6 stroke-[3px]" />
-                            <span className="text-lg font-black tracking-tighter text-foreground uppercase">nesteasy</span>
-                        </Link>
-                    )}
-                    <div className="space-y-1">
-                        <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Find Your Nest</h1>
-                        <p className="text-muted-foreground text-sm font-medium">Verified premium student housing across Nagpur.</p>
-                    </div>
-                </div>
-                <div className="relative w-full max-w-md">
-                    <Input 
-                        placeholder="Search area or property name..." 
-                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white" 
-                        value={searchTerm} 
-                        onChange={e => setSearchTerm(e.target.value)} 
-                    />
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                </div>
-            </div>
-        </header>
+        <SiteHeader />
         <main className="flex-1 px-6 sm:px-10 lg:px-20 py-12 bg-white">
             <div className="max-w-[1120px] mx-auto">
                 <div className="flex items-center justify-between mb-10">
@@ -143,7 +106,6 @@ export default function HostelSearchPage() {
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-[2.5rem]">
-                        <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
                         <p className="text-lg font-bold text-muted-foreground">No matches found in Nagpur</p>
                     </div>
                 )}

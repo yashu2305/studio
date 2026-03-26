@@ -2,17 +2,38 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Bird, Home, Utensils, ShieldCheck } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Bird, Home, Utensils, ShieldCheck, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUser } from "@/firebase"
 
 export default function BecomeAHostPage() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login?redirect=/become-a-host");
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+      </div>
+    )
+  }
+
+  if (!user) return null;
+
   return (
     <div className="min-h-screen bg-white flex flex-col font-body">
       <header className="h-20 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
         </Link>
-        <Link href="/dashboard/owner">
+        <Link href="/">
           <Button variant="outline" className="rounded-full px-6 font-bold text-xs border-border hover:bg-muted">
             Exit
           </Button>

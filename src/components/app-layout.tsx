@@ -4,21 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-  Home,
-  Utensils,
-  Users,
-  Package,
-  Heart,
-  Bird,
-  LayoutDashboard,
   LogOut,
-  Building,
-  BarChart2,
-  Settings,
-  Shield,
-  Loader2,
   Menu,
-  X
+  X,
+  Loader2,
+  Bird
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -26,28 +16,29 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
+import { SiteHeader } from "./site-header"
 
 const studentMenuItems = [
-  { href: "/dashboard/student", label: "Tracker", icon: LayoutDashboard },
-  { href: "/hostel-search", label: "Hostels", icon: Home },
-  { href: "/messes", label: "Messes", icon: Utensils },
-  { href: "/roommate-finder", label: "Match", icon: Users },
-  { href: "/bundles", label: "Bundles", icon: Package },
-  { href: "/favorites", label: "Favorites", icon: Heart },
+  { href: "/dashboard/student", label: "Tracker" },
+  { href: "/hostel-search", label: "Hostels" },
+  { href: "/messes", label: "Messes" },
+  { href: "/roommate-finder", label: "Match" },
+  { href: "/bundles", label: "Bundles" },
+  { href: "/favorites", label: "Favorites" },
 ]
 
 const ownerMenuItems = [
-    { href: "/dashboard/owner", label: "Hub", icon: LayoutDashboard },
-    { href: "/dashboard/owner/listings", label: "Listings", icon: Building },
-    { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
-    { href: "/dashboard/owner/settings", label: "Settings", icon: Settings },
+    { href: "/dashboard/owner", label: "Hub" },
+    { href: "/dashboard/owner/listings", label: "Listings" },
+    { href: "/dashboard/owner/analytics", label: "Analytics" },
+    { href: "/dashboard/owner/settings", label: "Settings" },
 ]
 
 const adminMenuItems = [
-    { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/admin/users", label: "Users", icon: Users },
-    { href: "/dashboard/admin/listings", label: "Listings", icon: Building },
-    { href: "/dashboard/admin/reports", label: "Reports", icon: Shield },
+    { href: "/dashboard/admin", label: "Overview" },
+    { href: "/dashboard/admin/users", label: "Users" },
+    { href: "/dashboard/admin/listings", label: "Listings" },
+    { href: "/dashboard/admin/reports", label: "Reports" },
 ]
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -74,30 +65,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     if (!auth) return;
     try {
       await signOut(auth);
-      toast({ title: "Logged Out", description: "Safe travels!" });
-      router.push('/login');
+      toast({ title: "Logged Out" });
+      router.push('/');
     } catch (error) {
-      toast({ variant: "destructive", title: "Logout Failed", description: "An error occurred." });
+      toast({ variant: "destructive", title: "Logout Failed" });
     }
   }
 
-  // Paths that should NEVER have the dashboard layout (even if logged in)
-  // We include search and public view pages here to ensure they remain clean landing-style views
-  const isMinimalLayout = [
-    '/login', 
+  const isPublicPage = [
     '/', 
-    '/register', 
     '/messes', 
     '/services', 
     '/hostel-search'
   ].includes(pathname) || 
-  pathname.startsWith('/become-a-host') || 
   pathname.startsWith('/hostels/') || 
-  pathname.startsWith('/book/') ||
   pathname.startsWith('/subscribe-mess/');
 
-  // If we are on a landing/search page OR the user isn't logged in, we skip the dashboard sidebar
-  if (isMinimalLayout || !user) {
+  const isLoginRegister = ['/login', '/register'].includes(pathname);
+  const isHostingFlow = pathname.startsWith('/become-a-host');
+
+  if (isLoginRegister || isHostingFlow) {
+    return <>{children}</>
+  }
+
+  if (isPublicPage) {
     return <>{children}</>
   }
 
@@ -108,14 +99,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
     )
   }
+
+  if (!user) {
+    return <>{children}</>
+  }
   
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Sticky Top Navbar */}
       <header className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b border-border/50 h-20 flex items-center px-6 lg:px-20">
         <div className="container mx-auto max-w-[1280px] flex items-center justify-between w-full">
           
-          {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="p-2 bg-primary rounded-xl group-hover:scale-105 transition-transform">
               <Bird className="h-6 w-6 text-white" />
@@ -123,7 +116,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <span className="text-xl font-black tracking-tighter text-foreground hidden sm:block">nesteasy</span>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-1 bg-muted/30 p-1 rounded-2xl border border-border/40">
             {menuItems.map((item) => (
               <Link 
@@ -141,46 +133,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* User Hub */}
           <div className="flex items-center gap-4">
-            {user && (
-              <div className="flex items-center gap-3">
-                <div className="text-right hidden lg:block">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-foreground leading-none">
-                    {user.displayName || user.email?.split('@')[0]}
-                  </p>
-                  <p className="text-[8px] font-bold text-primary uppercase mt-1">Verified Member</p>
-                </div>
-                <div className="h-10 w-10 rounded-full border-2 border-primary/10 flex items-center justify-center font-black text-primary text-sm uppercase bg-primary/5">
-                  {user.displayName?.[0] || user.email?.charAt(0) || 'U'}
-                </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right hidden lg:block">
+                <p className="text-[10px] font-black uppercase tracking-widest text-foreground leading-none">
+                  {user.displayName || user.email?.split('@')[0]}
+                </p>
+                <p className="text-[8px] font-bold text-primary uppercase mt-1">Verified Member</p>
               </div>
-            )}
+              <div className="h-10 w-10 rounded-full border-2 border-primary/10 flex items-center justify-center font-black text-primary text-sm uppercase bg-primary/5">
+                {user.displayName?.[0] || user.email?.charAt(0) || 'U'}
+              </div>
+            </div>
             
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={handleLogout}
-              className="text-muted-foreground hover:text-destructive hover:bg-destructive/5 rounded-xl transition-colors"
-              title="Sign Out"
-            >
+            <Button variant="ghost" size="icon" onClick={handleLogout} className="rounded-xl">
               <LogOut className="h-5 w-5" />
             </Button>
 
-            {/* Mobile Menu Trigger */}
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="md:hidden rounded-xl"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
+            <Button variant="ghost" size="icon" className="md:hidden rounded-xl" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div className="md:hidden fixed inset-0 z-[90] bg-white animate-in fade-in duration-300 pt-20">
           <nav className="flex flex-col p-8 gap-4">
@@ -190,13 +166,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-4 p-4 rounded-2xl text-lg font-black tracking-tight transition-all",
-                  pathname === item.href 
-                    ? "bg-primary text-white" 
-                    : "text-muted-foreground bg-muted/20"
+                  "p-4 rounded-2xl text-lg font-black tracking-tight",
+                  pathname === item.href ? "bg-primary text-white" : "bg-muted/20"
                 )}
               >
-                <item.icon className="h-6 w-6" />
                 {item.label}
               </Link>
             ))}
@@ -204,7 +177,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
         <div className="container mx-auto max-w-[1280px]">
           {children}
