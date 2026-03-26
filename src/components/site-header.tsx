@@ -105,43 +105,40 @@ export function SiteHeader() {
             <Globe className="h-4 w-4" />
           </button>
           
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
-                <Menu className="h-4 w-4 text-foreground" />
-                <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
-                  {user ? (
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
+                  <Menu className="h-4 w-4 text-foreground" />
+                  <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center overflow-hidden border border-primary/10">
                     <span className="text-xs font-black text-white">{user.displayName?.[0] || user.email?.[0] || 'U'}</span>
-                  ) : (
-                    <UserIcon className="h-5 w-5 text-white" />
-                  )}
+                  </div>
                 </div>
-              </div>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-white border-none">
-              {user ? (
-                <>
-                  <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
-                    <Link href="/dashboard/student">My Tracker</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" onClick={handleLogout}>
-                    Log out
-                  </DropdownMenuItem>
-                </>
-              ) : (
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-white border-none">
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
-                  <Link href="/login">Log in or sign up</Link>
+                  <Link href="/dashboard/student">My Tracker</Link>
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
-                <Link href="/become-a-host" onClick={handleBecomeOwnerClick}>Become an owner</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
-                <Link href="#">Help Centre</Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" onClick={handleLogout}>
+                  Log out
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
+                  <Link href="/become-a-host">Become an owner</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
+                  <Link href="#">Help Centre</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
+              <Menu className="h-4 w-4 text-foreground" />
+              <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
+                <UserIcon className="h-5 w-5 text-white" />
+              </div>
+            </Link>
+          )}
         </div>
       </div>
 
