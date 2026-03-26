@@ -21,6 +21,10 @@ const areas = [
 const namePrefixes = ['Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic', 'Serene'];
 const nameSuffixes = ['Stay', 'Accommodations', 'Studio', 'Hub', 'Suites', 'Living'];
 
+/**
+ * Generates deterministic hostel data to avoid hydration mismatches.
+ * Values are calculated using the index instead of Math.random().
+ */
 const generateHostels = (count: number): Hostel[] => {
     const list: Hostel[] = [];
     const genders: ('Male' | 'Female' | 'Co-ed')[] = ['Male', 'Female', 'Co-ed'];
@@ -40,21 +44,24 @@ const generateHostels = (count: number): Hostel[] => {
             name: propertyName,
             city: 'Nagpur',
             area: area.name,
-            price: area.priceBase + (Math.floor(Math.random() * 20) * 100),
-            rating: 3.5 + (Math.random() * 1.5),
+            // Deterministic price based on index
+            price: area.priceBase + ((i * 123) % 20) * 100,
+            // Deterministic rating between 3.5 and 5.0
+            rating: Number((3.5 + ((i * 7) % 16) / 10).toFixed(1)),
             gender: gender,
             imageUrl: DEMO_IMAGE_URL,
             photos: [], 
-            isFavorited: false,
-            safetyScore: 7.0 + (Math.random() * 3.0),
+            isFavorited: i % 5 === 0,
+            // Deterministic safety score
+            safetyScore: Number((7.0 + ((i * 3) % 31) / 10).toFixed(1)),
             type: type,
             description: `Quality student living in ${area.name}. Optimized for students looking for affordability and safety.`,
-            address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
-            amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
+            address: `${(i * 17) % 500}, Main Road, ${area.name}`,
+            amenities: genericAmenities.slice(0, 3 + (i % 4)),
             rules: genericRules,
             ownerUid: DEMO_OWNER_ID,
-            totalCapacity: 10 + Math.floor(Math.random() * 20),
-            studentRooms: 5 + Math.floor(Math.random() * 10)
+            totalCapacity: 10 + (i % 15),
+            studentRooms: 5 + (i % 8)
         });
     }
     return list;
@@ -72,11 +79,11 @@ const generateMesses = (count: number): Mess[] => {
             id: `local-mess-${i}`,
             name: `${name} Tiffins ${area.name}`,
             type: types[i % types.length],
-            rating: 3.8 + (Math.random() * 1.2),
-            distance: Number((Math.random() * 3).toFixed(1)),
+            rating: Number((3.8 + ((i * 9) % 13) / 10).toFixed(1)),
+            distance: Number(((i * 3) % 25 / 10).toFixed(1)),
             imageUrl: placeholders.mess.src,
-            isFavorited: false,
-            price: 2500 + (Math.floor(Math.random() * 15) * 100),
+            isFavorited: i % 4 === 0,
+            price: 2500 + ((i * 150) % 1500),
             ownerUid: `owner-mess-${i}`
         });
     }
@@ -96,8 +103,8 @@ const generateServices = (count: number): RelocationService[] => {
             id: `local-service-${i}`,
             name: `${name} ${cat} ${i}`,
             category: cat,
-            rating: 4.0 + (Math.random() * 1.0),
-            price: 500 + (Math.floor(Math.random() * 50) * 100),
+            rating: Number((4.0 + ((i * 5) % 11) / 10).toFixed(1)),
+            price: 500 + ((i * 200) % 4500),
             imageUrl: placeholders.service.src,
             area: area.name,
             ownerUid: `owner-service-${i}`
