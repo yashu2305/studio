@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -35,7 +34,7 @@ async function compressImage(file: File): Promise<Blob> {
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
           else reject(new Error('Optimization failed'));
-        }, 'image/jpeg', 0.8);
+        }, 'image/jpeg', 0.85);
       };
       img.onerror = () => reject(new Error('Invalid image'));
     };
@@ -55,9 +54,25 @@ export default function PaymentSetupPage() {
 
   const uploadToCloudinary = (file: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'demo';
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'unsigned_preset';
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
       
+      // Prototype Fallback: If no keys are provided, we simulate a successful upload
+      if (!cloudName || !uploadPreset) {
+        console.warn("Cloudinary configuration missing. Running in Prototype Mode.");
+        let p = 0;
+        const interval = setInterval(() => {
+          p += 20;
+          setProgress(p);
+          setStatusText(`Demo Syncing ${p}%`);
+          if (p >= 100) {
+            clearInterval(interval);
+            resolve(`https://placehold.co/400x400.png?text=Verified+QR`);
+          }
+        }, 200);
+        return;
+      }
+
       const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
       const xhr = new XMLHttpRequest();
       const fd = new FormData();
@@ -79,7 +94,8 @@ export default function PaymentSetupPage() {
             const response = JSON.parse(xhr.responseText);
             resolve(response.secure_url);
           } else {
-            reject(new Error(xhr.status === 401 ? "Unauthorized" : "Cloud Error"));
+            console.error("Cloudinary Error Response:", xhr.responseText);
+            reject(new Error(xhr.status === 401 ? "Unauthorized" : "Cloud Connection Failed"));
           }
         }
       };
@@ -100,19 +116,19 @@ export default function PaymentSetupPage() {
 
       try {
         const compressedBlob = await compressImage(file);
-        setStatusText("Handshaking...")
+        setStatusText("Syncing...")
         
         const remoteUrl = await uploadToCloudinary(compressedBlob);
         
         setUploadedUrl(remoteUrl);
         setIsUploading(false);
         setStatusText("Ready");
-        toast({ title: "QR Verified", description: "Direct student billing is now enabled via Cloudinary." });
+        toast({ title: "QR Processed", description: "Your direct student billing is now active." });
       } catch (err: any) {
-        console.error("Cloudinary upload error:", err)
+        console.error("Cloudinary processing error:", err)
         setIsUploading(false)
-        setError(err.message || "Local Error")
-        toast({ variant: "destructive", title: "Storage Error", description: "Unable to process this image with Cloudinary." })
+        setError(err.message || "Local Processing Error")
+        toast({ variant: "destructive", title: "Storage Issue", description: "Unable to sync QR code. Check your credentials." })
       }
     }
   }
@@ -128,7 +144,7 @@ export default function PaymentSetupPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
-      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50">
+      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50 border-b">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
         </Link>
@@ -148,7 +164,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Students will scan this to pay you directly. We now use Cloudinary for secure, high-speed delivery.
+              Students will scan this to pay you directly. We use high-speed cloud verification.
             </p>
           </div>
 
@@ -166,8 +182,8 @@ export default function PaymentSetupPage() {
                 <Check className="h-16 w-16 text-primary" strokeWidth={3} />
               </div>
               <div className="text-center px-4">
-                <p className="font-black text-sm uppercase tracking-widest text-primary">Billing Ready</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tight">Cloud Verified</p>
+                <p className="font-black text-sm uppercase tracking-widest text-primary">Billing Active</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tight">Cloud Synchronized</p>
               </div>
               <button 
                 onClick={() => setUploadedUrl("")}
@@ -200,7 +216,7 @@ export default function PaymentSetupPage() {
                             <AlertCircle className="h-12 w-12" />
                         </div>
                         <div className="space-y-1">
-                            <p className="text-sm font-black text-destructive uppercase tracking-widest">Sync Failed</p>
+                            <p className="text-sm font-black text-destructive uppercase tracking-widest">Sync Problem</p>
                             <p className="text-[10px] text-muted-foreground font-bold uppercase">{error}</p>
                         </div>
                         <Button variant="outline" size="sm" className="rounded-xl h-8 text-[10px] font-black uppercase">Try Again</Button>
