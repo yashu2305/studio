@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
@@ -44,6 +45,18 @@ const translations: Record<Language, Record<string, string>> = {
     admin_dashboard_title: "Admin Revenue Centre",
     admin_dashboard_subtitle: "Platform Governance & Financial Oversight",
     
+    // Review Metrics
+    review_metrics_title: "How was your stay?",
+    cleanliness: "Cleanliness",
+    accuracy: "Accuracy",
+    check_in: "Check-in",
+    communication: "Communication",
+    location: "Location",
+    value: "Value",
+    submit_review: "Submit Review",
+    monthly_feedback: "Monthly Feedback",
+    rate_your_stay: "Rate Your Stay",
+
     // CTAs & Labels
     get_started: "Get Started",
     try_hosting: "Try hosting",
@@ -90,6 +103,18 @@ const translations: Record<Language, Record<string, string>> = {
     owner_dashboard_subtitle: "मार्केटप्लेस वित्तीय और विकास",
     admin_dashboard_title: "एडमिन राजस्व केंद्र",
     admin_dashboard_subtitle: "प्लेटफॉर्म गवर्नेंस और वित्तीय निरीक्षण",
+
+    // Review Metrics
+    review_metrics_title: "आपका प्रवास कैसा रहा?",
+    cleanliness: "स्वच्छता",
+    accuracy: "सटीकता",
+    check_in: "चेक-इन",
+    communication: "संचार",
+    location: "स्थान",
+    value: "मूल्य",
+    submit_review: "समीक्षा भेजें",
+    monthly_feedback: "मासिक प्रतिक्रिया",
+    rate_your_stay: "अपने प्रवास को रेट करें",
 
     // CTAs & Labels
     get_started: "शुरू करें",
@@ -138,11 +163,23 @@ const translations: Record<Language, Record<string, string>> = {
     admin_dashboard_title: "अ‍ॅडमिन महसूल केंद्र",
     admin_dashboard_subtitle: "प्लॅटफॉर्म प्रशासन आणि आर्थिक देखरेख",
 
+    // Review Metrics
+    review_metrics_title: "तुमचा मुक्काम कसा होता?",
+    cleanliness: "स्वच्छता",
+    accuracy: "अचूकता",
+    check_in: "चेक-इन",
+    communication: "संवाद",
+    location: "स्थान",
+    value: "मूल्य",
+    submit_review: "समीक्षा सबमिट करा",
+    monthly_feedback: "मासिक अभिप्राय",
+    rate_your_stay: "तुमच्या मुक्कामाला रेट करा",
+
     // CTAs & Labels
     get_started: "सुरू करा",
     try_hosting: "होस्टिंग करून पहा",
     hosting_title: "विद्यार्थ्यांना होस्ट करून अतिरिक्त उत्पन्न मिळवा.",
-    hosting_desc: "नेस्ट ईझी समुदायात सामील व्हा. तुमची मालमत्ता सूचीबद्ध करा आणि नागपूरमधील हजारो विद्यार्थ्यांपर्यंत पोहोचा.",
+    hosting_desc: "नेस्ट ईझी समुदायात सामील व्हा. तुमची मालमत्ता सूचीबद्ध करा आणि नागपुरमधील हजारो विद्यार्थ्यांपर्यंत पोहोचा.",
     guest_favourite: "अतिथी आवडते",
     guest_favourite_summary: "पाहुण्यांच्या मते, नेस्टईझीवरील सर्वात आवडत्या घरांपैकी एक",
     popular_nagpur: "नागपूरमधील लोकप्रिय घरे",

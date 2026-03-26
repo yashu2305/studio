@@ -13,7 +13,9 @@ import {
   Loader2,
   Clock,
   Building,
-  CreditCard
+  CreditCard,
+  CheckCircle2,
+  MessageCircle
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -24,6 +26,8 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import type { Hostel } from "@/lib/types"
+import { ReviewFormDialog } from "@/components/review-form-dialog"
+import { useLanguage } from "@/components/language-provider"
 
 declare global {
   interface Window {
@@ -36,9 +40,11 @@ export default function RequestToBookPage() {
     const router = useRouter();
     const { user } = useUser();
     const db = useFirestore();
+    const { t } = useLanguage();
     const { toast } = useToast();
     const [message, setMessage] = React.useState("");
     const [isSubmitting, setIsSubmitting] = React.useState(false);
+    const [isSuccess, setIsSuccess] = React.useState(false);
 
     const localHostel = localHostels.find(h => String(h.id) === String(id));
     
@@ -64,12 +70,52 @@ export default function RequestToBookPage() {
         return <div className="p-20 text-center font-bold">Property not found</div>;
     }
 
+    if (isSuccess) {
+        return (
+            <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center">
+                <div className="max-w-md space-y-10 animate-in fade-in zoom-in duration-700">
+                    <div className="mx-auto h-24 w-24 bg-green-50 rounded-full flex items-center justify-center text-green-600 shadow-inner">
+                        <CheckCircle2 className="h-12 w-12" />
+                    </div>
+                    <div className="space-y-4">
+                        <h1 className="text-4xl font-black tracking-tight">Booking Requested!</h1>
+                        <p className="text-lg text-muted-foreground font-medium leading-relaxed">
+                            Payment authorized. The owner of <strong>{hostel.name}</strong> has been notified and will verify your stay shortly.
+                        </p>
+                    </div>
+                    
+                    <div className="p-8 border-2 border-dashed border-primary/10 rounded-[2.5rem] bg-muted/5 space-y-6">
+                        <div className="flex items-center justify-center gap-3 text-primary">
+                            <MessageCircle className="h-5 w-5" />
+                            <span className="text-[10px] font-black uppercase tracking-widest">Help the Community</span>
+                        </div>
+                        <p className="text-sm font-bold text-foreground">While you wait, would you like to rate your communication experience so far?</p>
+                        <ReviewFormDialog 
+                            propertyId={String(hostel.id)} 
+                            propertyName={hostel.name}
+                            trigger={
+                                <Button className="w-full h-12 rounded-xl font-black bg-primary text-white shadow-lg">
+                                    Leave Initial Feedback
+                                </Button>
+                            }
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        <Button asChild variant="outline" className="h-12 rounded-xl font-black border-primary/20 text-primary hover:bg-primary/5">
+                            <Link href="/dashboard/student">Go to Nest Tracker</Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     const handlePayment = async () => {
         if (!user) return;
         setIsSubmitting(true);
 
         try {
-            // 1. Create Order on Backend
             const res = await fetch('/api/payment/create-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -81,7 +127,6 @@ export default function RequestToBookPage() {
             });
             const order = await res.json();
 
-            // 2. Initialize Razorpay Checkout
             const options = {
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
                 amount: order.amount,
@@ -90,7 +135,6 @@ export default function RequestToBookPage() {
                 description: `Booking for ${hostel.name}`,
                 order_id: order.id,
                 handler: async function (response: any) {
-                    // 3. Verify Payment on Backend
                     const verifyRes = await fetch('/api/payment/verify', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -113,7 +157,7 @@ export default function RequestToBookPage() {
                     const result = await verifyRes.json();
                     if (result.success) {
                         toast({ title: "Booking Confirmed!", description: "Your stay has been secured successfully." });
-                        router.push("/dashboard/student");
+                        setIsSuccess(true);
                     } else {
                         toast({ variant: "destructive", title: "Payment Failed", description: "Verification failed." });
                     }

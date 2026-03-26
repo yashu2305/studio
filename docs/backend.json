@@ -78,20 +78,29 @@
       },
       "required": ["studentId", "ownerId", "type", "status", "createdAt"]
     },
-    "Inquiry": {
-      "title": "Inquiry",
+    "Review": {
+      "title": "Review",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "senderId": { "type": "string" },
-        "senderName": { "type": "string" },
-        "ownerId": { "type": "string" },
-        "hostelId": { "type": "number" },
-        "hostelName": { "type": "string" },
-        "message": { "type": "string" },
+        "studentId": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "rating": { "type": "number" },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "cleanliness": { "type": "number" },
+            "accuracy": { "type": "number" },
+            "checkIn": { "type": "number" },
+            "communication": { "type": "number" },
+            "location": { "type": "number" },
+            "value": { "type": "number" }
+          }
+        },
+        "comment": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["senderId", "ownerId", "message", "createdAt"]
+      "required": ["studentId", "propertyId", "rating", "createdAt"]
     }
   },
   "auth": {
@@ -124,11 +133,11 @@
         }
       },
       {
-        "path": "/inquiries/{inquiryId}",
+        "path": "/reviews/{reviewId}",
         "definition": {
-          "entityName": "Inquiry",
-          "schema": { "$ref": "#/backend/entities/Inquiry" },
-          "description": "Direct student inquiries."
+          "entityName": "Review",
+          "schema": { "$ref": "#/backend/entities/Review" },
+          "description": "Student feedback and detailed metric ratings."
         }
       }
     ]

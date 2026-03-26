@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -12,7 +13,8 @@ import {
     MapPin,
     Building,
     ShieldCheck,
-    Zap
+    Zap,
+    MessageCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -33,6 +35,7 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
+import { ReviewFormDialog } from "@/components/review-form-dialog"
 
 declare global {
   interface Window {
@@ -187,6 +190,7 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
 
 function BookingTracker({ booking }: { booking: Booking }) {
     const db = useFirestore();
+    const { t } = useLanguage();
     const docRef = useMemoFirebase(() => {
         if (!db || !booking.hostelId) return null;
         return doc(db, "hostels", String(booking.hostelId));
@@ -253,9 +257,25 @@ function BookingTracker({ booking }: { booking: Booking }) {
             </div>
 
             <div className="flex flex-col sm:flex-row justify-between items-end gap-6 pt-4">
-                <div className="space-y-1">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Base Rent</p>
-                    <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
+                <div className="space-y-4">
+                    <div className="space-y-1">
+                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Base Rent</p>
+                        <p className="text-3xl font-black text-primary font-headline">₹{booking.price.toLocaleString()}</p>
+                    </div>
+                    {isAccepted && (
+                        <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10">
+                            <p className="text-[9px] font-black uppercase text-primary tracking-widest mb-2">{t("monthly_feedback")}</p>
+                            <ReviewFormDialog 
+                                propertyId={String(booking.hostelId)} 
+                                propertyName={String(booking.hostelName)}
+                                trigger={
+                                    <Button variant="outline" size="sm" className="h-8 rounded-lg font-black text-[10px] uppercase tracking-widest border-primary/20 text-primary hover:bg-primary/5 transition-all">
+                                        <MessageCircle className="h-3 w-3 mr-2" /> {t("rate_your_stay")}
+                                    </Button>
+                                }
+                            />
+                        </div>
+                    )}
                 </div>
                 {isAccepted && <PaymentDialog booking={booking} amount={booking.price} hostelName={booking.hostelName!} />}
             </div>
