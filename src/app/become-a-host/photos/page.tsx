@@ -1,16 +1,18 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, X, CheckCircle2 } from "lucide-react"
+import { Bird, Camera, Plus, X, CheckCircle2, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 
 interface PhotoItem {
   id: string;
-  localUrl: string;
+  url: string;
+  isUploading: boolean;
 }
 
 export default function PhotosPage() {
@@ -19,17 +21,49 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadFile = async (file: File): Promise<string | null> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('folder', 'nestease_hostels')
+
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      })
+      const data = await res.json()
+      return data.secure_url
+    } catch (error) {
+      console.error("Upload error:", error)
+      return null
+    }
+  }
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
 
     const files = Array.from(e.target.files)
+    
+    // Add local previews first
     const newItems = files.map(f => ({
       id: Math.random().toString(36).substr(2, 9),
-      localUrl: URL.createObjectURL(f),
+      url: URL.createObjectURL(f),
+      isUploading: true
     }))
-    
     setPhotos(prev => [...prev, ...newItems])
-    toast({ title: "Preview added", description: "Storage is disabled. Using verified placeholders for live view." })
+
+    // Perform actual uploads
+    for (let i = 0; i < files.length; i++) {
+      const remoteUrl = await uploadFile(files[i])
+      setPhotos(prev => prev.map(p => {
+        if (p.url === newItems[i].url) {
+          return { ...p, url: remoteUrl || p.url, isUploading: false }
+        }
+        return p
+      }))
+    }
+    
+    toast({ title: "Images Synced", description: "Your photos are now stored in the cloud." })
   }
 
   const removePhoto = (id: string) => {
@@ -37,7 +71,8 @@ export default function PhotosPage() {
   }
 
   const handleNext = () => {
-    sessionStorage.setItem('pending_listing_visuals_preview', 'true')
+    const uploadedUrls = photos.filter(p => !p.isUploading).map(p => p.url)
+    sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
     router.push("/become-a-host/title")
   }
 
@@ -60,10 +95,10 @@ export default function PhotosPage() {
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
-              Preview your visuals
+              Add some photos of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Image storage is disabled. Placeholders will be used for the live listing.
+              High-quality photos help students feel at home.
             </p>
           </div>
 
@@ -73,11 +108,17 @@ export default function PhotosPage() {
             <div className="grid grid-cols-2 gap-6">
               {photos.map((photo) => (
                 <div key={photo.id} className="relative aspect-video rounded-[2rem] overflow-hidden bg-muted group border-2 shadow-md">
-                  <Image src={photo.localUrl} alt="Preview" fill className="object-cover" />
+                  <Image src={photo.url} alt="Preview" fill className="object-cover" />
                   
-                  <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5">
-                      <CheckCircle2 className="h-5 w-5 text-green-600" />
-                  </div>
+                  {photo.isUploading ? (
+                    <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
+                        <Loader2 className="h-8 w-8 text-primary animate-spin" />
+                    </div>
+                  ) : (
+                    <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                    </div>
+                  )}
 
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <button onClick={() => removePhoto(photo.id)} className="p-3 bg-white rounded-full shadow-2xl hover:scale-110 transition-transform active:scale-90">
@@ -105,7 +146,7 @@ export default function PhotosPage() {
               </div>
               <div className="text-center space-y-2">
                 <p className="font-black text-xl text-primary tracking-tight">Select property photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Visual preview only (No storage sync)</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Synced with Cloudinary Storage</p>
               </div>
             </div>
           )}
@@ -124,7 +165,11 @@ export default function PhotosPage() {
             <Link href="/become-a-host/amenities" className="text-sm font-black underline hover:bg-muted px-6 py-2 rounded-xl transition-colors text-foreground uppercase tracking-widest">
               Back
             </Link>
-            <Button onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
+            <Button 
+              onClick={handleNext} 
+              disabled={photos.some(p => p.isUploading)}
+              className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]"
+            >
               Next Step
             </Button>
           </div>

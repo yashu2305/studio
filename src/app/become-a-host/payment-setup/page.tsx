@@ -1,28 +1,49 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, QrCode, Plus, Check } from "lucide-react"
+import { Bird, QrCode, Plus, Check, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 
 export default function PaymentSetupPage() {
-  const [selectedFile, setSelectedFile] = React.useState<string | null>(null)
+  const [remoteUrl, setRemoteUrl] = React.useState<string | null>(null)
+  const [isUploading, setIsUploading] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const url = URL.createObjectURL(e.target.files[0])
-      setSelectedFile(url)
-      toast({ title: "QR selected", description: "Visual preview only. Data storage is inactive." })
+      const file = e.target.files[0]
+      setIsUploading(true)
+      
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('folder', 'nestease_billing')
+
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        })
+        const data = await res.json()
+        setRemoteUrl(data.secure_url)
+        toast({ title: "QR Synced", description: "Billing information captured successfully." })
+      } catch (error) {
+        toast({ variant: "destructive", title: "Sync failed", description: "Check your cloud connection." })
+      } finally {
+        setIsUploading(false)
+      }
     }
   }
 
   const handleNext = () => {
-    sessionStorage.setItem('pending_listing_qr_preview', 'true')
+    if (remoteUrl) {
+      sessionStorage.setItem('pending_listing_qr_url', remoteUrl)
+    }
     router.push("/become-a-host/finish-up")
   }
 
@@ -48,22 +69,26 @@ export default function PaymentSetupPage() {
               Set up your billing QR
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Visual preview only. No data will be stored in the cloud.
+              Direct student-to-owner payments. Securely synced to Cloudinary.
             </p>
           </div>
 
           <input type="file" accept="image/*" className="hidden" ref={fileInputRef} onChange={handleFileChange} />
 
-          {selectedFile ? (
+          {isUploading ? (
+            <div className="aspect-square max-w-[320px] mx-auto rounded-[3.5rem] bg-muted flex items-center justify-center">
+                <Loader2 className="h-12 w-12 text-primary animate-spin" />
+            </div>
+          ) : remoteUrl ? (
             <div className="relative aspect-square max-w-[320px] mx-auto rounded-[3.5rem] bg-primary/5 flex flex-col items-center justify-center gap-6 border-4 border-primary shadow-2xl">
               <div className="p-8 bg-white rounded-3xl shadow-lg border border-primary/5">
                 <Check className="h-20 w-20 text-primary" strokeWidth={4} />
               </div>
               <div className="text-center px-6">
-                <p className="font-black text-lg uppercase tracking-widest text-primary">QR Selected</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Visual Preview Mode</p>
+                <p className="font-black text-lg uppercase tracking-widest text-primary">Cloud Active</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Cloudinary Storage</p>
               </div>
-              <button onClick={() => setSelectedFile(null)} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all">
+              <button onClick={() => setRemoteUrl(null)} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all">
                 <Plus className="h-5 w-5 rotate-45 text-destructive" />
               </button>
             </div>
@@ -80,7 +105,7 @@ export default function PaymentSetupPage() {
                   </div>
                   <div className="text-center">
                       <p className="font-black text-xl text-primary tracking-tight">Select Billing QR</p>
-                      <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Cloud storage disabled</p>
+                      <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Sync to dj5mmoap6 bucket</p>
                   </div>
               </div>
             </div>
@@ -100,7 +125,7 @@ export default function PaymentSetupPage() {
             <Link href="/become-a-host/description" className="text-sm font-black underline hover:bg-muted px-6 py-2 rounded-xl transition-colors text-foreground uppercase tracking-widest">
               Back
             </Link>
-            <Button onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
+            <Button onClick={handleNext} disabled={isUploading} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
               Final Step
             </Button>
           </div>

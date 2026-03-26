@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -9,7 +10,8 @@ import {
   Sparkles, 
   Heart,
   Bird,
-  Loader2
+  Loader2,
+  Cloud
 } from "lucide-react"
 import { 
   CardContent, 
@@ -26,7 +28,8 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  const mainImage = hostel.imageUrl || placeholders.hostel.src;
+  const mainImage = hostel.imageUrl || (hostel.photos && hostel.photos[0]) || placeholders.hostel.src;
+  const isCloudSynced = hostel.imageUrl?.includes('cloudinary.com') || hostel.photos?.some(p => p.includes('cloudinary.com'));
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
@@ -42,6 +45,11 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
                     Verified Nest
                 </Badge>
+                {isCloudSynced && (
+                    <Badge className="bg-primary/95 text-white font-black text-[8px] uppercase border-none py-0.5 px-2 w-fit">
+                        <Cloud className="h-2 w-2 mr-1 inline" /> Cloud Active
+                    </Badge>
+                )}
             </div>
             <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                 <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
