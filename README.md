@@ -3,35 +3,58 @@
 
 Student Nest is a modern relocation platform designed to help students find hostels, tiffin services, and compatible roommates in new cities like Nagpur.
 
-## 🚀 Deployment Guide (Vercel)
+## 🚀 Step-by-Step Deployment Guide (Vercel)
 
-To deploy this project on Vercel, follow these steps:
+Follow these exact steps to take your project from Firebase Studio to production on Vercel.
 
-### 1. Environment Variables
-Add the following keys in your Vercel Project Settings (**Settings > Environment Variables**):
+### 1. Prepare your Repository
+1.  Create a new repository on [GitHub](https://github.com).
+2.  Initialize git in your local project folder (if not already done).
+3.  Push your code to the GitHub repository:
+    ```bash
+    git remote add origin <your-repo-url>
+    git branch -M main
+    git add .
+    git commit -m "Initial commit"
+    git push -u origin main
+    ```
+
+### 2. Connect to Vercel
+1.  Log in to [Vercel](https://vercel.com).
+2.  Click **"Add New"** > **"Project"**.
+3.  Import the repository you just created.
+
+### 3. Configure Environment Variables (CRITICAL)
+Before clicking "Deploy", expand the **Environment Variables** section and add the following keys. You can find these values in your project configuration or local `.env` file:
 
 #### Firebase Configuration
-*   `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-*   `NEXT_PUBLIC_FIREBASE_APP_ID`
-*   `NEXT_PUBLIC_FIREBASE_API_KEY`
-*   `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-*   `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+*   `NEXT_PUBLIC_FIREBASE_PROJECT_ID`: Found in `src/firebase/config.ts`.
+*   `NEXT_PUBLIC_FIREBASE_APP_ID`: Found in `src/firebase/config.ts`.
+*   `NEXT_PUBLIC_FIREBASE_API_KEY`: Found in `src/firebase/config.ts`.
+*   `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`: Found in `src/firebase/config.ts`.
+*   `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`: Found in `src/firebase/config.ts`.
 
 #### Generative AI (Genkit)
-*   `GOOGLE_GENAI_API_KEY`: Your Google AI Studio API key for roommate matching and smart suggestions.
+*   `GOOGLE_GENAI_API_KEY`: Your API key from Google AI Studio (needed for Roommate Matching).
 
 #### Payments (Razorpay)
-*   `RAZORPAY_KEY_ID`: Your public Razorpay key.
-*   `RAZORPAY_KEY_SECRET`: Your secret Razorpay key (Keep this server-side only).
+*   `NEXT_PUBLIC_RAZORPAY_KEY_ID`: Your public Razorpay Test/Live key.
+*   `RAZORPAY_KEY_SECRET`: Your secret Razorpay key.
 
 #### Database (MongoDB)
-*   `MONGODB_URI`: Connection string for storing bookings and financial records.
+*   `MONGODB_URI`: Your MongoDB connection string (e.g., from MongoDB Atlas).
 
-### 2. Build Commands
-Vercel will automatically detect the Next.js project. Use the default settings:
-*   **Framework Preset:** Next.js
-*   **Build Command:** `next build`
-*   **Output Directory:** `.next`
+### 4. Build and Deploy
+1.  Keep the default build settings (Framework Preset: Next.js).
+2.  Click **"Deploy"**.
+3.  Once finished, Vercel will provide a production URL (e.g., `student-nest.vercel.app`).
+
+### 5. Final Step: Authorize Production Domain
+For Authentication (like Google Sign-in) to work, you **must** authorize your new domain:
+1.  Go to the [Firebase Console](https://console.firebase.google.com).
+2.  Select your project.
+3.  Navigate to **Build** > **Authentication** > **Settings** > **Authorized Domains**.
+4.  Click **"Add Domain"** and paste your Vercel URL (e.g., `student-nest.vercel.app`).
 
 ---
 
