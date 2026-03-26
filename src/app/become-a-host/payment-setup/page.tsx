@@ -17,12 +17,12 @@ export default function PaymentSetupPage() {
     if (e.target.files && e.target.files[0]) {
       const url = URL.createObjectURL(e.target.files[0])
       setSelectedFile(url)
-      toast({ title: "QR selected", description: "QR added to preview. Storage is disabled." })
+      toast({ title: "QR selected", description: "Visual preview only. Data storage is inactive." })
     }
   }
 
   const handleNext = () => {
-    sessionStorage.setItem('pending_listing_qr_simulated', 'true')
+    sessionStorage.setItem('pending_listing_qr_preview', 'true')
     router.push("/become-a-host/finish-up")
   }
 

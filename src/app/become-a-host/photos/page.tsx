@@ -7,7 +7,6 @@ import { Bird, Camera, Plus, X, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
-import placeholders from "@/app/lib/placeholder-images.json"
 
 interface PhotoItem {
   id: string;
@@ -30,7 +29,7 @@ export default function PhotosPage() {
     }))
     
     setPhotos(prev => [...prev, ...newItems])
-    toast({ title: "Preview added", description: "Photos added to preview. No storage storage is active." })
+    toast({ title: "Preview added", description: "Storage is disabled. Using verified placeholders for live view." })
   }
 
   const removePhoto = (id: string) => {
@@ -38,8 +37,7 @@ export default function PhotosPage() {
   }
 
   const handleNext = () => {
-    // We don't store real URLs anymore, so we just proceed
-    sessionStorage.setItem('pending_listing_photos_simulated', 'true')
+    sessionStorage.setItem('pending_listing_visuals_preview', 'true')
     router.push("/become-a-host/title")
   }
 
@@ -107,7 +105,7 @@ export default function PhotosPage() {
               </div>
               <div className="text-center space-y-2">
                 <p className="font-black text-xl text-primary tracking-tight">Select property photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Visual preview only (No cloud storage)</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Visual preview only (No storage sync)</p>
               </div>
             </div>
           )}

@@ -211,9 +211,7 @@ export default function HostelPage() {
         );
     }
 
-    // Safe Image Protocol: Filter out Cloudinary or invalid URLs
-    const isMainImageCloudinary = hostel.imageUrl?.includes('cloudinary.com');
-    const mainImage = isMainImageCloudinary || !hostel.imageUrl ? placeholders.hostel.src : hostel.imageUrl;
+    const mainImage = hostel.imageUrl || placeholders.hostel.src;
 
     return (
         <div className="min-h-screen bg-white pb-20">
