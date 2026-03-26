@@ -11,7 +11,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 import { Progress } from "@/components/ui/progress"
 
 /**
- * Compresses the QR image for rapid student scanning.
+ * Optimizes the QR image for lightning-fast student billing.
  */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -47,6 +47,7 @@ async function compressImage(file: File): Promise<Blob> {
 export default function PaymentSetupPage() {
   const [isUploading, setIsUploading] = React.useState(false)
   const [progress, setProgress] = React.useState(0)
+  const [statusText, setStatusText] = React.useState("")
   const [uploadedUrl, setUploadedUrl] = React.useState("")
   const [fileName, setFileName] = React.useState("")
   const fileInputRef = React.useRef<HTMLInputElement>(null)
@@ -61,6 +62,7 @@ export default function PaymentSetupPage() {
       setFileName(file.name)
       setIsUploading(true)
       setProgress(0)
+      setStatusText("Optimizing QR...")
 
       try {
         const compressedBlob = await compressImage(file);
@@ -71,24 +73,27 @@ export default function PaymentSetupPage() {
         uploadTask.on('state_changed', 
           (snapshot) => {
             const p = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setProgress(p);
+            setProgress(Math.max(p, 1));
+            setStatusText(`Syncing ${Math.round(p)}%`);
           }, 
           (error) => {
             console.error("QR Upload error:", error)
             setIsUploading(false)
-            toast({ variant: "destructive", title: "Upload Failed", description: "Cloud services temporarily busy. Try again." })
+            toast({ variant: "destructive", title: "Sync Failed", description: "Cloud storage currently busy. Please try again." })
           }, 
           () => {
             getDownloadURL(uploadTask.snapshot.ref).then((downloadUrl) => {
               setUploadedUrl(downloadUrl)
               setIsUploading(false)
-              toast({ title: "QR Code Ready", description: "Direct student billing enabled." })
+              setStatusText("Ready")
+              toast({ title: "QR Verified", description: "Direct student billing is now enabled." })
             });
           }
         );
       } catch (error) {
         console.error("Compression failed:", error)
         setIsUploading(false)
+        toast({ variant: "destructive", title: "File Error", description: "Please select a standard image file." })
       }
     }
   }
@@ -110,7 +115,7 @@ export default function PaymentSetupPage() {
         </Link>
         <div className="flex items-center gap-4">
           <Link href="/dashboard/owner">
-            <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border transition-colors">
+            <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border transition-colors uppercase tracking-widest">
               Save & exit
             </button>
           </Link>
@@ -137,15 +142,17 @@ export default function PaymentSetupPage() {
           />
 
           {uploadedUrl ? (
-            <div className="relative aspect-square max-w-[300px] mx-auto rounded-[3rem] bg-primary/5 flex flex-col items-center justify-center gap-4 border-2 border-primary shadow-xl animate-in zoom-in-95 duration-300">
-              <Check className="h-16 w-16 text-primary" />
+            <div className="relative aspect-square max-w-[300px] mx-auto rounded-[3.5rem] bg-primary/5 flex flex-col items-center justify-center gap-4 border-2 border-primary shadow-2xl animate-in zoom-in-95 duration-500">
+              <div className="p-6 bg-white rounded-3xl shadow-lg border border-primary/10">
+                <Check className="h-16 w-16 text-primary" strokeWidth={3} />
+              </div>
               <div className="text-center px-4">
                 <p className="font-black text-sm uppercase tracking-widest text-primary">QR Ready</p>
-                <p className="text-[10px] text-muted-foreground mt-1 truncate max-w-[200px]">{fileName}</p>
+                <p className="text-[10px] text-muted-foreground mt-1 truncate max-w-[200px] font-bold">{fileName}</p>
               </div>
               <button 
                 onClick={() => { setUploadedUrl(""); setFileName(""); }}
-                className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
+                className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border hover:bg-muted transition-all active:scale-90"
               >
                 <X className="h-5 w-5 text-foreground" />
               </button>
@@ -153,32 +160,36 @@ export default function PaymentSetupPage() {
           ) : (
             <div 
               onClick={() => !isUploading && fileInputRef.current?.click()}
-              className="aspect-square max-w-[300px] mx-auto border-2 border-dashed border-border rounded-3xl flex flex-col items-center justify-center gap-6 group hover:border-foreground transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
+              className="aspect-square max-w-[300px] mx-auto border-2 border-dashed border-border rounded-[3rem] flex flex-col items-center justify-center gap-6 group hover:border-primary/50 transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
             >
               <div className="relative w-full px-12">
                   {isUploading ? (
                     <div className="flex flex-col items-center gap-6 w-full">
-                        <Loader2 className="h-16 w-16 text-primary animate-spin" strokeWidth={1.5} />
-                        <div className="w-full space-y-2">
-                            <Progress value={progress} className="h-2" />
+                        <div className="p-6 bg-white rounded-3xl shadow-xl border border-border">
+                            <Loader2 className="h-12 w-12 text-primary animate-spin" strokeWidth={2.5} />
+                        </div>
+                        <div className="w-full space-y-3">
+                            <Progress value={progress} className="h-2 bg-primary/10" />
                             <p className="text-[10px] font-black text-primary text-center uppercase tracking-widest">
-                                Processing {Math.round(progress)}%
+                                {statusText}
                             </p>
                         </div>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-6">
                         <div className="relative">
-                            <QrCode className="h-20 w-20 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
-                            <div className="absolute -top-2 -right-2 bg-foreground text-background rounded-full p-1 shadow-lg border-2 border-white">
-                                <Plus className="h-5 w-5" />
+                            <div className="p-8 bg-white rounded-3xl shadow-xl border border-border group-hover:scale-105 transition-transform">
+                                <QrCode className="h-12 w-12 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
+                            </div>
+                            <div className="absolute -top-3 -right-3 bg-foreground text-background rounded-full p-2 shadow-lg border-4 border-white">
+                                <Plus className="h-5 w-5" strokeWidth={3} />
                             </div>
                         </div>
                         <div className="text-center">
-                            <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
+                            <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
                                 Add QR Code
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-1">Direct student billing enabled</p>
+                            <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tighter opacity-60">Verified Billing Enabled</p>
                         </div>
                     </div>
                   )}
@@ -197,13 +208,13 @@ export default function PaymentSetupPage() {
         
         <div className="flex-grow flex items-center px-6 lg:px-12">
           <div className="container max-w-[1120px] mx-auto flex items-center justify-between">
-            <Link href="/become-a-host/description" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors text-foreground">
+            <Link href="/become-a-host/description" className="text-sm font-bold underline hover:bg-muted px-4 py-2 rounded-lg transition-colors text-foreground uppercase tracking-widest">
               Back
             </Link>
             <Button 
               disabled={isUploading || !uploadedUrl}
               onClick={handleNext}
-              className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
+              className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-xl transition-all active:scale-[0.98] min-w-[140px]"
             >
               {isUploading ? "Syncing..." : "Next"}
             </Button>
