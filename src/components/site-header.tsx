@@ -10,7 +10,8 @@ import {
   Bird,
   Home as HomeIcon,
   Utensils,
-  Briefcase
+  Briefcase,
+  Globe
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -24,12 +25,7 @@ import {
 import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
-
-const categories = [
-  { icon: HomeIcon, label: "Hostel", href: "/hostel-search" },
-  { icon: Utensils, label: "Messes", href: "/messes" },
-  { icon: Briefcase, label: "Services", href: "/services" },
-]
+import { useLanguage } from "@/components/language-provider"
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -37,6 +33,13 @@ export function SiteHeader() {
   const { user } = useUser()
   const auth = useAuth()
   const { toast } = useToast()
+  const { language, setLanguage, t } = useLanguage()
+
+  const categories = [
+    { icon: HomeIcon, label: t("hostel"), href: "/hostel-search", id: "Hostel" },
+    { icon: Utensils, label: t("messes"), href: "/messes", id: "Messes" },
+    { icon: Briefcase, label: t("services"), href: "/services", id: "Services" },
+  ]
 
   const activeCategory = React.useMemo(() => {
     if (pathname.includes("/messes")) return "Messes"
@@ -77,15 +80,15 @@ export function SiteHeader() {
         <nav className="flex items-center gap-8">
           {categories.map((cat) => (
             <button
-              key={cat.label}
+              key={cat.id}
               onClick={() => handleCategoryClick(cat)}
               className={`flex flex-col items-center gap-1.5 transition-all group relative pb-2 ${
-                activeCategory === cat.label ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                activeCategory === cat.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <cat.icon className="h-5 w-5" />
               <span className="text-xs font-bold tracking-tight">{cat.label}</span>
-              {activeCategory === cat.label && (
+              {activeCategory === cat.id && (
                 <div className="absolute -bottom-2 left-0 w-full h-[2px] bg-foreground" />
               )}
             </button>
@@ -93,12 +96,31 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-4">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10">
+                <Globe className="h-5 w-5 text-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="rounded-xl mt-2 p-2 shadow-2xl bg-card border-none w-40">
+              <DropdownMenuItem onClick={() => setLanguage("en")} className={`py-2 rounded-lg cursor-pointer ${language === 'en' ? 'bg-primary/10 text-primary font-black' : ''}`}>
+                English (EN)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLanguage("hi")} className={`py-2 rounded-lg cursor-pointer ${language === 'hi' ? 'bg-primary/10 text-primary font-black' : ''}`}>
+                हिन्दी (HI)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLanguage("mr")} className={`py-2 rounded-lg cursor-pointer ${language === 'mr' ? 'bg-primary/10 text-primary font-black' : ''}`}>
+                मराठी (MR)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Link 
             href="/become-a-host" 
             onClick={handleBecomeOwnerClick}
             className="hidden lg:block text-sm font-bold hover:bg-muted px-4 py-3 rounded-full transition-colors text-foreground"
           >
-            Become an owner
+            {t("become_owner")}
           </Link>
           
           {user ? (
@@ -113,17 +135,17 @@ export function SiteHeader() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-card border-none">
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
-                  <Link href="/dashboard/student">My Tracker</Link>
+                  <Link href="/dashboard/student">{t("my_tracker")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" onClick={handleLogout}>
-                  Log out
+                  {t("log_out")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
-                  <Link href="/become-a-host">Become an owner</Link>
+                  <Link href="/become-a-host">{t("become_owner")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
-                  <Link href="#">Help Centre</Link>
+                  <Link href="#">{t("help_centre")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

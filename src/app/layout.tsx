@@ -4,6 +4,7 @@ import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
+import { LanguageProvider } from '@/components/language-provider';
 import Script from 'next/script';
 
 export default function RootLayout({
@@ -22,10 +23,12 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <AppLayout>
-            {children}
-          </AppLayout>
-          <Toaster />
+          <LanguageProvider>
+            <AppLayout>
+              {children}
+            </AppLayout>
+            <Toaster />
+          </LanguageProvider>
         </FirebaseClientProvider>
         {/* Load Razorpay with high priority */}
         <Script 

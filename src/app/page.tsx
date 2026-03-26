@@ -1,9 +1,8 @@
-
 "use client"
 
 import Link from "next/link"
 import * as React from "react"
-import { ChevronRight, Star, Heart, ArrowRight } from "lucide-react"
+import { ChevronRight, Star, Heart, ArrowRight, Globe } from "lucide-react"
 import Image from "next/image"
 
 import { Badge } from "@/components/ui/badge"
@@ -13,9 +12,17 @@ import { hostels as localHostels } from "@/lib/data"
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, limit } from "firebase/firestore"
 import { Hostel } from "@/lib/types"
+import { useLanguage } from "@/components/language-provider"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export default function WelcomePage() {
   const db = useFirestore()
+  const { language, setLanguage, t } = useLanguage()
 
   const hostelsQuery = useMemoFirebase(() => {
     if (!db) return null
@@ -44,7 +51,7 @@ export default function WelcomePage() {
         {/* Popular Listings Section */}
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-500 mb-20">
           <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-foreground mb-8">
-            Popular homes in Nagpur <ChevronRight className="h-5 w-5 mt-1" />
+            {t("popular_nagpur")} <ChevronRight className="h-5 w-5 mt-1" />
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
           {displayHostels.map((hostel) => {
@@ -63,7 +70,7 @@ export default function WelcomePage() {
                             data-ai-hint="hostel visuals" 
                           />
                           <div className="absolute top-3 left-3">
-                              <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">Guest favourite</Badge>
+                              <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">{t("guest_favourite")}</Badge>
                           </div>
                           <button className="absolute top-3 right-3 text-white drop-shadow-lg" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                               <Heart className={`h-6 w-6 stroke-[2px] ${hostel.isFavorited ? 'fill-primary stroke-primary' : 'fill-black/20'}`} />
@@ -102,7 +109,7 @@ export default function WelcomePage() {
                     </p>
                     <div className="pt-4">
                         <Button asChild size="lg" className="bg-white text-foreground hover:bg-white/90 font-black rounded-2xl h-14 px-10 text-lg shadow-2xl transition-all hover:scale-[1.02] active:scale-[0.98]">
-                            <Link href="/become-a-host">Try hosting <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                            <Link href="/become-a-host">{t("try_hosting")} <ArrowRight className="ml-2 h-5 w-5" /></Link>
                         </Button>
                     </div>
                 </div>
@@ -172,9 +179,21 @@ export default function WelcomePage() {
               </div>
           </div>
           <div className="container mx-auto px-6 lg:px-20 mt-12 pt-8 border-t flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-muted-foreground">
-              <p>© 2024 Nest Easy Inc. · Privacy · Terms · Sitemap</p>
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <p>© 2024 Nest Easy Inc. · Privacy · Terms · Sitemap</p>
+              </div>
               <div className="flex gap-6 font-bold text-foreground">
-                  <span>English (IN)</span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className="flex items-center gap-2 hover:underline">
+                      <Globe className="h-4 w-4" />
+                      <span>{language === 'en' ? 'English (IN)' : language === 'hi' ? 'हिन्दी (IN)' : 'मराठी (IN)'}</span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="rounded-xl p-2 shadow-2xl w-40">
+                      <DropdownMenuItem onClick={() => setLanguage("en")} className="cursor-pointer">English</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setLanguage("hi")} className="cursor-pointer">हिन्दी</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setLanguage("mr")} className="cursor-pointer">मराठी</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <span>INR</span>
               </div>
           </div>
