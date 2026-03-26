@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -10,6 +9,8 @@ import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
+import { useStorage } from "@/firebase"
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 
 interface PhotoItem {
   id: string;
@@ -26,25 +27,37 @@ export default function PhotosPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
+  const storage = useStorage()
 
-  const uploadToCloudinary = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folder', 'nestease_hostels');
+  const uploadToFirebase = (file: File, id: string): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      if (!storage) {
+        reject(new Error("Storage not initialized"))
+        return
+      }
 
-    const response = await fetch('/api/upload', {
-      method: 'POST',
-      body: formData,
-    });
+      const storageRef = ref(storage, `hostels/${Date.now()}_${file.name}`)
+      const uploadTask = uploadBytesResumable(storageRef, file)
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Server Sync Failed');
-    }
-
-    const data = await response.json();
-    return data.secure_url;
-  };
+      uploadTask.on(
+        "state_changed",
+        (snapshot) => {
+          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+          setPhotos(prev => prev.map(p => 
+            p.id === id ? { ...p, progress, statusText: `Syncing ${Math.round(progress)}%` } : p
+          ))
+        },
+        (error) => {
+          reject(error)
+        },
+        () => {
+          getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+            resolve(downloadURL)
+          })
+        }
+      )
+    })
+  }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -55,8 +68,8 @@ export default function PhotosPage() {
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
       isUploading: true,
-      progress: 20,
-      statusText: "Syncing..."
+      progress: 0,
+      statusText: "Initializing..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
@@ -66,7 +79,7 @@ export default function PhotosPage() {
       const targetId = newItems[i].id;
       
       try {
-        const remoteUrl = await uploadToCloudinary(file);
+        const remoteUrl = await uploadToFirebase(file, targetId);
         
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
@@ -77,7 +90,7 @@ export default function PhotosPage() {
         toast({ 
           variant: "destructive", 
           title: "Upload Failed", 
-          description: err.message || "Could not connect to cloud." 
+          description: "Could not sync image to storage." 
         });
       }
     }
@@ -119,7 +132,7 @@ export default function PhotosPage() {
               Add visuals of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Secure Cloud Sync Active. Using dj5mmoap6 bucket.
+              Secure Storage Sync Active. Images stored in Firebase.
             </p>
           </div>
 
@@ -181,7 +194,7 @@ export default function PhotosPage() {
               </div>
               <div className="text-center space-y-2">
                 <p className="font-black text-xl text-primary tracking-tight">Sync real photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Signed secure pipeline active</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Direct storage pipeline active</p>
               </div>
             </div>
           )}

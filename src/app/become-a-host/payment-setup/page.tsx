@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -8,6 +7,8 @@ import { Bird, QrCode, Plus, Loader2, X, Check, AlertCircle } from "lucide-react
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { Progress } from "@/components/ui/progress"
+import { useStorage } from "@/firebase"
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 
 export default function PaymentSetupPage() {
   const [isUploading, setIsUploading] = React.useState(false)
@@ -17,48 +18,36 @@ export default function PaymentSetupPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
-
-  const uploadToCloudinary = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folder', 'nestease_payments');
-
-    const response = await fetch('/api/upload', {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Sync Failed');
-    }
-
-    const data = await response.json();
-    return data.secure_url;
-  };
+  const storage = useStorage()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
+    if (e.target.files && e.target.files[0] && storage) {
       const file = e.target.files[0]
       setIsUploading(true)
-      setProgress(20)
+      setProgress(0)
       setError(null)
 
-      try {
-        const remoteUrl = await uploadToCloudinary(file);
-        setUploadedUrl(remoteUrl);
-        setProgress(100);
-        setIsUploading(false);
-        toast({ title: "Billing Active", description: "QR synchronized successfully." });
-      } catch (err: any) {
-        setIsUploading(false);
-        setError(err.message || "Cloud Connection Error");
-        toast({ 
-          variant: "destructive", 
-          title: "Sync Error", 
-          description: "Check server logs for Cloudinary config status." 
-        });
-      }
+      const storageRef = ref(storage, `payments/${Date.now()}_${file.name}`)
+      const uploadTask = uploadBytesResumable(storageRef, file)
+
+      uploadTask.on(
+        "state_changed",
+        (snapshot) => {
+          const progressVal = (snapshot.bytesTransferred / snapshot.totalBytes) * 100
+          setProgress(progressVal)
+        },
+        (err) => {
+          setIsUploading(false)
+          setError(err.message)
+          toast({ variant: "destructive", title: "Sync Error", description: "Failed to sync QR to storage." })
+        },
+        async () => {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref)
+          setUploadedUrl(downloadURL)
+          setIsUploading(false)
+          toast({ title: "Billing Active", description: "QR synchronized successfully." })
+        }
+      )
     }
   }
 
@@ -93,7 +82,7 @@ export default function PaymentSetupPage() {
               Add your billing QR
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Secure signed sync ensure instant payment verification.
+              Secure storage ensures instant payment verification.
             </p>
           </div>
 
@@ -106,7 +95,7 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center px-6">
                 <p className="font-black text-lg uppercase tracking-widest text-primary">Billing Active</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Cloud Stream</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Storage Stream</p>
               </div>
               <button onClick={() => setUploadedUrl("")} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all active:scale-90">
                 <X className="h-5 w-5 text-destructive" />
@@ -152,7 +141,7 @@ export default function PaymentSetupPage() {
                             <p className="font-black text-xl text-primary tracking-tight group-hover:scale-105 transition-transform">
                                 Sync Billing QR
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Secured Cloud Sync</p>
+                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Storage Sync Active</p>
                         </div>
                     </div>
                   )}

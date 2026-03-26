@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -17,8 +16,7 @@ import {
   MessageCircle,
   Loader2,
   Zap,
-  MapPin,
-  Cloud
+  MapPin
 } from "lucide-react"
 import { 
   Card, 
@@ -200,7 +198,7 @@ export default function HostelPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Synchronizing cloud visuals...</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Synchronizing storage visuals...</p>
             </div>
         );
     }
@@ -214,8 +212,8 @@ export default function HostelPage() {
         );
     }
 
-    const hasCloudPhotos = hostel.photos && hostel.photos.length > 0;
-    const galleryImages = hasCloudPhotos ? hostel.photos! : [hostel.imageUrl || placeholders.hostel.src];
+    const hasRealPhotos = hostel.photos && hostel.photos.length > 0;
+    const galleryImages = hasRealPhotos ? hostel.photos! : [hostel.imageUrl || placeholders.hostel.src];
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -236,11 +234,6 @@ export default function HostelPage() {
                 <div className="space-y-4 mb-8">
                     <div className="flex items-center gap-3">
                         <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
-                        {hasCloudPhotos && (
-                            <Badge className="bg-primary/5 text-primary border-primary/10 font-black text-[8px] uppercase tracking-widest h-5 px-2">
-                                <Cloud className="h-2.5 w-2.5 mr-1" /> Cloud Sync Active
-                            </Badge>
-                        )}
                     </div>
                     <div className="flex flex-wrap items-center gap-4 text-xs font-black uppercase tracking-widest text-muted-foreground">
                         <div className="flex items-center gap-1 text-foreground">
