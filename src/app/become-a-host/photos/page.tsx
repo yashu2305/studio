@@ -1,10 +1,9 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, X, CheckCircle2, Loader2 } from "lucide-react"
+import { Bird, Camera, Plus, X, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
@@ -12,7 +11,6 @@ import Image from "next/image"
 interface PhotoItem {
   id: string;
   url: string;
-  isUploading: boolean;
 }
 
 export default function PhotosPage() {
@@ -21,49 +19,16 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
-  const uploadFile = async (file: File): Promise<string | null> => {
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('folder', 'nestease_hostels')
-
-    try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      return data.secure_url
-    } catch (error) {
-      console.error("Upload error:", error)
-      return null
-    }
-  }
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
 
     const files = Array.from(e.target.files)
-    
-    // Add local previews first
     const newItems = files.map(f => ({
       id: Math.random().toString(36).substr(2, 9),
       url: URL.createObjectURL(f),
-      isUploading: true
     }))
     setPhotos(prev => [...prev, ...newItems])
-
-    // Perform actual uploads
-    for (let i = 0; i < files.length; i++) {
-      const remoteUrl = await uploadFile(files[i])
-      setPhotos(prev => prev.map(p => {
-        if (p.url === newItems[i].url) {
-          return { ...p, url: remoteUrl || p.url, isUploading: false }
-        }
-        return p
-      }))
-    }
-    
-    toast({ title: "Images Synced", description: "Your photos are now stored in the cloud." })
+    toast({ title: "Photos added", description: "Visuals captured for your listing." })
   }
 
   const removePhoto = (id: string) => {
@@ -71,20 +36,20 @@ export default function PhotosPage() {
   }
 
   const handleNext = () => {
-    const uploadedUrls = photos.filter(p => !p.isUploading).map(p => p.url)
-    sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
+    // In this simulation, we don't store real cloud URLs
+    sessionStorage.setItem('pending_listing_photos', JSON.stringify([]))
     router.push("/become-a-host/title")
   }
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
-      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50 border-b shadow-sm">
+      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50 border-b">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
         </Link>
         <div className="flex items-center gap-4">
           <Link href="/dashboard/owner">
-            <button className="rounded-full px-6 py-2.5 font-black text-[10px] uppercase tracking-widest hover:bg-muted border border-border transition-colors">
+            <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border">
               Save & exit
             </button>
           </Link>
@@ -98,7 +63,7 @@ export default function PhotosPage() {
               Add some photos of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              High-quality photos help students feel at home.
+              You'll need 5 photos to get started. You can add more later.
             </p>
           </div>
 
@@ -109,33 +74,23 @@ export default function PhotosPage() {
               {photos.map((photo) => (
                 <div key={photo.id} className="relative aspect-video rounded-[2rem] overflow-hidden bg-muted group border-2 shadow-md">
                   <Image src={photo.url} alt="Preview" fill className="object-cover" />
-                  
-                  {photo.isUploading ? (
-                    <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-                        <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                    </div>
-                  ) : (
-                    <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5">
-                        <CheckCircle2 className="h-5 w-5 text-green-600" />
-                    </div>
-                  )}
-
+                  <div className="absolute top-4 left-4 p-2 bg-white/95 rounded-full shadow-lg border border-primary/5">
+                      <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  </div>
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <button onClick={() => removePhoto(photo.id)} className="p-3 bg-white rounded-full shadow-2xl hover:scale-110 transition-transform active:scale-90">
+                    <button onClick={() => removePhoto(photo.id)} className="p-3 bg-white rounded-full shadow-2xl hover:scale-110 transition-transform">
                         <X className="h-6 w-6 text-destructive" />
                     </button>
                   </div>
                 </div>
               ))}
-              {photos.length < 10 && (
-                <button onClick={() => fileInputRef.current?.click()} className="aspect-video border-2 border-dashed border-primary/20 rounded-[2rem] flex flex-col items-center justify-center gap-3 hover:border-primary transition-all bg-primary/5 group active:scale-[0.98]">
-                    <Plus className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" strokeWidth={3} />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-widest">Add more</span>
-                </button>
-              )}
+              <button onClick={() => fileInputRef.current?.click()} className="aspect-video border-2 border-dashed border-primary/20 rounded-[2rem] flex flex-col items-center justify-center gap-3 hover:border-primary transition-all bg-primary/5 group">
+                  <Plus className="h-8 w-8 text-primary" strokeWidth={3} />
+                  <span className="text-[10px] font-black text-primary uppercase tracking-widest">Add more</span>
+              </button>
             </div>
           ) : (
-            <div onClick={() => fileInputRef.current?.click()} className="aspect-[4/3] w-full border-2 border-dashed border-primary/20 rounded-[3rem] flex flex-col items-center justify-center gap-8 group hover:border-primary transition-all cursor-pointer bg-primary/[0.02] active:scale-[0.99] shadow-inner">
+            <div onClick={() => fileInputRef.current?.click()} className="aspect-[4/3] w-full border-2 border-dashed border-primary/20 rounded-[3rem] flex flex-col items-center justify-center gap-8 group hover:border-primary transition-all cursor-pointer bg-primary/[0.02] shadow-inner">
               <div className="relative">
                   <div className="p-10 bg-white rounded-[2rem] shadow-2xl border border-primary/5 group-hover:scale-105 transition-transform">
                     <Camera className="h-16 w-16 text-primary" strokeWidth={1.5} />
@@ -146,14 +101,14 @@ export default function PhotosPage() {
               </div>
               <div className="text-center space-y-2">
                 <p className="font-black text-xl text-primary tracking-tight">Select property photos</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Synced with Cloudinary Storage</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Visual sync enabled</p>
               </div>
             </div>
           )}
         </div>
       </main>
 
-      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border">
+      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t">
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
@@ -165,11 +120,7 @@ export default function PhotosPage() {
             <Link href="/become-a-host/amenities" className="text-sm font-black underline hover:bg-muted px-6 py-2 rounded-xl transition-colors text-foreground uppercase tracking-widest">
               Back
             </Link>
-            <Button 
-              onClick={handleNext} 
-              disabled={photos.some(p => p.isUploading)}
-              className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]"
-            >
+            <Button onClick={handleNext} className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
               Next Step
             </Button>
           </div>

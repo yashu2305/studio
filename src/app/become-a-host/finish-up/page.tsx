@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -30,9 +29,6 @@ export default function FinishUpPage() {
       const capacity = capacityStr ? JSON.parse(capacityStr) : { totalStudents: 4, individualBeds: 4, studentRooms: 2 }
       const addressStr = sessionStorage.getItem('pending_listing_address')
       const address = addressStr ? JSON.parse(addressStr) : { locality: "Dharampeth", city: "Nagpur", street: "", state: "Maharashtra" }
-      const photoUrlsStr = sessionStorage.getItem('pending_listing_photos')
-      const photoUrls = photoUrlsStr ? JSON.parse(photoUrlsStr) : []
-      const qrUrl = sessionStorage.getItem('pending_listing_qr_url') || ""
 
       const generatedDescription = highlights.length > 0 
         ? `This property is ${highlights.join(' and ')}. Perfect for students looking for a comfortable and convenient stay in Nagpur.`
@@ -47,8 +43,8 @@ export default function FinishUpPage() {
         price: 8500,
         rating: 5.0,
         gender: "Any",
-        imageUrl: photoUrls[0] || placeholders.hostel.src,
-        photos: photoUrls.length > 0 ? photoUrls : [placeholders.hostel.src],
+        imageUrl: placeholders.hostel.src,
+        photos: [placeholders.hostel.src],
         isFavorited: false,
         safetyScore: 9.0,
         type: "Hostel",
@@ -56,7 +52,7 @@ export default function FinishUpPage() {
         totalCapacity: capacity.totalStudents,
         individualBeds: capacity.individualBeds,
         studentRooms: capacity.studentRooms,
-        paymentQrUrl: qrUrl,
+        paymentQrUrl: "",
         createdAt: serverTimestamp(),
       }
 
@@ -64,7 +60,7 @@ export default function FinishUpPage() {
       
       sessionStorage.clear()
       
-      toast({ title: "Success!", description: "Your student nest is now live. Storage synced." })
+      toast({ title: "Success!", description: "Your student nest is now live." })
       router.push("/dashboard/owner/listings")
     } catch (error) {
       console.error("Save error:", error)
@@ -111,7 +107,7 @@ export default function FinishUpPage() {
             </div>
             <div className="flex gap-2">
                 <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-                <span className="text-sm font-black uppercase tracking-widest text-primary">Cloud Sync Ready</span>
+                <span className="text-sm font-black uppercase tracking-widest text-primary">Optimization Active</span>
             </div>
           </div>
         </div>

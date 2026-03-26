@@ -43,7 +43,6 @@ import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
-import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import placeholders from "@/app/lib/placeholder-images.json"
 
@@ -230,9 +229,7 @@ export default function HostelPage() {
 
             <main className="container mx-auto px-6 lg:px-20 py-10 max-w-[1120px]">
                 <div className="space-y-4 mb-8">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
-                    </div>
+                    <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
                     <div className="flex flex-wrap items-center gap-4 text-xs font-black uppercase tracking-widest text-muted-foreground">
                         <div className="flex items-center gap-1 text-foreground">
                             <Star className="w-3.5 h-3.5 fill-foreground" />
@@ -246,10 +243,8 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                <div className={`grid grid-cols-1 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
-                    <div className="relative bg-muted/50">
-                        <Image src={mainImage} alt={hostel.name} fill className="object-cover" priority />
-                    </div>
+                <div className="h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
+                    <Image src={mainImage} alt={hostel.name} fill className="object-cover" priority />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">

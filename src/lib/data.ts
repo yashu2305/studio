@@ -23,7 +23,6 @@ const nameSuffixes = ['Stay', 'Accommodations', 'Studio', 'Hub', 'Suites', 'Livi
 /**
  * Generates deterministic hostel data to avoid hydration mismatches.
  * Values are calculated using the index instead of Math.random().
- * Cloudinary references are strictly excluded.
  */
 const generateHostels = (count: number): Hostel[] => {
     const list: Hostel[] = [];
