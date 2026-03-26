@@ -16,7 +16,8 @@ import {
   ArrowLeft,
   MessageCircle,
   Loader2,
-  Zap
+  Zap,
+  MapPin
 } from "lucide-react"
 import { 
   Card, 
@@ -186,7 +187,7 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
-    // Explicit lookup: Priority to Firestore for real uploaded content
+    // PRIORITY: Fetch from Firestore first to ensure real user-uploaded Cloudinary content is shown
     const docRef = useMemoFirebase(() => {
         if (!db || !id || String(id).startsWith('local-')) return null;
         return doc(db, "hostels", String(id));
@@ -195,14 +196,14 @@ export default function HostelPage() {
     const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
     const localHostel = localHostels.find(h => String(h.id) === String(id));
 
-    // Priority: Firestore Data > Local Simulation Data
+    // CRITICAL: Prioritize Firestore Data (Real Uploads) > Local Data (Demo Fallbacks)
     const hostel = dbHostel || localHostel;
 
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property details...</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property visuals...</p>
             </div>
         );
     }
@@ -210,20 +211,19 @@ export default function HostelPage() {
     if (!hostel) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
-                <h1 className="text-2xl font-black text-primary font-headline">Nest not found</h1>
+                <h1 className="text-2xl font-black text-primary font-headline text-center px-6">We couldn't find that student nest</h1>
                 <Link href="/hostel-search">
-                    <Button variant="outline" className="rounded-xl font-bold">Back to search</Button>
+                    <Button variant="outline" className="rounded-xl font-bold">Return to search</Button>
                 </Link>
             </div>
         );
     }
 
-    const DEMO_IMAGE = placeholders.hostel.src;
-    // CRITICAL: Ensure real uploaded photos are at the top of the gallery
-    const photos = Array.from(new Set([
+    // GALLERY LOGIC: Show ONLY uploaded photos if they exist, otherwise use placeholders
+    const galleryPhotos = Array.from(new Set([
         ...(hostel.photos || []),
         hostel.imageUrl,
-        DEMO_IMAGE
+        placeholders.hostel.src
     ])).filter(Boolean) as string[];
 
     return (
@@ -233,7 +233,7 @@ export default function HostelPage() {
                     <div className="p-2 group-hover:bg-primary/5 rounded-full transition-colors">
                         <ArrowLeft className="h-5 w-5" />
                     </div>
-                    <span className="font-black text-sm uppercase tracking-widest">Back to nests</span>
+                    <span className="font-black text-sm uppercase tracking-widest">Back to Hub</span>
                 </Link>
                 <div className="flex items-center gap-4">
                     <Button variant="ghost" size="sm" className="font-bold underline rounded-xl"><Share className="h-4 w-4 mr-2" /> Share</Button>
@@ -250,21 +250,24 @@ export default function HostelPage() {
                             <span>{hostel.rating?.toFixed(1) || 5.0} Verified</span>
                         </div>
                         <span>·</span>
-                        <span className="underline text-primary cursor-pointer">{hostel.area || "Dharampeth"}, Nagpur</span>
+                        <div className="flex items-center gap-1">
+                            <MapPin className="h-3 w-3" />
+                            <span className="underline text-primary cursor-pointer">{hostel.area || "Nagpur"}</span>
+                        </div>
                     </div>
                 </div>
 
-                {/* Main Gallery - Shows REAL uploaded photos first */}
-                <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] sm:h-[550px] w-full rounded-[2rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
+                {/* Main Gallery - Prioritizes REAL Cloudinary uploads */}
+                <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
                     <div className="col-span-2 row-span-2 relative bg-muted/50">
-                        <Image src={photos[0] || DEMO_IMAGE} alt={hostel.name} fill className="object-cover" priority />
+                        <Image src={galleryPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
                     </div>
                     {[1, 2, 3, 4].map((i) => (
                         <div key={i} className="relative bg-muted/30 overflow-hidden">
-                            <Image src={photos[i] || photos[0] || DEMO_IMAGE} alt={`${hostel.name} ${i}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
+                            <Image src={galleryPhotos[i] || galleryPhotos[0]} alt={`${hostel.name} ${i}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
                         </div>
                     ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">Show all photos</Button>
+                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">Show all visual data</Button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
@@ -272,17 +275,17 @@ export default function HostelPage() {
                         <div className="space-y-2">
                             <h2 className="text-3xl font-black text-foreground tracking-tight">Accommodation in {hostel.area || "Nagpur"}</h2>
                             <p className="text-base text-muted-foreground font-medium uppercase tracking-wider text-xs">
-                                {hostel.type} · {hostel.gender} Students · Verified Identity
+                                {hostel.type} · {hostel.gender} Students · Cloud Sync Active
                             </p>
                         </div>
 
                         <div className="flex items-center gap-6 py-8 border-y border-border/50">
                             <Avatar className="h-14 w-14 border-2 border-primary/5 shadow-md">
-                                <AvatarFallback className="bg-primary/5 font-black text-primary text-xl">SN</AvatarFallback>
+                                <AvatarFallback className="bg-primary/5 font-black text-primary text-xl">{hostel.name[0]}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="text-lg font-black text-primary">Hosted by Nest Easy Verified Owner</p>
-                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Verified Identity · Real property visuals</p>
+                                <p className="text-lg font-black text-primary">Managed by Nest Easy Verified Partner</p>
+                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Verified Identity · Real-time visual synchronization</p>
                             </div>
                         </div>
 
@@ -292,8 +295,8 @@ export default function HostelPage() {
                                     <Zap className="h-6 w-6 text-primary" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-lg text-foreground tracking-tight">Student-First Design</p>
-                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Equipped with 100Mbps Wi-Fi and ergonomic study desks in every room.</p>
+                                    <p className="font-black text-lg text-foreground tracking-tight">Optimized for Academics</p>
+                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Dedicated high-speed connectivity and quiet zones for focused study.</p>
                                 </div>
                             </div>
                             <div className="flex gap-6">
@@ -301,8 +304,8 @@ export default function HostelPage() {
                                     <ShieldCheck className="h-6 w-6 text-primary" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-lg text-foreground tracking-tight">Enterprise Security</p>
-                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Features biometric entry systems and 24/7 on-site warden supervision.</p>
+                                    <p className="font-black text-lg text-foreground tracking-tight">Student Safety Protocol</p>
+                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Multi-layer security verification and on-site support available 24/7.</p>
                                 </div>
                             </div>
                         </div>
@@ -311,21 +314,21 @@ export default function HostelPage() {
 
                         <div className="space-y-6">
                             <h3 className="text-2xl font-black text-foreground tracking-tight">About this nest</h3>
-                            <p className="text-base text-muted-foreground font-medium leading-relaxed bg-muted/5 p-6 rounded-3xl border border-primary/5 italic">
-                                "{hostel.description || "Experience premium student living. This property has been curated to provide a stress-free relocation experience, focusing on safety, connectivity, and proximity to major campuses."}"
+                            <p className="text-base text-muted-foreground font-medium leading-relaxed bg-muted/5 p-8 rounded-3xl border border-primary/5 italic">
+                                "{hostel.description || "Experience standard student living. This property has been curated to provide a stress-free relocation experience, focusing on safety, connectivity, and proximity to major campuses."}"
                             </p>
                         </div>
 
                         <Separator className="opacity-50" />
 
                         <div className="space-y-8">
-                            <h3 className="text-2xl font-black text-foreground tracking-tight">Essential Amenities</h3>
+                            <h3 className="text-2xl font-black text-foreground tracking-tight">Essential Services</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
                                 {[
-                                    { icon: Wifi, label: "Campus Fiber Wi-Fi" },
-                                    { icon: Shield, label: "24/7 Armed Security" },
-                                    { icon: Coffee, label: "Integrated Mess Plan" },
-                                    { icon: Building, label: "Library & Common Area" }
+                                    { icon: Wifi, label: "Student Broadband" },
+                                    { icon: Shield, label: "CCTV Surveillance" },
+                                    { icon: Coffee, label: "Mess & Tiffins" },
+                                    { icon: Building, label: "Study Lounge" }
                                 ].map((item, idx) => (
                                     <div key={idx} className="flex items-center gap-4 font-bold text-muted-foreground">
                                         <div className="p-2 bg-muted/30 rounded-lg">

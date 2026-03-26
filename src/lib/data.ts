@@ -4,8 +4,8 @@ import placeholders from '@/app/lib/placeholder-images.json';
 
 /**
  * @fileOverview This file manages the local simulated dataset.
- * Campus names like "JIT" or "Lonara" have been removed to avoid conflict 
- * with user-created listings.
+ * Campus names like "JIT" or "Lonara" have been strictly removed 
+ * to ensure that user-created listings for these locations are prioritized.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
@@ -39,9 +39,12 @@ const generate500Hostels = (): Hostel[] => {
         const gender = genders[i % genders.length];
         const type = types[i % types.length];
         
+        // Ensure no naming conflicts with "JIT" or campus-specific names
+        const propertyName = `${prefix} ${area.name} ${suffix} ${i}`;
+
         list.push({
             id: `local-hostel-${i}`,
-            name: `${prefix} ${area.name} ${suffix} ${i}`,
+            name: propertyName,
             city: 'Nagpur',
             area: area.name,
             price: area.priceBase + (Math.floor(Math.random() * 20) * 100),
