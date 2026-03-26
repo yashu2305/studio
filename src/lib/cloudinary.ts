@@ -1,9 +1,11 @@
-import { v2 as cloudinary } from 'cloudinary';
+/**
+ * @fileOverview Global configuration for Cloudinary.
+ * Primarily used for client-side direct uploads to avoid server-side secret requirements.
+ */
 
-cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv",
-  api_key: "6-c06pX2QQ7ak86JsC0pDGA_-GM",
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+export const CLOUDINARY_CONFIG = {
+  cloudName: "dnz6tkptv",
+  uploadPreset: "6-c06pX2QQ7ak86JsC0pDGA_-GM",
+};
 
-export default cloudinary;
+export default CLOUDINARY_CONFIG;

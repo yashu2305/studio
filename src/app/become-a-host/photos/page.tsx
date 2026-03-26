@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X, CheckCircle2, AlertCircle } from "lucide-react"
+import { Bird, Camera, Plus, X, CheckCircle2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
@@ -26,20 +26,25 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
+  // DIRECT CLIENT-SIDE UNSIGNED UPLOAD
+  // This bypasses the need for an API Secret
   const uploadToCloudinary = async (file: File, targetId: string): Promise<string> => {
+    const cloudName = "dnz6tkptv";
+    const uploadPreset = "6-c06pX2QQ7ak86JsC0pDGA_-GM";
+    
     const formData = new FormData();
     formData.append('file', file);
-    // Using the provided specific upload preset
-    formData.append('upload_preset', '6-c06pX2QQ7ak86JsC0pDGA_-GM');
+    formData.append('upload_preset', uploadPreset);
+    formData.append('folder', 'nestease_hostels');
 
-    const response = await fetch('/api/upload', {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
       method: 'POST',
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Upload failed');
+      throw new Error(errorData.error?.message || 'Cloud Sync Failed');
     }
 
     const data = await response.json();
@@ -55,14 +60,16 @@ export default function PhotosPage() {
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
       isUploading: true,
-      progress: 10,
-      statusText: "Uploading..."
+      progress: 20,
+      statusText: "Syncing..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
 
-    files.forEach(async (file, index) => {
-      const targetId = newItems[index].id;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const targetId = newItems[i].id;
+      
       try {
         const remoteUrl = await uploadToCloudinary(file, targetId);
         
@@ -70,14 +77,15 @@ export default function PhotosPage() {
           p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
         ));
       } catch (err: any) {
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Upload Error", statusText: "Failed" } : p));
+        console.error("Cloudinary Error:", err);
+        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
         toast({ 
           variant: "destructive", 
-          title: "Cloud Sync Error", 
-          description: err.message || "Failed to upload to Cloudinary." 
+          title: "Cloud Connection Error", 
+          description: err.message || "Ensure your upload preset is active." 
         });
       }
-    });
+    }
   }
 
   const removePhoto = (id: string) => {
@@ -87,7 +95,7 @@ export default function PhotosPage() {
   const handleNext = () => {
     const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Photos required", description: "Please upload at least one real property photo." })
+      toast({ title: "Real photos required", description: "Please upload at least one property visual to continue." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
@@ -113,10 +121,10 @@ export default function PhotosPage() {
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
-              Add real photos of your nest
+              Add visuals of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct Cloudinary sync active. Real images are required for verification.
+              Direct Cloudinary integration active. Real images increase booking rates by 80%.
             </p>
           </div>
 
@@ -177,8 +185,8 @@ export default function PhotosPage() {
                   </div>
               </div>
               <div className="text-center space-y-2">
-                <p className="font-black text-xl text-primary tracking-tight">Sync your real property visuals</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">High-resolution Cloudinary storage active</p>
+                <p className="font-black text-xl text-primary tracking-tight">Sync real property visuals</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Optimized cloud streaming active</p>
               </div>
             </div>
           )}
@@ -198,7 +206,7 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button disabled={photos.length === 0 || photos.some(p => p.isUploading)} onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
-              {photos.some(p => p.isUploading) ? "Syncing to Cloud..." : "Next Step"}
+              {photos.some(p => p.isUploading) ? "Processing..." : "Next Step"}
             </Button>
           </div>
         </div>

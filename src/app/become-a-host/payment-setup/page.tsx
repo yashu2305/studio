@@ -18,19 +18,22 @@ export default function PaymentSetupPage() {
   const router = useRouter()
 
   const uploadToCloudinary = async (file: File): Promise<string> => {
+    const cloudName = "dnz6tkptv";
+    const uploadPreset = "6-c06pX2QQ7ak86JsC0pDGA_-GM";
+    
     const formData = new FormData();
     formData.append('file', file);
-    // Using the provided specific upload preset
-    formData.append('upload_preset', '6-c06pX2QQ7ak86JsC0pDGA_-GM');
+    formData.append('upload_preset', uploadPreset);
+    formData.append('folder', 'nestease_payments');
 
-    const response = await fetch('/api/upload', {
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
       method: 'POST',
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'QR Sync Failed');
+      throw new Error(errorData.error?.message || 'Sync Failed');
     }
 
     const data = await response.json();
@@ -49,14 +52,14 @@ export default function PaymentSetupPage() {
         setUploadedUrl(remoteUrl);
         setProgress(100);
         setIsUploading(false);
-        toast({ title: "QR Synchronized", description: "Direct student billing active." });
+        toast({ title: "QR Synchronized", description: "Billing verified successfully." });
       } catch (err: any) {
         setIsUploading(false);
         setError(err.message || "Cloud Connectivity Error");
         toast({ 
           variant: "destructive", 
-          title: "Storage Issue", 
-          description: "Failed to sync payment QR." 
+          title: "Connection Error", 
+          description: "Verify your upload preset status." 
         });
       }
     }
@@ -64,7 +67,7 @@ export default function PaymentSetupPage() {
 
   const handleNext = () => {
     if (!uploadedUrl) {
-        toast({ title: "QR Code required", description: "Please upload your payment QR code to continue." })
+        toast({ title: "Payment details required", description: "Please sync your QR code to finalize your listing." })
         return
     }
     sessionStorage.setItem('pending_listing_qr', uploadedUrl)
@@ -90,10 +93,10 @@ export default function PaymentSetupPage() {
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
-              Add your payment QR code
+              Add your billing QR
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct cloud sync active. Students scan this to pay you directly.
+              Students pay you directly. Direct cloud sync ensures instant billing setup.
             </p>
           </div>
 
@@ -106,7 +109,7 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center px-6">
                 <p className="font-black text-lg uppercase tracking-widest text-primary">Billing Active</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Cloud URL</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Cloud Verified</p>
               </div>
               <button onClick={() => setUploadedUrl("")} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all active:scale-90">
                 <X className="h-5 w-5 text-destructive" />
@@ -150,9 +153,9 @@ export default function PaymentSetupPage() {
                         </div>
                         <div className="text-center">
                             <p className="font-black text-xl text-primary tracking-tight group-hover:scale-105 transition-transform">
-                                Add QR Code
+                                Sync QR Code
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">UPI / GPay Preferred</p>
+                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Instant Cloud Verification</p>
                         </div>
                     </div>
                   )}
@@ -175,7 +178,7 @@ export default function PaymentSetupPage() {
               Back
             </Link>
             <Button disabled={isUploading || !uploadedUrl} onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
-              {isUploading ? "Processing..." : "Next Step"}
+              {isUploading ? "Syncing..." : "Final Step"}
             </Button>
           </div>
         </div>
