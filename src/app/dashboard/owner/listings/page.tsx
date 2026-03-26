@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Building, PlusCircle, Edit, Eye, Loader2, Users, FileText } from "lucide-react";
+import { Building, PlusCircle, Edit, Eye, Loader2, Users, FileText, Trash2 } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -18,10 +18,21 @@ import {
     DialogFooter,
     DialogClose,
   } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc, updateDoc } from "firebase/firestore";
+import { collection, query, where, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import type { Hostel, Booking } from "@/lib/types";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -199,6 +210,63 @@ function EditListingDialog({ listing }: { listing: Hostel }) {
     )
 }
 
+function DeleteListingDialog({ listing }: { listing: Hostel }) {
+    const db = useFirestore();
+    const { toast } = useToast();
+    const [isDeleting, setIsDeleting] = React.useState(false);
+
+    const handleDelete = async () => {
+        if (!db || !listing.id) return;
+        setIsDeleting(true);
+        
+        const ref = doc(db, "hostels", String(listing.id));
+        deleteDoc(ref)
+            .then(() => {
+                toast({ title: "Listing Deleted", description: "The property has been removed from your inventory." });
+            })
+            .catch(async () => {
+                errorEmitter.emit('permission-error', new FirestorePermissionError({
+                    path: ref.path,
+                    operation: 'delete'
+                }));
+            })
+            .finally(() => setIsDeleting(false));
+    }
+
+    return (
+        <AlertDialog>
+            <AlertDialogTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg border-destructive/20 text-destructive hover:bg-destructive/5 transition-colors">
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Delete</span>
+                </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
+                <AlertDialogHeader>
+                    <AlertDialogTitle className="font-headline text-2xl font-black text-destructive">Delete Listing?</AlertDialogTitle>
+                    <AlertDialogDescription className="font-medium text-muted-foreground">
+                        This action cannot be undone. This will permanently delete the <strong>{listing.name}</strong> listing and remove its data from our servers.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter className="gap-3 sm:gap-0 mt-4">
+                    <AlertDialogCancel asChild>
+                        <Button variant="outline" className="font-black rounded-xl">Cancel</Button>
+                    </AlertDialogCancel>
+                    <AlertDialogAction asChild>
+                        <Button 
+                            onClick={handleDelete} 
+                            disabled={isDeleting}
+                            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground font-black rounded-xl"
+                        >
+                            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete Property"}
+                        </Button>
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    )
+}
+
 export default function OwnerListingsPage() {
     const { user } = useUser();
     const db = useFirestore();
@@ -282,6 +350,7 @@ export default function OwnerListingsPage() {
                                                             <Eye className="h-4 w-4" />
                                                         </Link>
                                                     </Button>
+                                                    <DeleteListingDialog listing={listing} />
                                                 </div>
                                             </TableCell>
                                         </TableRow>
