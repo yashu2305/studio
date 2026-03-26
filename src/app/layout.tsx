@@ -1,9 +1,11 @@
+
 'use client';
 
 import './globals.css';
 import { AppLayout } from '@/components/app-layout';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
+import Script from 'next/script';
 
 export default function RootLayout({
   children,
@@ -26,6 +28,7 @@ export default function RootLayout({
           </AppLayout>
           <Toaster />
         </FirebaseClientProvider>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
   );

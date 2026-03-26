@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -11,7 +12,8 @@ import {
   Gem,
   Loader2,
   Clock,
-  Building
+  Building,
+  CreditCard
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -19,11 +21,15 @@ import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { hostels as localHostels } from "@/lib/data"
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
-import { collection, addDoc, doc } from "firebase/firestore"
+import { doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
-import { errorEmitter } from '@/firebase/error-emitter'
-import { FirestorePermissionError } from '@/firebase/errors'
 import type { Hostel } from "@/lib/types"
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
 export default function RequestToBookPage() {
     const { id } = useParams();
@@ -58,35 +64,75 @@ export default function RequestToBookPage() {
         return <div className="p-20 text-center font-bold">Property not found</div>;
     }
 
-    const handleConfirmBooking = async () => {
-        if (!user || !db) return;
+    const handlePayment = async () => {
+        if (!user) return;
         setIsSubmitting(true);
 
-        const bookingData = { 
-            studentId: String(user.uid), 
-            studentName: String(user.displayName || user.email?.split('@')[0] || "Student User"), 
-            ownerId: String(hostel.ownerUid || "demo-owner-id"),
-            hostelId: String(hostel.id || id), 
-            hostelName: String(hostel.name), 
-            type: 'hostel',
-            status: 'pending', 
-            price: Number(hostel.price), 
-            moveInDate: "2026-04-03", 
-            duration: "1 Year", 
-            message: message,
-            createdAt: new Date().toISOString() 
-        };
+        try {
+            // 1. Create Order on Backend
+            const res = await fetch('/api/payment/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    price: hostel.price,
+                    hostelId: hostel.id,
+                    ownerId: hostel.ownerUid || "demo-owner-id"
+                })
+            });
+            const order = await res.json();
 
-        addDoc(collection(db, "bookings"), bookingData)
-            .then(() => {
-                toast({ title: "Request Sent!", description: "The owner has been notified. You can pay once they approve." });
-                router.push("/dashboard/student");
-            })
-            .catch(async () => {
-                const error = new FirestorePermissionError({ path: 'bookings', operation: 'create', requestResourceData: bookingData });
-                errorEmitter.emit('permission-error', error);
-            })
-            .finally(() => setIsSubmitting(false));
+            // 2. Initialize Razorpay Checkout
+            const options = {
+                key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
+                amount: order.amount,
+                currency: order.currency,
+                name: "NestEase",
+                description: `Booking for ${hostel.name}`,
+                order_id: order.id,
+                handler: async function (response: any) {
+                    // 3. Verify Payment on Backend
+                    const verifyRes = await fetch('/api/payment/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_signature: response.razorpay_signature,
+                            bookingDetails: {
+                                studentId: user.uid,
+                                hostelId: hostel.id,
+                                ownerId: hostel.ownerUid || "demo-owner-id",
+                                hostelName: hostel.name,
+                                totalAmount: order.totalAmount,
+                                commission: order.commission,
+                                message: message
+                            }
+                        })
+                    });
+
+                    const result = await verifyRes.json();
+                    if (result.success) {
+                        toast({ title: "Booking Confirmed!", description: "Your stay has been secured successfully." });
+                        router.push("/dashboard/student");
+                    } else {
+                        toast({ variant: "destructive", title: "Payment Failed", description: "Verification failed." });
+                    }
+                },
+                prefill: {
+                    name: user.displayName || "",
+                    email: user.email || "",
+                },
+                theme: { color: "#FF385C" },
+            };
+
+            const rzp = new window.Razorpay(options);
+            rzp.open();
+        } catch (error) {
+            console.error("Payment Error:", error);
+            toast({ variant: "destructive", title: "Payment Stalled", description: "Could not initiate checkout." });
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -95,91 +141,63 @@ export default function RequestToBookPage() {
                 <Link href={`/hostels/${id}`} className="flex items-center gap-2 text-foreground hover:bg-muted p-2 rounded-full transition-colors">
                     <ChevronLeft className="h-5 w-5" />
                 </Link>
-                <h1 className="text-2xl font-black font-headline text-foreground ml-4 tracking-tight">Confirm Request</h1>
+                <h1 className="text-2xl font-black font-headline text-foreground ml-4 tracking-tight">Checkout</h1>
             </header>
 
             <main className="container mx-auto px-6 lg:px-20 py-12 max-w-[1120px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
                     
                     <div className="lg:col-span-7 space-y-12">
-                        
                         <section className="space-y-6">
                             <div className="space-y-2">
-                                <h2 className="text-2xl font-black text-foreground">Your relocation request</h2>
+                                <h2 className="text-2xl font-black text-foreground">Secure your nest</h2>
                                 <p className="text-sm text-muted-foreground font-medium">
-                                    Send a request to the host to check availability and roommate compatibility.
+                                    Finalize your relocation with a secure payment via Razorpay.
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-4 py-6 border-y border-border/50">
                                 <div className="p-3 bg-primary/5 rounded-2xl">
-                                    <Clock className="h-6 w-6 text-primary" />
+                                    <CreditCard className="h-6 w-6 text-primary" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-base">Step 1: Send Request</p>
-                                    <p className="text-xs text-muted-foreground font-medium">Host reviews your profile & preferences</p>
+                                    <p className="font-black text-base">Instant Confirmation</p>
+                                    <p className="text-xs text-muted-foreground font-medium">Your bed is reserved immediately after payment</p>
                                 </div>
                             </div>
                         </section>
 
                         <section className="space-y-6">
-                            <div className="space-y-2">
-                                <h2 className="text-xl font-black text-foreground">Message the host</h2>
-                                <p className="text-sm text-muted-foreground font-medium">
-                                    Share why you're looking for a room and any specific needs.
-                                </p>
-                            </div>
-
-                            <div className="relative">
-                                <Textarea 
-                                    className="min-h-[160px] rounded-2xl border-border p-4 text-base focus-visible:ring-primary/20 bg-muted/5 shadow-none"
-                                    placeholder='Example: "Hi, I am looking for a quiet place to study for my upcoming semesters at VNIT..."'
-                                    value={message}
-                                    onChange={(e) => setMessage(e.target.value)}
-                                />
-                            </div>
+                            <h2 className="text-xl font-black text-foreground">Message the host</h2>
+                            <Textarea 
+                                className="min-h-[120px] rounded-2xl border-border p-4 text-base bg-muted/5 shadow-none"
+                                placeholder='Example: "I am a VNIT student arriving on Aug 1st..."'
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value)}
+                            />
                         </section>
 
-                        <Separator />
-
-                        <section className="space-y-6">
-                            <div className="p-6 bg-muted/20 rounded-3xl space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <Info className="h-5 w-5 text-primary" />
-                                    <h3 className="font-black text-sm">What happens next?</h3>
-                                </div>
-                                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                                    The host will review your request. Once they accept, you'll be notified via the dashboard to complete the payment and confirm your move-in.
-                                </p>
-                            </div>
-
-                            <Button 
-                                className="w-full sm:w-auto px-12 h-14 text-lg font-black bg-primary hover:bg-primary/90 text-white rounded-xl shadow-xl transition-all active:scale-[0.98]"
-                                onClick={handleConfirmBooking}
-                                disabled={isSubmitting}
-                            >
-                                {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (
-                                    <>
-                                        <Send className="mr-2 h-5 w-5" />
-                                        Send Request to Host
-                                    </>
-                                )}
-                            </Button>
-                        </section>
+                        <Button 
+                            className="w-full sm:w-auto px-12 h-14 text-lg font-black bg-primary hover:bg-primary/90 text-white rounded-xl shadow-xl transition-all active:scale-[0.98]"
+                            onClick={handlePayment}
+                            disabled={isSubmitting}
+                        >
+                            {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : "Pay & Book Now"}
+                        </Button>
                     </div>
 
                     <div className="lg:col-span-5">
-                        <Card className="sticky top-32 shadow-2xl border-border rounded-3xl overflow-hidden bg-card border-t-0">
+                        <Card className="shadow-2xl border-border rounded-3xl overflow-hidden bg-card">
                             <CardContent className="p-0">
                                 <div className="p-6 flex gap-4 bg-muted/5">
-                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex items-center justify-center flex-shrink-0">
+                                    <div className="relative h-20 w-20 rounded-xl overflow-hidden bg-muted flex items-center justify-center">
                                         <Building className="h-10 w-10 text-muted-foreground/20" />
                                     </div>
-                                    <div className="space-y-1">
+                                    <div>
                                         <h3 className="font-black text-sm tracking-tight">{hostel.name}</h3>
                                         <div className="flex items-center gap-1 text-[10px] font-bold">
                                             <Star className="h-3 w-3 fill-foreground" />
-                                            <span>{hostel.rating || 5.0} (Verified)</span>
+                                            <span>4.9 Verified</span>
                                         </div>
                                         <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">{hostel.area}, Nagpur</p>
                                     </div>
@@ -189,13 +207,13 @@ export default function RequestToBookPage() {
                                     <div className="space-y-4">
                                         <h4 className="text-xl font-black tracking-tight">Price details</h4>
                                         <div className="space-y-3">
-                                            <div className="flex justify-between text-sm font-medium text-foreground">
+                                            <div className="flex justify-between text-sm font-medium">
                                                 <span>Monthly Rent</span>
                                                 <span className="font-black">₹{hostel.price.toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between text-sm font-medium text-foreground">
-                                                <span className="underline cursor-pointer">Security deposit</span>
-                                                <span>₹0</span>
+                                            <div className="flex justify-between text-sm font-medium">
+                                                <span>Platform Fee (10%)</span>
+                                                <span className="font-black">₹{(hostel.price * 0.1).toLocaleString()}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -204,12 +222,12 @@ export default function RequestToBookPage() {
 
                                     <div className="flex justify-between font-black text-lg tracking-tight text-primary">
                                         <span>Total (INR)</span>
-                                        <span>₹{hostel.price.toLocaleString()}</span>
+                                        <span>₹{(hostel.price * 1.1).toLocaleString()}</span>
                                     </div>
 
                                     <div className="p-4 bg-primary/[0.03] rounded-2xl border border-primary/5 flex items-center gap-3">
                                         <Gem className="h-5 w-5 text-primary" />
-                                        <p className="text-[10px] font-black uppercase text-primary tracking-widest leading-none">Price Locked! No hidden service fees</p>
+                                        <p className="text-[10px] font-black uppercase text-primary tracking-widest leading-none">Marketplace Price Protection</p>
                                     </div>
                                 </div>
                             </CardContent>
