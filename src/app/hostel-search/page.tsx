@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -8,9 +9,9 @@ import {
   Star, 
   Sparkles, 
   Heart,
-  Filter,
   Bird,
-  Cloud
+  Cloud,
+  ChevronRight
 } from "lucide-react"
 import { 
   CardContent, 
@@ -19,7 +20,6 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { hostels as localHostels } from "@/lib/data"
 import type { Hostel } from "@/lib/types"
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
@@ -28,9 +28,10 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  // STRICT REAL PHOTO PRIORITY: If Cloudinary photos exist, use the first one immediately.
-  const hasRealPhotos = hostel.photos && hostel.photos.length > 0;
-  const mainImage = hasRealPhotos ? hostel.photos![0] : (hostel.imageUrl || placeholders.hostel.src);
+  
+  // REAL PHOTO PRIORITY: Check for Cloudinary photos array from Firestore
+  const hasCloudPhotos = hostel.photos && hostel.photos.length > 0;
+  const mainImage = hasCloudPhotos ? hostel.photos![0] : (hostel.imageUrl || placeholders.hostel.src);
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
@@ -43,13 +44,13 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 data-ai-hint="hostel visual"
             />
             <div className="absolute top-3 left-3 flex flex-col gap-2">
-                {hasRealPhotos && (
+                {hasCloudPhotos && (
                     <Badge className="bg-primary text-white font-black text-[8px] uppercase py-1 px-2 rounded-sm flex items-center gap-1 shadow-xl">
-                        <Cloud className="h-2.5 w-2.5" /> Verified Cloud Data
+                        <Cloud className="h-2.5 w-2.5" /> Cloud Active
                     </Badge>
                 )}
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
-                    Student Favourite
+                    Verified Nest
                 </Badge>
             </div>
             <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
@@ -88,7 +89,7 @@ export default function HostelSearchPage() {
   const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    // REAL DATA PRIORITY: Put Cloudinary-backed listings from Firestore at the absolute top.
+    // Merge Firestore listings with local mock data, prioritizing Firestore at the top
     const combined = [...(dbHostels || []), ...localHostels]
     
     if (!searchTerm) return combined
@@ -115,12 +116,12 @@ export default function HostelSearchPage() {
                     )}
                     <div className="space-y-1">
                         <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Find Your Nest</h1>
-                        <p className="text-muted-foreground text-sm font-medium">Premium student housing in Nagpur.</p>
+                        <p className="text-muted-foreground text-sm font-medium">Verified premium student housing across Nagpur.</p>
                     </div>
                 </div>
-                <div className="relative w-full max-md">
+                <div className="relative w-full max-w-md">
                     <Input 
-                        placeholder="Search areas or property names..." 
+                        placeholder="Search area or property name..." 
                         className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
@@ -134,7 +135,7 @@ export default function HostelSearchPage() {
                 <div className="flex items-center justify-between mb-10">
                     <h2 className="text-2xl font-black flex items-center gap-3 text-foreground">
                         <Sparkles className="h-5 w-5 text-primary" />
-                        Showing {allHostels.length} Properties
+                        Showing {allHostels.length} Student Homes
                     </h2>
                 </div>
                 
@@ -143,9 +144,9 @@ export default function HostelSearchPage() {
                         {displayedHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">
+                    <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-[2.5rem]">
                         <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
-                        <p className="text-lg font-bold text-muted-foreground">No matches found</p>
+                        <p className="text-lg font-bold text-muted-foreground">No matches found in Nagpur</p>
                     </div>
                 )}
             </div>

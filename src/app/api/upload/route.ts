@@ -2,10 +2,11 @@
 import { NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
 
+// Configure Cloudinary with the specific credentials provided by the user
 cloudinary.config({
-  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  cloud_name: 'dj5mmoap6',
+  api_key: '448852868396184',
+  api_secret: 'rNtFyyCyKd4sUDXIVWmxS_E3Hoo',
 });
 
 export async function POST(request: Request) {
@@ -18,12 +19,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    // Convert file to base64
+    // Convert file to base64 for server-side processing
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const base64File = `data:${file.type};base64,${buffer.toString('base64')}`;
 
-    // Upload to Cloudinary
+    // Upload to Cloudinary with secure parameters
     const result = await cloudinary.uploader.upload(base64File, {
       folder: folder,
       resource_type: 'auto',

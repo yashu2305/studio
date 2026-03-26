@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -17,7 +18,8 @@ import {
   Loader2,
   Zap,
   MapPin,
-  ImageOff
+  Cloud,
+  ChevronRight
 } from "lucide-react"
 import { 
   Card, 
@@ -46,6 +48,7 @@ import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
+import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import placeholders from "@/app/lib/placeholder-images.json"
 
@@ -187,12 +190,15 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
+    // Attempt to fetch from Firestore first
     const docRef = useMemoFirebase(() => {
         if (!db || !id || String(id).startsWith('local-')) return null;
         return doc(db, "hostels", String(id));
     }, [db, id]);
 
     const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
+    
+    // Fallback to local data if Firestore ID doesn't exist
     const localHostel = localHostels.find(h => String(h.id) === String(id));
 
     const hostel = dbHostel || localHostel;
@@ -201,7 +207,7 @@ export default function HostelPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property visuals...</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Synchronizing cloud visuals...</p>
             </div>
         );
     }
@@ -210,14 +216,15 @@ export default function HostelPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <h1 className="text-2xl font-black text-primary font-headline">Listing not found</h1>
-                <Link href="/hostel-search"><Button variant="outline">Return to search</Button></Link>
+                <Link href="/hostel-search"><Button variant="outline">Return to Hub</Button></Link>
             </div>
         );
     }
 
-    // EXCLUSIVE REAL PHOTOS PRIORITY: Use Firestore photos array exclusively if it exists.
-    const realPhotos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [];
-    const hasCloudData = realPhotos.length > 0;
+    // STRICT PHOTO PRIORITY: If Firestore photos exist, use them exclusively.
+    // If not, fallback to the single imageUrl or placeholder.
+    const hasCloudPhotos = hostel.photos && hostel.photos.length > 0;
+    const galleryImages = hasCloudPhotos ? hostel.photos! : [hostel.imageUrl || placeholders.hostel.src];
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -236,7 +243,14 @@ export default function HostelPage() {
 
             <main className="container mx-auto px-6 lg:px-20 py-10 max-w-[1120px]">
                 <div className="space-y-4 mb-8">
-                    <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
+                    <div className="flex items-center gap-3">
+                        <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
+                        {hasCloudPhotos && (
+                            <Badge className="bg-primary/5 text-primary border-primary/10 font-black text-[8px] uppercase tracking-widest h-5 px-2">
+                                <Cloud className="h-2.5 w-2.5 mr-1" /> Cloud Sync Active
+                            </Badge>
+                        )}
+                    </div>
                     <div className="flex flex-wrap items-center gap-4 text-xs font-black uppercase tracking-widest text-muted-foreground">
                         <div className="flex items-center gap-1 text-foreground">
                             <Star className="w-3.5 h-3.5 fill-foreground" />
@@ -250,43 +264,34 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* STRICT GALLERY: Renders exactly what is in Cloudinary storage */}
-                <div className={`grid gap-3 ${hasCloudData && realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
-                    
-                    {hasCloudData ? (
+                {/* GALLERY SECTION: Renders exactly the Cloudinary URLs from Firestore */}
+                <div className={`grid gap-3 ${galleryImages.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
+                    {galleryImages.length > 1 ? (
                         <>
-                            {realPhotos.length > 1 ? (
-                                <>
-                                    <div className="col-span-2 row-span-2 relative bg-muted/50">
-                                        <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
-                                    </div>
-                                    {[1, 2, 3, 4].map((idx) => (
-                                        <div key={idx} className="relative bg-muted/30">
-                                            {realPhotos[idx] ? (
-                                                <Image src={realPhotos[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
-                                                    <Building className="h-10 w-10 text-muted-foreground/10" />
-                                                </div>
-                                            )}
+                            <div className="col-span-2 row-span-2 relative bg-muted/50">
+                                <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
+                            </div>
+                            {[1, 2, 3, 4].map((idx) => (
+                                <div key={idx} className="relative bg-muted/30">
+                                    {galleryImages[idx] ? (
+                                        <Image src={galleryImages[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
+                                            <Building className="h-10 w-10 text-muted-foreground/10" />
                                         </div>
-                                    ))}
-                                </>
-                            ) : (
-                                <div className="relative bg-muted/50">
-                                    <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
+                                    )}
                                 </div>
-                            )}
+                            ))}
                         </>
                     ) : (
                         <div className="relative bg-muted/50">
-                            <Image src={hostel.imageUrl || placeholders.hostel.src} alt={hostel.name} fill className="object-cover" priority />
+                            <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
                         </div>
                     )}
                     
-                    {hasCloudData && (
+                    {galleryImages.length > 1 && (
                         <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">
-                            Show all {realPhotos.length} photos
+                            View all {galleryImages.length} images
                         </Button>
                     )}
                 </div>
