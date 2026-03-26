@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react";
@@ -105,7 +106,7 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
                     <Tabs defaultValue="requests" className="flex-1 flex flex-col overflow-hidden">
                         <TabsList className="mx-8 mt-6 bg-muted/20 p-1 rounded-xl h-12">
                             <TabsTrigger value="requests" className="flex-1 font-black text-[10px] uppercase rounded-lg">Pending ({pending.length})</TabsTrigger>
-                            <TabsTrigger value="residents" className="flex-1 font-black text-[10px] uppercase rounded-lg">Running ({confirmed.length})</TabsTrigger>
+                            <TabsTrigger value="residents" className="flex-1 font-black text-[10px] uppercase rounded-lg">Residents ({confirmed.length})</TabsTrigger>
                         </TabsList>
 
                         <TabsContent value="requests" className="flex-1 p-8 overflow-y-auto">
@@ -240,7 +241,7 @@ function DeleteListingDialog({ listing }: { listing: Hostel }) {
                 <AlertDialogFooter>
                     <AlertDialogCancel asChild><Button variant="outline" className="font-black rounded-xl">Cancel</Button></AlertDialogCancel>
                     <AlertDialogAction asChild>
-                        <Button onClick={handleDelete} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90 font-black rounded-xl">
+                        <Button onClick={handleDelete} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90 font-black rounded-xl text-white">
                             {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete Property"}
                         </Button>
                     </AlertDialogAction>
@@ -306,7 +307,7 @@ export default function OwnerListingsPage() {
                                     const ratio = Math.round((occupied / capacity) * 100);
 
                                     return (
-                                        <TableRow key={listing.id} className="hover:bg-muted/5 transition-colors group">
+                                        <TableRow key={String(listing.id)} className="hover:bg-muted/5 transition-colors group">
                                             <TableCell className="px-8 py-6">
                                                 <PropertyManagementDialog hostel={listing} bookings={bookings || []} />
                                                 <p className="text-[9px] font-black text-muted-foreground uppercase mt-1 tracking-tighter">{listing.area}, Nagpur</p>

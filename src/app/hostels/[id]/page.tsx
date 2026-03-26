@@ -18,8 +18,7 @@ import {
   Loader2,
   Zap,
   MapPin,
-  Cloud,
-  ChevronRight
+  Cloud
 } from "lucide-react"
 import { 
   Card, 
@@ -30,7 +29,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { 
   Select, 
   SelectContent, 
@@ -166,7 +164,6 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                     Reserve Now
                 </Button>
                 <p className="text-center text-xs text-muted-foreground font-medium">Initial application is free</p>
-                
                 <ContactOwnerDialog hostel={hostel} />
             </CardContent>
             <CardFooter className="p-6 pt-0 border-t bg-muted/5">
@@ -190,17 +187,13 @@ export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
     
-    // Attempt to fetch from Firestore first
     const docRef = useMemoFirebase(() => {
         if (!db || !id || String(id).startsWith('local-')) return null;
         return doc(db, "hostels", String(id));
     }, [db, id]);
 
     const { data: dbHostel, isLoading } = useDoc<Hostel>(docRef);
-    
-    // Fallback to local data if Firestore ID doesn't exist
     const localHostel = localHostels.find(h => String(h.id) === String(id));
-
     const hostel = dbHostel || localHostel;
 
     if (isLoading) {
@@ -221,8 +214,6 @@ export default function HostelPage() {
         );
     }
 
-    // STRICT PHOTO PRIORITY: If Firestore photos exist, use them exclusively.
-    // If not, fallback to the single imageUrl or placeholder.
     const hasCloudPhotos = hostel.photos && hostel.photos.length > 0;
     const galleryImages = hasCloudPhotos ? hostel.photos! : [hostel.imageUrl || placeholders.hostel.src];
 
@@ -264,7 +255,6 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* GALLERY SECTION: Renders exactly the Cloudinary URLs from Firestore */}
                 <div className={`grid gap-3 ${galleryImages.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
                     {galleryImages.length > 1 ? (
                         <>

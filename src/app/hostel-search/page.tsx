@@ -11,7 +11,7 @@ import {
   Heart,
   Bird,
   Cloud,
-  ChevronRight
+  Loader2
 } from "lucide-react"
 import { 
   CardContent, 
@@ -28,8 +28,6 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  
-  // REAL PHOTO PRIORITY: Check for Cloudinary photos array from Firestore
   const hasCloudPhotos = hostel.photos && hostel.photos.length > 0;
   const mainImage = hasCloudPhotos ? hostel.photos![0] : (hostel.imageUrl || placeholders.hostel.src);
 
@@ -77,7 +75,6 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
 
 export default function HostelSearchPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
-  const [visibleCount, setVisibleCount] = React.useState(20);
   const db = useFirestore()
   const { user } = useUser()
 
@@ -86,22 +83,17 @@ export default function HostelSearchPage() {
     return query(collection(db, "hostels"))
   }, [db])
 
-  const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
+  const { data: dbHostels, isLoading } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
-    // Merge Firestore listings with local mock data, prioritizing Firestore at the top
     const combined = [...(dbHostels || []), ...localHostels]
-    
     if (!searchTerm) return combined
-    
     const lower = searchTerm.toLowerCase()
     return combined.filter(h => 
         h.name.toLowerCase().includes(lower) || 
         (h.area && h.area.toLowerCase().includes(lower))
     )
   }, [dbHostels, searchTerm])
-
-  const displayedHostels = allHostels.slice(0, visibleCount);
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
@@ -139,9 +131,13 @@ export default function HostelSearchPage() {
                     </h2>
                 </div>
                 
-                {displayedHostels.length > 0 ? (
+                {isLoading ? (
+                    <div className="flex justify-center py-20">
+                        <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+                    </div>
+                ) : allHostels.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                        {displayedHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
+                        {allHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-[2.5rem]">

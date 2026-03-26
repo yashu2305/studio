@@ -1,24 +1,24 @@
 
 {
   "hostel": {
-    "src": "https://placehold.co/600x400.png?text=demo+image",
+    "src": "https://placehold.co/600x400?text=Student+Nest",
     "width": 600,
     "height": 400,
-    "alt": "demo image",
-    "hint": "demo image"
+    "alt": "Modern student hostel room",
+    "hint": "hostel room"
   },
   "mess": {
-    "src": "https://placehold.co/600x400.png?text=demo+image",
+    "src": "https://placehold.co/600x400?text=Healthy+Meals",
     "width": 600,
     "height": 400,
-    "alt": "demo image",
-    "hint": "demo image"
+    "alt": "Fresh indian meal thali",
+    "hint": "indian food"
   },
   "service": {
-    "src": "https://placehold.co/600x400.png?text=demo+image",
+    "src": "https://placehold.co/600x400?text=Student+Service",
     "width": 600,
     "height": 400,
-    "alt": "demo image",
-    "hint": "demo image"
+    "alt": "Relocation service providers",
+    "hint": "moving service"
   }
 }

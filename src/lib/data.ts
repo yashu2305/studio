@@ -1,11 +1,6 @@
+
 import type { Hostel, Mess, RelocationService } from './types';
 import placeholders from '@/app/lib/placeholder-images.json';
-
-/**
- * @fileOverview This file manages the local simulated dataset.
- * ALL campus-specific names (JIT, Lonara, Girls Hostel) have been PERMANENTLY REMOVED
- * to ensure that user-created Cloudinary-backed listings are unique and prioritized.
- */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
 const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Quiet Hours: 11 PM - 6 AM'];
@@ -26,19 +21,18 @@ const areas = [
 const namePrefixes = ['Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic', 'Serene'];
 const nameSuffixes = ['Stay', 'Accommodations', 'Studio', 'Hub', 'Suites', 'Living'];
 
-const generate500Hostels = (): Hostel[] => {
+const generateHostels = (count: number): Hostel[] => {
     const list: Hostel[] = [];
     const genders: ('Male' | 'Female' | 'Co-ed')[] = ['Male', 'Female', 'Co-ed'];
     const types = ['Shared Room', 'Single Room', 'Apartment'];
 
-    for (let i = 1; i <= 500; i++) {
+    for (let i = 1; i <= count; i++) {
         const area = areas[i % areas.length];
         const prefix = namePrefixes[i % namePrefixes.length];
         const suffix = nameSuffixes[i % nameSuffixes.length];
         const gender = genders[i % genders.length];
         const type = types[i % types.length];
         
-        // STRICT GENERIC NAMES ONLY: No "JIT" or "Girls Hostel" allowed in mock data
         const propertyName = `${prefix} ${area.name} ${suffix} ${i}`;
 
         list.push({
@@ -66,12 +60,12 @@ const generate500Hostels = (): Hostel[] => {
     return list;
 };
 
-const generate100Messes = (): Mess[] => {
+const generateMesses = (count: number): Mess[] => {
     const list: Mess[] = [];
     const messNames = ['Annapurna', 'Sai Krupa', 'Ganesh', 'Maratha', 'Punjabi', 'South Indian', 'Urban', 'Student', 'Homemade'];
     const types: ('Veg' | 'Non-Veg' | 'Both')[] = ['Veg', 'Non-Veg', 'Both'];
 
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= count; i++) {
         const name = messNames[i % messNames.length];
         const area = areas[i % areas.length];
         list.push({
@@ -89,12 +83,12 @@ const generate100Messes = (): Mess[] => {
     return list;
 };
 
-const generate100Services = (): RelocationService[] => {
+const generateServices = (count: number): RelocationService[] => {
     const list: RelocationService[] = [];
     const categories: RelocationService['category'][] = ['Laundry', 'Packers & Movers', 'Cleaning', 'Maintenance', 'Furniture'];
     const names = ['Rapid', 'Carefree', 'Elite', 'Smart', 'Urban', 'Student', 'Safe', 'Pro', 'Express', 'Quality'];
 
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= count; i++) {
         const cat = categories[i % categories.length];
         const name = names[i % names.length];
         const area = areas[i % areas.length];
@@ -112,6 +106,6 @@ const generate100Services = (): RelocationService[] => {
     return list;
 };
 
-export const hostels: Hostel[] = generate500Hostels();
-export const messes: Mess[] = generate100Messes();
-export const services: RelocationService[] = generate100Services();
+export const hostels: Hostel[] = generateHostels(50);
+export const messes: Mess[] = generateMesses(30);
+export const services: RelocationService[] = generateServices(20);
