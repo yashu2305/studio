@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -17,7 +16,6 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
-import { ModeToggle } from "./mode-toggle"
 
 const studentMenuItems = [
   { href: "/dashboard/student", label: "Tracker" },
@@ -107,7 +105,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-[100] w-full bg-background/80 backdrop-blur-md border-b border-border/50 h-20 flex items-center px-6 lg:px-20">
+      <header className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b border-border/50 h-20 flex items-center px-6 lg:px-20">
         <div className="container mx-auto max-w-[1280px] flex items-center justify-between w-full">
           
           <Link href="/" className="flex items-center gap-2 group">
@@ -135,8 +133,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-4">
-            <ModeToggle />
-            
             <div className="flex items-center gap-3">
               <div className="text-right hidden lg:block">
                 <p className="text-[10px] font-black uppercase tracking-widest text-foreground leading-none">

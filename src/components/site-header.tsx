@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -6,7 +5,6 @@ import * as React from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { 
   Search, 
-  Globe, 
   Menu, 
   User as UserIcon, 
   Bird,
@@ -26,7 +24,6 @@ import {
 import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
-import { ModeToggle } from "./mode-toggle"
 
 const categories = [
   { icon: HomeIcon, label: "Hostel", href: "/hostel-search" },
@@ -70,7 +67,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-[100] w-full bg-background/80 backdrop-blur-md border-b">
+    <header className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b">
       <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-1.5 text-primary">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -103,8 +100,6 @@ export function SiteHeader() {
           >
             Become an owner
           </Link>
-          
-          <ModeToggle />
           
           {user ? (
             <DropdownMenu>
