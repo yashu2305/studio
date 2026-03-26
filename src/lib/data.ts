@@ -1,4 +1,3 @@
-
 import type { Hostel, Mess, RelocationService } from './types';
 import placeholders from '@/app/lib/placeholder-images.json';
 
@@ -24,6 +23,7 @@ const nameSuffixes = ['Stay', 'Accommodations', 'Studio', 'Hub', 'Suites', 'Livi
 /**
  * Generates deterministic hostel data to avoid hydration mismatches.
  * Values are calculated using the index instead of Math.random().
+ * Cloudinary references are strictly excluded.
  */
 const generateHostels = (count: number): Hostel[] => {
     const list: Hostel[] = [];
@@ -44,15 +44,12 @@ const generateHostels = (count: number): Hostel[] => {
             name: propertyName,
             city: 'Nagpur',
             area: area.name,
-            // Deterministic price based on index
             price: area.priceBase + ((i * 123) % 20) * 100,
-            // Deterministic rating between 3.5 and 5.0
             rating: Number((3.5 + ((i * 7) % 16) / 10).toFixed(1)),
             gender: gender,
             imageUrl: DEMO_IMAGE_URL,
             photos: [], 
             isFavorited: i % 5 === 0,
-            // Deterministic safety score
             safetyScore: Number((7.0 + ((i * 3) % 31) / 10).toFixed(1)),
             type: type,
             description: `Quality student living in ${area.name}. Optimized for students looking for affordability and safety.`,

@@ -26,8 +26,10 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  // Always use placeholder since image storage is disabled
-  const mainImage = placeholders.hostel.src;
+  
+  // Safe Image Protocol: Fallback if URL is from Cloudinary or missing
+  const isCloudinary = hostel.imageUrl?.includes('cloudinary.com') || hostel.photos?.[0]?.includes('cloudinary.com');
+  const mainImage = isCloudinary || !hostel.imageUrl ? placeholders.hostel.src : hostel.imageUrl;
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">

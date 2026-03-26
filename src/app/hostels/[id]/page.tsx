@@ -197,7 +197,7 @@ export default function HostelPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
                 <Loader2 className="h-10 w-10 text-primary animate-spin opacity-20" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Synchronizing storage visuals...</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing property visuals...</p>
             </div>
         );
     }
@@ -211,8 +211,9 @@ export default function HostelPage() {
         );
     }
 
-    // Always use placeholder since image storage is disabled
-    const galleryImages = [placeholders.hostel.src];
+    // Safe Image Protocol: Filter out Cloudinary or invalid URLs
+    const isMainImageCloudinary = hostel.imageUrl?.includes('cloudinary.com');
+    const mainImage = isMainImageCloudinary || !hostel.imageUrl ? placeholders.hostel.src : hostel.imageUrl;
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -249,7 +250,7 @@ export default function HostelPage() {
 
                 <div className={`grid grid-cols-1 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
                     <div className="relative bg-muted/50">
-                        <Image src={galleryImages[0]} alt={hostel.name} fill className="object-cover" priority />
+                        <Image src={mainImage} alt={hostel.name} fill className="object-cover" priority />
                     </div>
                 </div>
 
