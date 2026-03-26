@@ -4,7 +4,7 @@ import placeholders from '@/app/lib/placeholder-images.json';
 
 /**
  * @fileOverview This file manages the local simulated dataset for the Nest Easy platform.
- * All listings are standardized to use the requested "demo image" placeholder from placeholder-images.json.
+ * Names have been updated to avoid conflicts with user-created JIT or Lonara listings.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
@@ -14,23 +14,22 @@ const DEMO_OWNER_ID = "demo-owner-id";
 const DEMO_IMAGE_URL = placeholders.hostel.src;
 
 const areas = [
-    { name: 'Dharampeth', hub: 'Near VNIT', priceBase: 9000 },
-    { name: 'Lonara', hub: 'Near JIT', priceBase: 6500 },
-    { name: 'Pratap Nagar', hub: 'Near YCCE', priceBase: 8000 },
-    { name: 'Sitabuldi', hub: 'Crowded Market', priceBase: 11000 },
+    { name: 'Dharampeth', hub: 'VNIT', priceBase: 9000 },
+    { name: 'Pratap Nagar', hub: 'YCCE', priceBase: 8000 },
+    { name: 'Sitabuldi', hub: 'Central', priceBase: 11000 },
     { name: 'Sadar', hub: 'Food Hub', priceBase: 10000 },
-    { name: 'Civil Lines', hub: 'Premium Area', priceBase: 15000 },
-    { name: 'Manish Nagar', hub: 'Residential Cluster', priceBase: 8500 },
-    { name: 'Hingna', hub: 'Engineering Hub', priceBase: 7000 }
+    { name: 'Civil Lines', hub: 'Premium', priceBase: 15000 },
+    { name: 'Manish Nagar', hub: 'Residential', priceBase: 8500 },
+    { name: 'Hingna', hub: 'Engineering', priceBase: 7000 }
 ];
 
 const namePrefixes = ['Peaceful', 'Elite', 'Scholar', 'Comfort', 'Modern', 'Secure', 'Urban', 'Central', 'Green', 'Majestic'];
-const nameSuffixes = ['Hostel', 'PG', 'Residency', 'Living', 'Nest', 'Stay', 'Accommodations', 'Studio', 'Hub', 'Suites'];
+const nameSuffixes = ['Nest', 'Stay', 'Accommodations', 'Studio', 'Hub', 'Suites'];
 
 const generate500Hostels = (): Hostel[] => {
     const list: Hostel[] = [];
     const genders: ('Male' | 'Female' | 'Co-ed')[] = ['Male', 'Female', 'Co-ed'];
-    const types = ['Shared Room', 'Single Room', 'Apartment', 'Bunk Bed'];
+    const types = ['Shared Room', 'Single Room', 'Apartment'];
 
     for (let i = 1; i <= 500; i++) {
         const area = areas[i % areas.length];
@@ -48,7 +47,7 @@ const generate500Hostels = (): Hostel[] => {
             rating: 3.5 + (Math.random() * 1.5),
             gender: gender,
             imageUrl: DEMO_IMAGE_URL,
-            photos: [DEMO_IMAGE_URL, DEMO_IMAGE_URL, DEMO_IMAGE_URL],
+            photos: [DEMO_IMAGE_URL],
             isFavorited: Math.random() > 0.8,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
@@ -56,7 +55,7 @@ const generate500Hostels = (): Hostel[] => {
             address: `${Math.floor(Math.random() * 500)}, Main Road, ${area.name}`,
             amenities: genericAmenities.slice(0, 3 + Math.floor(Math.random() * 3)),
             rules: genericRules,
-            ownerUid: i % 10 === 0 ? DEMO_OWNER_ID : `owner-${i}`,
+            ownerUid: DEMO_OWNER_ID,
             totalCapacity: 10 + Math.floor(Math.random() * 20),
             studentRooms: 5 + Math.floor(Math.random() * 10)
         });
