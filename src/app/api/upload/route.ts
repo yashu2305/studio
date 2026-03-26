@@ -6,9 +6,6 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const file = formData.get('file') as File;
     
-    // Using the provided Cloudinary key as the upload preset for the pipeline
-    const uploadPreset = '6-c06pX2QQ7ak86JsC0pDGA_-GM';
-
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
@@ -16,12 +13,14 @@ export async function POST(request: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Perform the upload to Cloudinary using the provided preset
+    // Perform the upload to Cloudinary
+    // Using signed upload via the SDK config
     const uploadResponse = await new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder: 'nestease_hostels',
-          upload_preset: uploadPreset,
+          // If you have a specific upload preset, you can add it here
+          // upload_preset: 'your_preset_name', 
         },
         (error, result) => {
           if (error) reject(error);

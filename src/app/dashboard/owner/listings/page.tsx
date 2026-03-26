@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react";
@@ -7,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Building, PlusCircle, Edit, Eye, Loader2, Users, FileText, Trash2 } from "lucide-react";
+import { Building, PlusCircle, Edit, Eye, Loader2, Trash2 } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -61,8 +60,7 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
         updateDoc(ref, { status })
             .then(() => {
                 const message = status === 'confirmed' ? 'Request Accepted' : 'Request Denied';
-                const description = status === 'confirmed' ? 'Student has been notified via email.' : 'Booking request cancelled.';
-                toast({ title: message, description });
+                toast({ title: message });
             })
             .catch(async () => {
                 const err = new FirestorePermissionError({ path: ref.path, operation: 'update', requestResourceData: { status } });
@@ -73,11 +71,11 @@ function PropertyManagementDialog({ hostel, bookings }: { hostel: Hostel, bookin
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <button className="font-black text-primary hover:underline">{hostel.name}</button>
+                <button className="font-black text-primary hover:underline text-left">{hostel.name}</button>
             </DialogTrigger>
             <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden shadow-2xl rounded-3xl border-none">
                 <DialogHeader className="p-8 border-b bg-primary text-primary-foreground">
-                    <DialogTitle className="font-headline text-3xl font-black tracking-tight">{hostel.name}</DialogTitle>
+                    <DialogTitle className="text-3xl font-black tracking-tight">{hostel.name}</DialogTitle>
                     <DialogDescription className="text-primary-foreground/80 font-medium text-base mt-1">Management Overview</DialogDescription>
                 </DialogHeader>
 
@@ -162,11 +160,10 @@ function EditListingDialog({ listing }: { listing: Hostel }) {
 
     const handleSaveChanges = () => {
         if (!db || !listing.id) return;
-        
         const ref = doc(db, "hostels", String(listing.id));
         updateDoc(ref, { name, price })
             .then(() => {
-                toast({ title: "Updated", description: "Listing changes saved." });
+                toast({ title: "Updated", description: "Changes saved." });
                 setOpen(false);
             })
             .catch(async () => {
@@ -183,26 +180,23 @@ function EditListingDialog({ listing }: { listing: Hostel }) {
             <DialogTrigger asChild>
                 <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg">
                     <Edit className="h-4 w-4" />
-                    <span className="sr-only">Edit</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-3xl border-none shadow-2xl">
+            <DialogContent className="rounded-3xl">
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl font-black text-primary">Edit Listing</DialogTitle>
-                    <DialogDescription className="font-medium">Update core details for {listing.name}.</DialogDescription>
+                    <DialogTitle className="text-2xl font-black text-primary">Edit Listing</DialogTitle>
                 </DialogHeader>
                 <div className="grid gap-6 py-6">
                     <div className="space-y-2">
-                        <Label htmlFor="name" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Property Name</Label>
-                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="h-12 rounded-xl"/>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Property Name</Label>
+                        <Input value={name} onChange={(e) => setName(e.target.value)} className="h-12 rounded-xl"/>
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="price" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Monthly Rent (₹)</Label>
-                        <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="h-12 rounded-xl"/>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Monthly Rent (₹)</Label>
+                        <Input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="h-12 rounded-xl"/>
                     </div>
                 </div>
-                <DialogFooter className="gap-3 sm:gap-0">
-                    <DialogClose asChild><Button variant="outline" className="font-black rounded-xl">Cancel</Button></DialogClose>
+                <DialogFooter>
                     <Button onClick={handleSaveChanges} className="font-black rounded-xl">Save Changes</Button>
                 </DialogFooter>
             </DialogContent>
@@ -218,17 +212,13 @@ function DeleteListingDialog({ listing }: { listing: Hostel }) {
     const handleDelete = async () => {
         if (!db || !listing.id) return;
         setIsDeleting(true);
-        
         const ref = doc(db, "hostels", String(listing.id));
         deleteDoc(ref)
             .then(() => {
-                toast({ title: "Listing Deleted", description: "The property has been removed from your inventory." });
+                toast({ title: "Listing Deleted" });
             })
             .catch(async () => {
-                errorEmitter.emit('permission-error', new FirestorePermissionError({
-                    path: ref.path,
-                    operation: 'delete'
-                }));
+                errorEmitter.emit('permission-error', new FirestorePermissionError({ path: ref.path, operation: 'delete' }));
             })
             .finally(() => setIsDeleting(false));
     }
@@ -236,28 +226,21 @@ function DeleteListingDialog({ listing }: { listing: Hostel }) {
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg border-destructive/20 text-destructive hover:bg-destructive/5 transition-colors">
+                <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/5 border-destructive/20">
                     <Trash2 className="h-4 w-4" />
-                    <span className="sr-only">Delete</span>
                 </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
+            <AlertDialogContent className="rounded-3xl">
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="font-headline text-2xl font-black text-destructive">Delete Listing?</AlertDialogTitle>
+                    <AlertDialogTitle className="text-2xl font-black text-destructive">Remove Listing?</AlertDialogTitle>
                     <AlertDialogDescription className="font-medium text-muted-foreground">
-                        This action cannot be undone. This will permanently delete the <strong>{listing.name}</strong> listing and remove its data from our servers.
+                        This will permanently delete <strong>{listing.name}</strong>. This action cannot be undone.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter className="gap-3 sm:gap-0 mt-4">
-                    <AlertDialogCancel asChild>
-                        <Button variant="outline" className="font-black rounded-xl">Cancel</Button>
-                    </AlertDialogCancel>
+                <AlertDialogFooter>
+                    <AlertDialogCancel asChild><Button variant="outline" className="font-black rounded-xl">Cancel</Button></AlertDialogCancel>
                     <AlertDialogAction asChild>
-                        <Button 
-                            onClick={handleDelete} 
-                            disabled={isDeleting}
-                            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground font-black rounded-xl"
-                        >
+                        <Button onClick={handleDelete} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90 font-black rounded-xl">
                             {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete Property"}
                         </Button>
                     </AlertDialogAction>
@@ -282,14 +265,14 @@ export default function OwnerListingsPage() {
     }, [db, user?.uid]);
 
     const { data: hostels, isLoading: hostelsLoading } = useCollection<Hostel>(hostelsQuery);
-    const { data: bookings, isLoading: bookingsLoading } = useCollection<Booking>(bookingsQuery);
+    const { data: bookings } = useCollection<Booking>(bookingsQuery);
 
     return (
         <div className="p-6 md:p-12">
             <header className="mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Inventory Overview</h1>
-                    <p className="text-muted-foreground mt-2 font-medium">Manage and track occupancy across your student nests.</p>
+                    <h1 className="text-3xl md:text-4xl font-headline font-black text-primary tracking-tight">Manage Listings</h1>
+                    <p className="text-muted-foreground mt-2 font-medium">Portfolio oversight and occupancy tracking.</p>
                 </div>
                 <Button asChild className="rounded-xl shadow-lg font-black h-12 px-8">
                     <Link href="/become-a-host">
@@ -300,22 +283,17 @@ export default function OwnerListingsPage() {
 
             <Card className="rounded-3xl border-primary/5 shadow-2xl overflow-hidden bg-card">
                 <CardHeader className="bg-muted/5 border-b p-8">
-                    <CardTitle className="flex items-center gap-3 font-headline font-black text-2xl text-primary"><Building className="h-6 w-6" /> Portfolio Inventory</CardTitle>
-                    <CardDescription className="text-sm font-medium">
-                        Click on a property name to manage occupancy and review specific booking requests.
-                    </CardDescription>
+                    <CardTitle className="flex items-center gap-3 font-headline font-black text-2xl text-primary"><Building className="h-6 w-6" /> Property Inventory</CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                    {hostelsLoading || bookingsLoading ? (
-                        <div className="flex justify-center py-24">
-                            <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
-                        </div>
+                    {hostelsLoading ? (
+                        <div className="flex justify-center py-24"><Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" /></div>
                     ) : hostels && hostels.length > 0 ? (
                         <Table>
                             <TableHeader>
                                 <TableRow className="bg-muted/10 border-b">
                                     <TableHead className="font-black uppercase text-[10px] tracking-widest h-14 px-8">Property</TableHead>
-                                    <TableHead className="font-black uppercase text-[10px] tracking-widest h-14">Occupancy Status</TableHead>
+                                    <TableHead className="font-black uppercase text-[10px] tracking-widest h-14">Occupancy</TableHead>
                                     <TableHead className="hidden md:table-cell font-black uppercase text-[10px] tracking-widest h-14 text-right">Rent</TableHead>
                                     <TableHead className="font-black uppercase text-[10px] tracking-widest h-14 text-right px-8">Actions</TableHead>
                                 </TableRow>
@@ -335,9 +313,7 @@ export default function OwnerListingsPage() {
                                             </TableCell>
                                             <TableCell className="py-6">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-24">
-                                                        <Progress value={ratio} className="h-2" />
-                                                    </div>
+                                                    <div className="w-24"><Progress value={ratio} className="h-2" /></div>
                                                     <span className="text-[10px] font-black text-primary">{occupied} / {capacity} Beds</span>
                                                 </div>
                                             </TableCell>
@@ -346,9 +322,7 @@ export default function OwnerListingsPage() {
                                                 <div className="flex justify-end gap-3">
                                                     <EditListingDialog listing={listing} />
                                                     <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" asChild>
-                                                        <Link href={`/hostels/${listing.id}`}>
-                                                            <Eye className="h-4 w-4" />
-                                                        </Link>
+                                                        <Link href={`/hostels/${listing.id}`}><Eye className="h-4 w-4" /></Link>
                                                     </Button>
                                                     <DeleteListingDialog listing={listing} />
                                                 </div>
@@ -360,11 +334,8 @@ export default function OwnerListingsPage() {
                         </Table>
                     ) : (
                         <div className="text-center py-32 px-8">
-                            <div className="bg-muted/10 h-24 w-24 rounded-[2rem] flex items-center justify-center mx-auto mb-8">
-                                <Building className="h-10 w-10 text-muted-foreground/20" />
-                            </div>
-                            <p className="text-xl font-black text-primary tracking-tight">No properties registered</p>
-                            <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto font-medium">Click the button in the top right to start your hosting journey.</p>
+                            <Building className="h-10 w-10 text-muted-foreground/20 mx-auto mb-8" />
+                            <p className="text-xl font-black text-primary tracking-tight">No properties found</p>
                         </div>
                     )}
                 </CardContent>

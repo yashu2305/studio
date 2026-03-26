@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -46,11 +45,11 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
             <div className="absolute top-3 left-3 flex flex-col gap-2">
                 {hasRealPhotos && (
                     <Badge className="bg-primary text-white font-black text-[8px] uppercase py-1 px-2 rounded-sm flex items-center gap-1 shadow-xl">
-                        <Cloud className="h-2.5 w-2.5" /> Real Cloud Image
+                        <Cloud className="h-2.5 w-2.5" /> Verified Cloud Data
                     </Badge>
                 )}
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
-                    Guest favourite
+                    Student Favourite
                 </Badge>
             </div>
             <button className="absolute top-3 right-3 text-white drop-shadow-lg hover:scale-110 transition-transform" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
@@ -97,9 +96,7 @@ export default function HostelSearchPage() {
     const lower = searchTerm.toLowerCase()
     return combined.filter(h => 
         h.name.toLowerCase().includes(lower) || 
-        (h.area && h.area.toLowerCase().includes(lower)) ||
-        (h.city && h.city.toLowerCase().includes(lower)) ||
-        (h.address && h.address.toLowerCase().includes(lower))
+        (h.area && h.area.toLowerCase().includes(lower))
     )
   }, [dbHostels, searchTerm])
 
@@ -117,14 +114,14 @@ export default function HostelSearchPage() {
                         </Link>
                     )}
                     <div className="space-y-1">
-                        <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Discover Your Nest</h1>
-                        <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across {allHostels.length} locations in Nagpur.</p>
+                        <h1 className="text-3xl font-black text-foreground tracking-tight leading-none">Find Your Nest</h1>
+                        <p className="text-muted-foreground text-sm font-medium">Premium student housing in Nagpur.</p>
                     </div>
                 </div>
                 <div className="relative w-full max-md">
                     <Input 
                         placeholder="Search areas or property names..." 
-                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white text-foreground" 
+                        className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white" 
                         value={searchTerm} 
                         onChange={e => setSearchTerm(e.target.value)} 
                     />
@@ -139,32 +136,16 @@ export default function HostelSearchPage() {
                         <Sparkles className="h-5 w-5 text-primary" />
                         Showing {allHostels.length} Properties
                     </h2>
-                    <Button variant="outline" className="rounded-xl font-bold hidden sm:flex">
-                        <Filter className="mr-2 h-4 w-4" /> Filters
-                    </Button>
                 </div>
                 
                 {displayedHostels.length > 0 ? (
-                    <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
-                            {displayedHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
-                        </div>
-                        {visibleCount < allHostels.length && (
-                            <div className="mt-20 flex justify-center">
-                                <Button 
-                                    onClick={() => setVisibleCount(prev => prev + 40)}
-                                    className="h-12 px-12 rounded-xl font-black text-sm uppercase tracking-widest shadow-xl"
-                                >
-                                    Load More Properties
-                                </Button>
-                            </div>
-                        )}
-                    </>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
+                        {displayedHostels.map((hostel) => <HostelCard key={String(hostel.id || hostel.name)} hostel={hostel} />)}
+                    </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-24 border-2 border-dashed rounded-3xl">
                         <Search className="h-16 w-16 text-muted-foreground/20 mb-4" />
                         <p className="text-lg font-bold text-muted-foreground">No matches found</p>
-                        <p className="text-muted-foreground text-xs mt-1">Try expanding your search criteria.</p>
                     </div>
                 )}
             </div>

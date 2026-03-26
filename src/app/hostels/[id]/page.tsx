@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -75,7 +74,7 @@ function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
 
     addDoc(collection(db, "inquiries"), inquiryData)
         .then(() => { 
-            toast({ title: "Message Sent", description: "Expect a reply shortly!" }); 
+            toast({ title: "Message Sent" }); 
             setOpen(false);
         })
         .catch(async () => {
@@ -163,19 +162,19 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                 <Button className="w-full h-12 text-md font-black bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg transition-transform active:scale-[0.98]" onClick={handleReserve}>
                     Reserve Now
                 </Button>
-                <p className="text-center text-xs text-muted-foreground font-medium">You won't be charged yet</p>
+                <p className="text-center text-xs text-muted-foreground font-medium">Initial application is free</p>
                 
                 <ContactOwnerDialog hostel={hostel} />
             </CardContent>
             <CardFooter className="p-6 pt-0 border-t bg-muted/5">
                 <div className="w-full space-y-3 pt-4">
                     <div className="flex justify-between text-sm">
-                        <span className="underline text-muted-foreground cursor-help">Student Service fee</span>
+                        <span className="underline text-muted-foreground cursor-help">Service fee</span>
                         <span className="text-green-600 font-black uppercase text-[10px] tracking-widest">Waived</span>
                     </div>
                     <Separator />
                     <div className="flex justify-between font-black text-lg tracking-tight text-primary">
-                        <span>Total</span>
+                        <span>Total Monthly</span>
                         <span>₹{hostel.price.toLocaleString()}</span>
                     </div>
                 </div>
@@ -210,18 +209,15 @@ export default function HostelPage() {
     if (!hostel) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[80vh] gap-4 bg-white">
-                <h1 className="text-2xl font-black text-primary font-headline text-center px-6">We couldn't find that student nest</h1>
-                <Link href="/hostel-search">
-                    <Button variant="outline" className="rounded-xl font-bold">Return to search</Button>
-                </Link>
+                <h1 className="text-2xl font-black text-primary font-headline">Listing not found</h1>
+                <Link href="/hostel-search"><Button variant="outline">Return to search</Button></Link>
             </div>
         );
     }
 
-    // EXCLUSIVE REAL PHOTOS: For Firestore listings, only show what was actually uploaded.
-    const isRealListing = !!dbHostel;
+    // EXCLUSIVE REAL PHOTOS PRIORITY: Use Firestore photos array exclusively if it exists.
     const realPhotos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [];
-    const mainDisplayPhoto = realPhotos.length > 0 ? realPhotos[0] : (isRealListing ? null : (hostel.imageUrl || placeholders.hostel.src));
+    const hasCloudData = realPhotos.length > 0;
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -247,17 +243,17 @@ export default function HostelPage() {
                             <span>{hostel.rating?.toFixed(1) || 5.0} Verified</span>
                         </div>
                         <span>·</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 text-primary">
                             <MapPin className="h-3 w-3" />
-                            <span className="underline text-primary cursor-pointer">{hostel.area || "Nagpur"}</span>
+                            <span className="underline cursor-pointer">{hostel.area || "Nagpur"}</span>
                         </div>
                     </div>
                 </div>
 
-                {/* DYNAMIC GALLERY: Strictly handles real Cloudinary uploads */}
-                <div className={`grid gap-3 ${realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
+                {/* STRICT GALLERY: Renders exactly what is in Cloudinary storage */}
+                <div className={`grid gap-3 ${hasCloudData && realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
                     
-                    {realPhotos.length > 0 ? (
+                    {hasCloudData ? (
                         <>
                             {realPhotos.length > 1 ? (
                                 <>
@@ -265,7 +261,7 @@ export default function HostelPage() {
                                         <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
                                     </div>
                                     {[1, 2, 3, 4].map((idx) => (
-                                        <div key={idx} className="relative bg-muted/30 overflow-hidden">
+                                        <div key={idx} className="relative bg-muted/30">
                                             {realPhotos[idx] ? (
                                                 <Image src={realPhotos[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
                                             ) : (
@@ -283,13 +279,12 @@ export default function HostelPage() {
                             )}
                         </>
                     ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-muted/20 gap-4">
-                            <ImageOff className="h-16 w-16 text-muted-foreground/20" />
-                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground opacity-40">No property photos uploaded</p>
+                        <div className="relative bg-muted/50">
+                            <Image src={hostel.imageUrl || placeholders.hostel.src} alt={hostel.name} fill className="object-cover" priority />
                         </div>
                     )}
                     
-                    {realPhotos.length > 0 && (
+                    {hasCloudData && (
                         <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">
                             Show all {realPhotos.length} photos
                         </Button>
@@ -299,21 +294,13 @@ export default function HostelPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
                     <div className="lg:col-span-7 space-y-12">
                         <div className="space-y-2">
-                            <h2 className="text-3xl font-black text-foreground tracking-tight">Accommodation in {hostel.area || "Nagpur"}</h2>
+                            <h2 className="text-3xl font-black text-foreground tracking-tight">Accommodation details</h2>
                             <p className="text-base text-muted-foreground font-medium uppercase tracking-wider text-xs">
-                                {hostel.type} · {hostel.gender} Students · Cloud Sync Active
+                                {hostel.type} · {hostel.gender} Students · Nagpur
                             </p>
                         </div>
 
-                        <div className="flex items-center gap-6 py-8 border-y border-border/50">
-                            <Avatar className="h-14 w-14 border-2 border-primary/5 shadow-md">
-                                <AvatarFallback className="bg-primary/5 font-black text-primary text-xl">{hostel.name[0]}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="text-lg font-black text-primary">Managed by Nest Easy Verified Partner</p>
-                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">Verified Identity · Real-time visual synchronization</p>
-                            </div>
-                        </div>
+                        <Separator />
 
                         <div className="space-y-10">
                             <div className="flex gap-6">
@@ -321,8 +308,8 @@ export default function HostelPage() {
                                     <Zap className="h-6 w-6 text-primary" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-lg text-foreground tracking-tight">Optimized for Academics</p>
-                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Dedicated high-speed connectivity and quiet zones for focused study.</p>
+                                    <p className="font-black text-lg text-foreground tracking-tight">Academic Friendly</p>
+                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Fast Wi-Fi and quiet hours for focused study.</p>
                                 </div>
                             </div>
                             <div className="flex gap-6">
@@ -330,41 +317,38 @@ export default function HostelPage() {
                                     <ShieldCheck className="h-6 w-6 text-primary" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-lg text-foreground tracking-tight">Student Safety Protocol</p>
-                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">Multi-layer security verification and on-site support available 24/7.</p>
+                                    <p className="font-black text-lg text-foreground tracking-tight">Student Safety First</p>
+                                    <p className="text-sm text-muted-foreground font-medium leading-relaxed">24/7 on-site security and verified roommate protocols.</p>
                                 </div>
                             </div>
                         </div>
 
-                        <Separator className="opacity-50" />
+                        <Separator />
 
                         <div className="space-y-6">
                             <h3 className="text-2xl font-black text-foreground tracking-tight">About this nest</h3>
-                            <p className="text-base text-muted-foreground font-medium leading-relaxed bg-muted/5 p-8 rounded-3xl border border-primary/5 italic">
-                                "{hostel.description || "Experience standard student living. This property has been curated to provide a stress-free relocation experience, focusing on safety, connectivity, and proximity to major campuses."}"
+                            <p className="text-base text-muted-foreground font-medium leading-relaxed italic border-l-4 border-primary/20 pl-6">
+                                "{hostel.description || "A comfortable and secure space designed for students to thrive during their academic journey."}"
                             </p>
                         </div>
 
-                        <Separator className="opacity-50" />
+                        <Separator />
 
                         <div className="space-y-8">
-                            <h3 className="text-2xl font-black text-foreground tracking-tight">Essential Services</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
+                            <h3 className="text-2xl font-black text-foreground tracking-tight">What this place offers</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6">
                                 {[
-                                    { icon: Wifi, label: "Student Broadband" },
-                                    { icon: Shield, label: "CCTV Surveillance" },
-                                    { icon: Coffee, label: "Mess & Tiffins" },
-                                    { icon: Building, label: "Study Lounge" }
+                                    { icon: Wifi, label: "Student Wi-Fi" },
+                                    { icon: Shield, label: "CCTV Security" },
+                                    { icon: Coffee, label: "Mess / Tiffins" },
+                                    { icon: Building, label: "Common Lounge" }
                                 ].map((item, idx) => (
                                     <div key={idx} className="flex items-center gap-4 font-bold text-muted-foreground">
-                                        <div className="p-2 bg-muted/30 rounded-lg">
-                                            <item.icon className="h-5 w-5 text-primary" />
-                                        </div>
+                                        <item.icon className="h-5 w-5 text-primary" />
                                         <span className="text-sm uppercase tracking-widest">{item.label}</span>
                                     </div>
                                 ))}
                             </div>
-                            <Button variant="outline" className="w-full sm:w-auto h-12 rounded-xl font-black px-10 border-border">Show all amenities</Button>
                         </div>
                     </div>
 

@@ -89,7 +89,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           pathname.startsWith('/subscribe-mess/');
 
   // If user is not logged in, we NEVER show the dashboard navbar
-  // This satisfies the requirement: navbar only for logged in students
   if (isMinimalLayout || !user) {
     return <>{children}</>
   }
