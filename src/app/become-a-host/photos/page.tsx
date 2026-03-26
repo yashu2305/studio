@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -12,6 +11,9 @@ import { useStorage, useUser } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { cn } from "@/lib/utils"
 
+/**
+ * Compresses an image file to a manageable size for rapid student access.
+ */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -21,32 +23,28 @@ async function compressImage(file: File): Promise<Blob> {
       img.src = event.target?.result as string;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_DIM = 1200;
+        const MAX_DIM = 1000; // Optimal for web/mobile
         let width = img.width;
         let height = img.height;
 
         if (width > height) {
-          if (width > MAX_DIM) {
-            height *= MAX_DIM / width;
-            width = MAX_DIM;
-          }
+          if (width > MAX_DIM) { height *= MAX_DIM / width; width = MAX_DIM; }
         } else {
-          if (height > MAX_DIM) {
-            width *= MAX_DIM / height;
-            height = MAX_DIM;
-          }
+          if (height > MAX_DIM) { width *= MAX_DIM / height; height = MAX_DIM; }
         }
+        
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         ctx?.drawImage(img, 0, 0, width, height);
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
-          else reject(new Error('Compression failed'));
-        }, 'image/jpeg', 0.7);
+          else reject(new Error('Optimization failed'));
+        }, 'image/jpeg', 0.75); // High quality, low file size
       };
+      img.onerror = () => reject(new Error('Invalid image file'));
     };
-    reader.onerror = reject;
+    reader.onerror = () => reject(new Error('Failed to read file'));
   });
 }
 
@@ -67,10 +65,12 @@ export default function PhotosPage() {
   const { user } = useUser()
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !storage || !user) return
+    if (!e.target.files || !storage || !user) {
+        if (!storage) toast({ variant: "destructive", title: "Storage Error", description: "Cloud storage is not connected." });
+        return;
+    }
 
     const files = Array.from(e.target.files)
-    
     const newItems = files.map(f => ({
       id: Math.random().toString(36).substr(2, 9),
       localUrl: URL.createObjectURL(f),
@@ -80,28 +80,26 @@ export default function PhotosPage() {
     
     setPhotos(prev => [...prev, ...newItems])
 
-    // Upload files
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const targetId = newItems[i].id;
-      
+    // Parallel processing for speed
+    await Promise.all(files.map(async (file, index) => {
+      const targetId = newItems[index].id;
       try {
         const compressedBlob = await compressImage(file);
-        const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name}`)
-        const snapshot = await uploadBytes(storageRef, compressedBlob)
-        const downloadUrl = await getDownloadURL(snapshot.ref)
+        const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name.replace(/\s/g, '_')}`);
+        const snapshot = await uploadBytes(storageRef, compressedBlob);
+        const downloadUrl = await getDownloadURL(snapshot.ref);
         
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false } : p
-        ))
+        ));
       } catch (error) {
-        console.error("Upload error:", error)
+        console.error("Upload error:", error);
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, isUploading: false, error: true } : p
-        ))
-        toast({ variant: "destructive", title: "Upload Failed", description: "One or more photos could not be saved." })
+        ));
+        toast({ variant: "destructive", title: "Upload Failed", description: "Could not save one or more photos." });
       }
-    }
+    }));
   }
 
   const removePhoto = (id: string) => {
@@ -111,7 +109,7 @@ export default function PhotosPage() {
   const handleNext = () => {
     const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Photos required", description: "Please add at least one photo." })
+      toast({ title: "Photos required", description: "Please add at least one photo of your place." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
@@ -143,7 +141,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              Real photos attract students. We'll optimize them automatically.
+              High-resolution photos compressed for lightning-fast student browsing.
             </p>
           </div>
 
@@ -168,8 +166,11 @@ export default function PhotosPage() {
                   />
                   
                   {photo.isUploading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/10">
-                        <Loader2 className="h-6 w-6 animate-spin text-white drop-shadow-md" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/10 backdrop-blur-[2px]">
+                        <div className="flex flex-col items-center gap-2">
+                            <Loader2 className="h-6 w-6 animate-spin text-white drop-shadow-md" />
+                            <span className="text-[8px] font-black text-white uppercase tracking-tighter">Syncing...</span>
+                        </div>
                     </div>
                   )}
 
@@ -180,7 +181,7 @@ export default function PhotosPage() {
                   )}
 
                   {!photo.isUploading && !photo.error && (
-                    <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md shadow-sm animate-in zoom-in-50">
+                    <div className="absolute top-2 left-2 p-1 bg-white/95 rounded-md shadow-sm animate-in zoom-in-50">
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
                     </div>
                   )}
@@ -188,7 +189,7 @@ export default function PhotosPage() {
                   <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <button 
                         onClick={() => removePhoto(photo.id)}
-                        className="p-2 bg-white rounded-full shadow-xl"
+                        className="p-2 bg-white rounded-full shadow-xl hover:scale-110 transition-transform"
                     >
                         <X className="h-5 w-5 text-destructive" />
                     </button>
@@ -242,7 +243,7 @@ export default function PhotosPage() {
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
               {!allFinished ? (
-                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing...</>
+                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving...</>
               ) : "Next"}
             </Button>
           </div>

@@ -11,8 +11,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Initialize Firebase once on the client
-  const { firebaseApp, firestore, auth } = useMemo(() => initializeFirebase(), []);
+  // Initialize Firebase once on the client side
+  const firebaseServices = useMemo(() => initializeFirebase(), []);
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -25,9 +25,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider
-          firebaseApp={firebaseApp}
-          firestore={firestore}
-          auth={auth}
+          firebaseApp={firebaseServices.firebaseApp}
+          firestore={firebaseServices.firestore}
+          auth={firebaseServices.auth}
         >
           <AppLayout>
             {children}

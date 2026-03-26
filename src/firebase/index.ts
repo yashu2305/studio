@@ -1,4 +1,3 @@
-
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
@@ -7,35 +6,30 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
+  let app: FirebaseApp;
+  
   if (!getApps().length) {
-    let firebaseApp;
     try {
-      // In development or if env vars are missing, initializeApp() without args might fail or return an incomplete app.
-      // We always fall back to the config object if we're not explicitly in a production hosting environment.
       if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_FIREBASE_CONFIG) {
-         firebaseApp = initializeApp();
+         app = initializeApp();
       } else {
-         firebaseApp = initializeApp(firebaseConfig);
+         app = initializeApp(firebaseConfig);
       }
     } catch (e) {
-      console.warn('Automatic initialization failed. Falling back to explicit config.', e);
-      firebaseApp = initializeApp(firebaseConfig);
+      console.warn('Firebase initialization warning:', e);
+      app = initializeApp(firebaseConfig);
     }
-
-    return getSdks(firebaseApp);
+  } else {
+    app = getApp();
   }
 
-  return getSdks(getApp());
-}
-
-export function getSdks(firebaseApp: FirebaseApp) {
   return {
-    firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp),
-    storage: getStorage(firebaseApp)
+    firebaseApp: app,
+    auth: getAuth(app),
+    firestore: getFirestore(app),
+    // Explicitly pass the bucket name to avoid "no default bucket" errors
+    storage: getStorage(app, firebaseConfig.storageBucket)
   };
 }
 

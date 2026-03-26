@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -10,6 +9,9 @@ import { useToast } from "@/hooks/use-toast"
 import { useStorage, useUser } from "@/firebase"
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 
+/**
+ * Compresses the QR image for rapid student scanning.
+ */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -32,11 +34,12 @@ async function compressImage(file: File): Promise<Blob> {
         ctx?.drawImage(img, 0, 0, width, height);
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
-          else reject(new Error('Compression failed'));
+          else reject(new Error('Optimization failed'));
         }, 'image/jpeg', 0.8);
       };
+      img.onerror = () => reject(new Error('Invalid image'));
     };
-    reader.onerror = reject;
+    reader.onerror = () => reject(new Error('Read failed'));
   });
 }
 
@@ -58,15 +61,15 @@ export default function PaymentSetupPage() {
 
       try {
         const compressedBlob = await compressImage(file);
-        const storageRef = ref(storage, `payment-qrs/${user.uid}/${Date.now()}-${file.name}`)
+        const storageRef = ref(storage, `payment-qrs/${user.uid}/${Date.now()}-${file.name.replace(/\s/g, '_')}`)
         const snapshot = await uploadBytes(storageRef, compressedBlob)
         const downloadUrl = await getDownloadURL(snapshot.ref)
         
         setUploadedUrl(downloadUrl)
-        toast({ title: "QR Code Ready", description: "Your payment code has been saved." })
+        toast({ title: "QR Code Ready", description: "Direct student billing enabled." })
       } catch (error) {
         console.error("QR Upload error:", error)
-        toast({ variant: "destructive", title: "Upload Failed", description: "Failed to save QR code. Please try again." })
+        toast({ variant: "destructive", title: "Upload Failed", description: "Cloud services temporarily busy. Try again." })
       } finally {
         setIsUploading(false)
       }
@@ -75,7 +78,7 @@ export default function PaymentSetupPage() {
 
   const handleNext = () => {
     if (!uploadedUrl) {
-        toast({ title: "QR Code required", description: "Please upload your payment QR code." })
+        toast({ title: "QR Code required", description: "Please upload your payment QR code to continue." })
         return
     }
     sessionStorage.setItem('pending_listing_qr', uploadedUrl)
@@ -104,7 +107,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Students will use this to pay you directly. We recommend a UPI or Banking QR.
+              Students will use this to pay you directly. We recommend a UPI, GPay, or Banking QR.
             </p>
           </div>
 
@@ -119,13 +122,13 @@ export default function PaymentSetupPage() {
           {uploadedUrl ? (
             <div className="relative aspect-square max-w-[300px] mx-auto rounded-[3rem] bg-primary/5 flex flex-col items-center justify-center gap-4 border-2 border-primary shadow-xl animate-in zoom-in-95 duration-300">
               <Check className="h-16 w-16 text-primary" />
-              <div className="text-center">
+              <div className="text-center px-4">
                 <p className="font-black text-sm uppercase tracking-widest text-primary">QR Ready</p>
-                <p className="text-xs text-muted-foreground mt-1 truncate max-w-[200px]">{fileName}</p>
+                <p className="text-[10px] text-muted-foreground mt-1 truncate max-w-[200px]">{fileName}</p>
               </div>
               <button 
                 onClick={() => { setUploadedUrl(""); setFileName(""); }}
-                className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border"
+                className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border hover:bg-muted transition-colors"
               >
                 <X className="h-5 w-5 text-foreground" />
               </button>
@@ -137,7 +140,10 @@ export default function PaymentSetupPage() {
             >
               <div className="relative">
                   {isUploading ? (
-                    <Loader2 className="h-20 w-20 text-primary animate-spin" strokeWidth={1.5} />
+                    <div className="flex flex-col items-center gap-3">
+                        <Loader2 className="h-16 w-16 text-primary animate-spin" strokeWidth={1.5} />
+                        <span className="text-[10px] font-black text-primary uppercase animate-pulse">Syncing...</span>
+                    </div>
                   ) : (
                     <>
                         <QrCode className="h-20 w-20 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
@@ -149,9 +155,9 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center">
                 <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
-                    {isUploading ? "Uploading..." : "Add QR Code"}
+                    {isUploading ? "Uploading QR..." : "Add QR Code"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">Direct student billing enabled</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Direct student billing enabled</p>
               </div>
             </div>
           )}
@@ -175,7 +181,7 @@ export default function PaymentSetupPage() {
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? "Uploading..." : "Next"}
+              {isUploading ? "Saving..." : "Next"}
             </Button>
           </div>
         </div>
