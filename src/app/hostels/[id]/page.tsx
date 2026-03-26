@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -92,9 +91,9 @@ function ReviewDetailsDialog({ children }: { children: React.ReactNode }) {
             <DialogTrigger asChild>
                 {children}
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl">
+            <DialogContent className="max-w-4xl h-[90vh] p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl flex flex-col">
                 <div className="flex flex-col h-full bg-white">
-                    <header className="p-6 border-b flex items-center justify-between sticky top-0 bg-white/80 backdrop-blur-md z-10">
+                    <header className="p-6 border-b flex items-center justify-end shrink-0">
                         <DialogClose asChild>
                             <Button variant="ghost" size="icon" className="rounded-full h-8 w-8">
                                 <X className="h-4 w-4" />
@@ -102,98 +101,100 @@ function ReviewDetailsDialog({ children }: { children: React.ReactNode }) {
                         </DialogClose>
                     </header>
                     
-                    <div className="flex-1 overflow-y-auto p-8 md:p-12">
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-                            {/* Left Side: Stats */}
-                            <div className="lg:col-span-5 space-y-10">
-                                <div className="text-center space-y-4">
-                                    <div className="relative inline-block">
-                                        <div className="text-7xl font-black tracking-tighter text-foreground">4.86</div>
-                                        <div className="absolute -top-4 -left-8 -right-8 flex justify-between opacity-20">
-                                            <Trophy className="h-12 w-12 rotate-[-15deg]" />
-                                            <Trophy className="h-12 w-12 rotate-[15deg]" />
+                    <div className="flex-1 overflow-y-auto custom-scrollbar">
+                        <div className="p-8 md:p-12">
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+                                {/* Left Side: Stats */}
+                                <div className="lg:col-span-5 space-y-10">
+                                    <div className="text-center space-y-4">
+                                        <div className="relative inline-block">
+                                            <div className="text-7xl font-black tracking-tighter text-foreground">4.86</div>
+                                            <div className="absolute -top-4 -left-8 -right-8 flex justify-between opacity-20">
+                                                <Trophy className="h-12 w-12 rotate-[-15deg]" />
+                                                <Trophy className="h-12 w-12 rotate-[15deg]" />
+                                            </div>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <h2 className="text-2xl font-black tracking-tight">{t("guest_favourite")}</h2>
+                                            <p className="text-sm text-muted-foreground font-medium max-w-[240px] mx-auto leading-relaxed">
+                                                {t("guest_favourite_summary")}
+                                            </p>
                                         </div>
                                     </div>
-                                    <div className="space-y-1">
-                                        <h2 className="text-2xl font-black tracking-tight">{t("guest_favourite")}</h2>
-                                        <p className="text-sm text-muted-foreground font-medium max-w-[240px] mx-auto leading-relaxed">
-                                            {t("guest_favourite_summary")}
-                                        </p>
-                                    </div>
-                                </div>
 
-                                <div className="space-y-6">
-                                    <div className="space-y-2">
-                                        <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Star Rating Distribution</h3>
+                                    <div className="space-y-6">
                                         <div className="space-y-2">
-                                            {[5, 4, 3, 2, 1].map((star) => (
-                                                <div key={star} className="flex items-center gap-4">
-                                                    <span className="text-xs font-bold w-3">{star}</span>
-                                                    <Progress value={star === 5 ? 95 : star === 4 ? 15 : 2} className="h-1.5 flex-1" />
+                                            <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground">Star Rating Distribution</h3>
+                                            <div className="space-y-2">
+                                                {[5, 4, 3, 2, 1].map((star) => (
+                                                    <div key={star} className="flex items-center gap-4">
+                                                        <span className="text-xs font-bold w-3">{star}</span>
+                                                        <Progress value={star === 5 ? 95 : star === 4 ? 15 : 2} className="h-1.5 flex-1" />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <Separator />
+
+                                        <div className="grid grid-cols-2 gap-y-8">
+                                            {RATING_METRICS.map((metric) => (
+                                                <div key={metric.label} className="space-y-2">
+                                                    <div className="flex items-center justify-between pr-4">
+                                                        <span className="text-xs font-bold text-foreground">{metric.label}</span>
+                                                        <span className="text-xs font-black">{metric.score}</span>
+                                                    </div>
+                                                    <metric.icon className="h-5 w-5 text-foreground opacity-80" strokeWidth={1.5} />
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
+                                </div>
 
-                                    <Separator />
+                                {/* Right Side: Reviews Feed */}
+                                <div className="lg:col-span-7 space-y-8">
+                                    <div className="flex items-center justify-between pb-4 border-b">
+                                        <h3 className="text-2xl font-black tracking-tight">83 Reviews</h3>
+                                        <div className="relative">
+                                            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                            <Input placeholder="Search reviews..." className="pl-10 h-10 rounded-full bg-muted/30 border-none w-48 text-sm focus-visible:ring-primary/20" />
+                                        </div>
+                                    </div>
 
-                                    <div className="grid grid-cols-2 gap-y-8">
-                                        {RATING_METRICS.map((metric) => (
-                                            <div key={metric.label} className="space-y-2">
-                                                <div className="flex items-center justify-between pr-4">
-                                                    <span className="text-xs font-bold text-foreground">{metric.label}</span>
-                                                    <span className="text-xs font-black">{metric.score}</span>
+                                    <div className="flex flex-wrap gap-2">
+                                        {["Decor", "Hospitality", "Cleanliness", "Indoor spaces", "Quiet", "Host responsiveness"].map(tag => (
+                                            <Button key={tag} variant="outline" size="sm" className="rounded-full font-bold text-xs h-8 border-border/60 hover:bg-primary/5 hover:text-primary hover:border-primary/20">
+                                                {tag}
+                                            </Button>
+                                        ))}
+                                    </div>
+
+                                    <div className="space-y-12 pt-4">
+                                        {MOCK_REVIEWS.map((review) => (
+                                            <div key={review.id} className="space-y-4">
+                                                <div className="flex items-center gap-4">
+                                                    <Avatar className="h-12 w-12 border-2 border-primary/5 shadow-sm">
+                                                        <AvatarFallback className="bg-primary/5 text-primary font-black uppercase text-xs">{review.avatar}</AvatarFallback>
+                                                    </Avatar>
+                                                    <div>
+                                                        <p className="font-black text-sm text-foreground">{review.name}</p>
+                                                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{review.stayDuration}</p>
+                                                    </div>
                                                 </div>
-                                                <metric.icon className="h-5 w-5 text-foreground opacity-80" strokeWidth={1.5} />
+                                                <div className="flex items-center gap-2">
+                                                    <div className="flex gap-0.5">
+                                                        {Array.from({ length: 5 }).map((_, i) => (
+                                                            <Star key={i} className={`h-2.5 w-2.5 ${i < review.rating ? 'fill-foreground' : 'fill-muted text-muted'}`} />
+                                                        ))}
+                                                    </div>
+                                                    <span className="text-[10px] font-black text-muted-foreground uppercase opacity-50 tracking-tighter">· {review.date}</span>
+                                                </div>
+                                                <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+                                                    "{review.comment}"
+                                                </p>
                                             </div>
                                         ))}
                                     </div>
-                                </div>
-                            </div>
-
-                            {/* Right Side: Reviews Feed */}
-                            <div className="lg:col-span-7 space-y-8">
-                                <div className="flex items-center justify-between pb-4 border-b">
-                                    <h3 className="text-2xl font-black tracking-tight">83 Reviews</h3>
-                                    <div className="relative">
-                                        <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                                        <Input placeholder="Search reviews..." className="pl-10 h-10 rounded-full bg-muted/30 border-none w-48 text-sm focus-visible:ring-primary/20" />
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-wrap gap-2">
-                                    {["Decor", "Hospitality", "Cleanliness", "Indoor spaces", "Quiet", "Host responsiveness"].map(tag => (
-                                        <Button key={tag} variant="outline" size="sm" className="rounded-full font-bold text-xs h-8 border-border/60 hover:bg-primary/5 hover:text-primary hover:border-primary/20">
-                                            {tag}
-                                        </Button>
-                                    ))}
-                                </div>
-
-                                <div className="space-y-12 pt-4">
-                                    {MOCK_REVIEWS.map((review) => (
-                                        <div key={review.id} className="space-y-4">
-                                            <div className="flex items-center gap-4">
-                                                <Avatar className="h-12 w-12 border-2 border-primary/5 shadow-sm">
-                                                    <AvatarFallback className="bg-primary/5 text-primary font-black uppercase text-xs">{review.avatar}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p className="font-black text-sm text-foreground">{review.name}</p>
-                                                    <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{review.stayDuration}</p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <div className="flex gap-0.5">
-                                                    {Array.from({ length: 5 }).map((_, i) => (
-                                                        <Star key={i} className={`h-2.5 w-2.5 ${i < review.rating ? 'fill-foreground' : 'fill-muted text-muted'}`} />
-                                                    ))}
-                                                </div>
-                                                <span className="text-[10px] font-black text-muted-foreground uppercase opacity-50 tracking-tighter">· {review.date}</span>
-                                            </div>
-                                            <p className="text-sm text-muted-foreground leading-relaxed font-medium">
-                                                "{review.comment}"
-                                            </p>
-                                        </div>
-                                    ))}
                                 </div>
                             </div>
                         </div>
