@@ -26,6 +26,7 @@ export default function PaymentSetupPage() {
     formData.append('upload_preset', uploadPreset);
     formData.append('folder', 'nestease_payments');
 
+    // STRICT UNSIGNED UPLOAD: No api_key or secret included in request
     const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
       method: 'POST',
       body: formData,
@@ -52,14 +53,14 @@ export default function PaymentSetupPage() {
         setUploadedUrl(remoteUrl);
         setProgress(100);
         setIsUploading(false);
-        toast({ title: "QR Synchronized", description: "Billing verified successfully." });
+        toast({ title: "Billing Active", description: "QR synchronized successfully." });
       } catch (err: any) {
         setIsUploading(false);
-        setError(err.message || "Cloud Connectivity Error");
+        setError(err.message || "Cloud Connection Error");
         toast({ 
           variant: "destructive", 
-          title: "Connection Error", 
-          description: "Verify your upload preset status." 
+          title: "Sync Error", 
+          description: "Verify your unsigned preset status." 
         });
       }
     }
@@ -67,7 +68,7 @@ export default function PaymentSetupPage() {
 
   const handleNext = () => {
     if (!uploadedUrl) {
-        toast({ title: "Payment details required", description: "Please sync your QR code to finalize your listing." })
+        toast({ title: "Billing required", description: "Please sync your payment QR to continue." })
         return
     }
     sessionStorage.setItem('pending_listing_qr', uploadedUrl)
@@ -96,7 +97,7 @@ export default function PaymentSetupPage() {
               Add your billing QR
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Students pay you directly. Direct cloud sync ensures instant billing setup.
+              Direct cloud sync ensures instant payment verification.
             </p>
           </div>
 
@@ -109,7 +110,7 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center px-6">
                 <p className="font-black text-lg uppercase tracking-widest text-primary">Billing Active</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Cloud Verified</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Cloud Stream</p>
               </div>
               <button onClick={() => setUploadedUrl("")} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all active:scale-90">
                 <X className="h-5 w-5 text-destructive" />
@@ -153,9 +154,9 @@ export default function PaymentSetupPage() {
                         </div>
                         <div className="text-center">
                             <p className="font-black text-xl text-primary tracking-tight group-hover:scale-105 transition-transform">
-                                Sync QR Code
+                                Sync Billing QR
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Instant Cloud Verification</p>
+                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Secure Unsigned Stream</p>
                         </div>
                     </div>
                   )}

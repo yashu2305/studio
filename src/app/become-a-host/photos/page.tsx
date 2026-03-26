@@ -26,8 +26,8 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
-  // DIRECT CLIENT-SIDE UNSIGNED UPLOAD
-  // This bypasses the need for an API Secret
+  // STRICT UNSIGNED UPLOAD: Only requires cloud name and preset. 
+  // No API Key or Secret needed for this method.
   const uploadToCloudinary = async (file: File, targetId: string): Promise<string> => {
     const cloudName = "dnz6tkptv";
     const uploadPreset = "6-c06pX2QQ7ak86JsC0pDGA_-GM";
@@ -37,6 +37,7 @@ export default function PhotosPage() {
     formData.append('upload_preset', uploadPreset);
     formData.append('folder', 'nestease_hostels');
 
+    // POST directly to the unsigned endpoint
     const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
       method: 'POST',
       body: formData,
@@ -44,7 +45,7 @@ export default function PhotosPage() {
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Cloud Sync Failed');
+      throw new Error(errorData.error?.message || 'Sync Failed');
     }
 
     const data = await response.json();
@@ -81,8 +82,8 @@ export default function PhotosPage() {
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
         toast({ 
           variant: "destructive", 
-          title: "Cloud Connection Error", 
-          description: err.message || "Ensure your upload preset is active." 
+          title: "Upload Problem", 
+          description: err.message || "Cloud preset error." 
         });
       }
     }
@@ -95,7 +96,7 @@ export default function PhotosPage() {
   const handleNext = () => {
     const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Real photos required", description: "Please upload at least one property visual to continue." })
+      toast({ title: "Visuals required", description: "Please upload at least one property photo." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
@@ -124,7 +125,7 @@ export default function PhotosPage() {
               Add visuals of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct Cloudinary integration active. Real images increase booking rates by 80%.
+              Direct cloud sync active. Real images increase trust by 80%.
             </p>
           </div>
 
@@ -185,8 +186,8 @@ export default function PhotosPage() {
                   </div>
               </div>
               <div className="text-center space-y-2">
-                <p className="font-black text-xl text-primary tracking-tight">Sync real property visuals</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Optimized cloud streaming active</p>
+                <p className="font-black text-xl text-primary tracking-tight">Stream real visuals</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Optimized cloud pipeline active</p>
               </div>
             </div>
           )}
@@ -206,7 +207,7 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button disabled={photos.length === 0 || photos.some(p => p.isUploading)} onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
-              {photos.some(p => p.isUploading) ? "Processing..." : "Next Step"}
+              {photos.some(p => p.isUploading) ? "Syncing..." : "Next Step"}
             </Button>
           </div>
         </div>
