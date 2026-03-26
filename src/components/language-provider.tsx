@@ -50,10 +50,13 @@ const translations: Record<Language, Record<string, string>> = {
     hosting_title: "Earn extra income by hosting students.",
     hosting_desc: "Join the Nest Easy community. List your property and reach thousands of verified students in Nagpur.",
     guest_favourite: "Guest favourite",
+    guest_favourite_summary: "One of the most loved homes on NestEase, according to guests",
     popular_nagpur: "Popular homes in Nagpur",
     help_centre: "Help Centre",
     my_tracker: "My Tracker",
-    residency_status: "Residency Status"
+    residency_status: "Residency Status",
+    reviews: "Reviews",
+    reserve: "Reserve"
   },
   hi: {
     // Navigation
@@ -94,10 +97,13 @@ const translations: Record<Language, Record<string, string>> = {
     hosting_title: "छात्रों की मेजबानी करके अतिरिक्त आय कमाएं।",
     hosting_desc: "नेस्ट ईज़ी समुदाय में शामिल हों। अपनी संपत्ति सूचीबद्ध करें और नागपुर के हजारों छात्रों तक पहुँचें।",
     guest_favourite: "अतिथि पसंदीदा",
+    guest_favourite_summary: "मेहमानों के अनुसार, नेस्टईज़ी पर सबसे पसंदीदा घरों में से एक",
     popular_nagpur: "नागपुर में लोकप्रिय घर",
     help_centre: "सहायता केंद्र",
     my_tracker: "मेरा ट्रैकर",
-    residency_status: "रेजीडेंसी स्थिति"
+    residency_status: "रेजीडेंसी स्थिति",
+    reviews: "समीक्षाएं",
+    reserve: "रिजर्व"
   },
   mr: {
     // Navigation
@@ -138,10 +144,13 @@ const translations: Record<Language, Record<string, string>> = {
     hosting_title: "विद्यार्थ्यांना होस्ट करून अतिरिक्त उत्पन्न मिळवा.",
     hosting_desc: "नेस्ट ईझी समुदायात सामील व्हा. तुमची मालमत्ता सूचीबद्ध करा आणि नागपूरमधील हजारो विद्यार्थ्यांपर्यंत पोहोचा.",
     guest_favourite: "अतिथी आवडते",
+    guest_favourite_summary: "पाहुण्यांच्या मते, नेस्टईझीवरील सर्वात आवडत्या घरांपैकी एक",
     popular_nagpur: "नागपूरमधील लोकप्रिय घरे",
     help_centre: "मदत केंद्र",
     my_tracker: "माझा ट्रॅकर",
-    residency_status: "रेसिडेन्सी स्टेटस"
+    residency_status: "रेसिडेन्सी स्टेटस",
+    reviews: "पुनरावलोकने",
+    reserve: "राखून ठेवा"
   }
 };
 

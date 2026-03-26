@@ -16,7 +16,9 @@ import {
   MessageCircle,
   Loader2,
   Zap,
-  MapPin
+  MapPin,
+  Trophy,
+  ChevronRight
 } from "lucide-react"
 import { 
   Card, 
@@ -43,8 +45,17 @@ import { collection, addDoc, doc } from "firebase/firestore"
 import { useToast } from "@/hooks/use-toast"
 import { errorEmitter } from '@/firebase/error-emitter'
 import { FirestorePermissionError } from '@/firebase/errors'
+import { useLanguage } from "@/components/language-provider"
 import Link from "next/link"
 import placeholders from "@/app/lib/placeholder-images.json"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+const MOCK_REVIEWS = [
+    { id: 1, name: "Rahul Deshmukh", date: "August 2024", comment: "The best PG in Dharampeth! Very peaceful and the Wi-Fi is blazing fast. Perfect for students.", rating: 5, avatar: "R" },
+    { id: 2, name: "Sneha Kapur", date: "July 2024", comment: "Safe and secure. The owner is very helpful. Food from nearby messes is also great.", rating: 4, avatar: "S" },
+    { id: 3, name: "Amit Sharma", date: "June 2024", comment: "Spacious rooms and clean environment. Highly recommended for VNIT students.", rating: 5, avatar: "A" },
+    { id: 4, name: "Priya V.", date: "May 2024", comment: "Excellent facilities. I really like the study area and the balcony view.", rating: 5, avatar: "P" }
+];
 
 function ContactOwnerDialog({ hostel }: { hostel: Hostel }) {
   const { user } = useUser();
@@ -114,6 +125,7 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
     const { user } = useUser();
     const router = useRouter();
     const { toast } = useToast();
+    const { t } = useLanguage();
 
     const handleReserve = () => {
         if (!user) {
@@ -157,7 +169,7 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
                     </div>
                 </div>
                 <Button className="w-full h-12 text-md font-black bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg transition-transform active:scale-[0.98]" onClick={handleReserve}>
-                    Reserve Now
+                    {t("reserve")}
                 </Button>
                 <p className="text-center text-xs text-muted-foreground font-medium">Initial application is free</p>
                 <ContactOwnerDialog hostel={hostel} />
@@ -182,6 +194,7 @@ function ReservationCard({ hostel }: { hostel: Hostel }) {
 export default function HostelPage() {
     const { id } = useParams();
     const db = useFirestore();
+    const { t } = useLanguage();
     
     const docRef = useMemoFirebase(() => {
         if (!db || !id || String(id).startsWith('local-')) return null;
@@ -210,7 +223,6 @@ export default function HostelPage() {
         );
     }
 
-    // Safe Image Protocol: Fallback for unauthorized Cloudinary URLs
     const getSafeImage = (url?: string) => {
         if (!url || url.includes('cloudinary.com')) return placeholders.hostel.src;
         return url;
@@ -234,12 +246,13 @@ export default function HostelPage() {
             </header>
 
             <main className="container mx-auto px-6 lg:px-20 py-10 max-w-[1120px]">
+                {/* Title & Stats */}
                 <div className="space-y-4 mb-8">
                     <h1 className="text-4xl font-black font-headline text-foreground tracking-tight leading-none">{hostel.name}</h1>
                     <div className="flex flex-wrap items-center gap-4 text-xs font-black uppercase tracking-widest text-muted-foreground">
                         <div className="flex items-center gap-1 text-foreground">
                             <Star className="w-3.5 h-3.5 fill-foreground" />
-                            <span>{hostel.rating?.toFixed(1) || 5.0} Verified</span>
+                            <span>{hostel.rating?.toFixed(1) || 5.0} · {MOCK_REVIEWS.length} {t("reviews")}</span>
                         </div>
                         <span>·</span>
                         <div className="flex items-center gap-1 text-primary">
@@ -249,12 +262,40 @@ export default function HostelPage() {
                     </div>
                 </div>
 
+                {/* Main Hero Visual */}
                 <div className="h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
                     <Image src={mainImage} alt={hostel.name} fill className="object-cover" priority />
                 </div>
 
+                {/* Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
                     <div className="lg:col-span-7 space-y-12">
+                        {/* Guest Favourite Banner (Image Inspired) */}
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-8 border rounded-[2rem] bg-card shadow-sm gap-6">
+                            <div className="flex gap-6 items-center">
+                                <div className="p-4 bg-primary/5 rounded-full border border-primary/10">
+                                    <Trophy className="h-8 w-8 text-primary" strokeWidth={2.5} />
+                                </div>
+                                <div className="space-y-1">
+                                    <h3 className="text-xl font-black text-foreground tracking-tight">{t("guest_favourite")}</h3>
+                                    <p className="text-xs text-muted-foreground font-medium max-w-xs">{t("guest_favourite_summary")}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-8 self-end sm:self-center pr-4">
+                                <div className="text-center">
+                                    <p className="text-2xl font-black text-foreground">4.86</p>
+                                    <div className="flex gap-0.5 justify-center mt-1">
+                                        {[1,2,3,4,5].map(i => <Star key={i} className="h-2 w-2 fill-foreground" />)}
+                                    </div>
+                                </div>
+                                <Separator orientation="vertical" className="h-10" />
+                                <div className="text-center">
+                                    <p className="text-2xl font-black text-foreground">83</p>
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1 underline cursor-pointer">{t("reviews")}</p>
+                                </div>
+                            </div>
+                        </div>
+
                         <div className="space-y-2">
                             <h2 className="text-3xl font-black text-foreground tracking-tight">Accommodation details</h2>
                             <p className="text-base text-muted-foreground font-medium uppercase tracking-wider text-xs">
@@ -316,6 +357,41 @@ export default function HostelPage() {
 
                     <div className="lg:col-span-5">
                         <ReservationCard hostel={hostel} />
+                    </div>
+                </div>
+
+                {/* Reviews Section */}
+                <div className="mt-24 pt-12 border-t space-y-12">
+                    <div className="flex items-center justify-between">
+                        <h3 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-3">
+                            <Star className="h-6 w-6 fill-foreground" />
+                            {MOCK_REVIEWS.length} {t("reviews")}
+                        </h3>
+                        <Button variant="ghost" className="font-black text-sm uppercase tracking-widest text-primary underline">Show All</Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-12">
+                        {MOCK_REVIEWS.map((review) => (
+                            <div key={review.id} className="space-y-4">
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="h-12 w-12 border-2 border-primary/10 shadow-sm">
+                                        <AvatarFallback className="bg-primary/5 text-primary font-black uppercase">{review.avatar}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="space-y-0.5">
+                                        <p className="font-black text-sm text-foreground">{review.name}</p>
+                                        <p className="text-xs text-muted-foreground font-medium">{review.date}</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-0.5 mb-2">
+                                    {Array.from({ length: review.rating }).map((_, i) => (
+                                        <Star key={i} className="h-2.5 w-2.5 fill-foreground" />
+                                    ))}
+                                </div>
+                                <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+                                    "{review.comment}"
+                                </p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </main>
