@@ -11,7 +11,8 @@ import {
   Home as HomeIcon,
   Utensils,
   Briefcase,
-  Globe
+  Globe,
+  Check
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -98,19 +99,23 @@ export function SiteHeader() {
         <div className="flex items-center gap-4">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10">
+              <Button variant="ghost" size="icon" className="rounded-full h-10 w-10 hover:bg-muted transition-colors">
                 <Globe className="h-5 w-5 text-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="rounded-xl mt-2 p-2 shadow-2xl bg-card border-none w-40">
-              <DropdownMenuItem onClick={() => setLanguage("en")} className={`py-2 rounded-lg cursor-pointer ${language === 'en' ? 'bg-primary/10 text-primary font-black' : ''}`}>
-                English (EN)
+            <DropdownMenuContent align="end" className="rounded-2xl mt-2 p-2 shadow-2xl bg-white border-none w-48 animate-in fade-in zoom-in duration-200">
+              <div className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">Select Language</div>
+              <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                <span className={language === 'en' ? 'font-black' : 'font-medium'}>English (EN)</span>
+                {language === 'en' && <Check className="h-4 w-4" />}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage("hi")} className={`py-2 rounded-lg cursor-pointer ${language === 'hi' ? 'bg-primary/10 text-primary font-black' : ''}`}>
-                हिन्दी (HI)
+              <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                <span className={language === 'hi' ? 'font-black' : 'font-medium'}>हिन्दी (HI)</span>
+                {language === 'hi' && <Check className="h-4 w-4" />}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage("mr")} className={`py-2 rounded-lg cursor-pointer ${language === 'mr' ? 'bg-primary/10 text-primary font-black' : ''}`}>
-                मराठी (MR)
+              <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                <span className={language === 'mr' ? 'font-black' : 'font-medium'}>मराठी (MR)</span>
+                {language === 'mr' && <Check className="h-4 w-4" />}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -126,31 +131,31 @@ export function SiteHeader() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-card">
+                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
                   <Menu className="h-4 w-4 text-foreground" />
                   <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center overflow-hidden border border-primary/10">
                     <span className="text-xs font-black text-white">{user.displayName?.[0] || user.email?.[0] || 'U'}</span>
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-card border-none">
-                <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
+              <DropdownMenuContent align="end" className="w-64 rounded-2xl mt-2 p-2 shadow-2xl bg-white border-none">
+                <DropdownMenuItem className="py-2.5 font-bold rounded-xl cursor-pointer" asChild>
                   <Link href="/dashboard/student">{t("my_tracker")}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" onClick={handleLogout}>
+                <DropdownMenuItem className="py-2.5 font-medium rounded-xl cursor-pointer" onClick={handleLogout}>
                   {t("log_out")}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="py-2.5 font-bold rounded-lg cursor-pointer" asChild>
+                <DropdownMenuSeparator className="my-2" />
+                <DropdownMenuItem className="py-2.5 font-bold rounded-xl cursor-pointer" asChild>
                   <Link href="/become-a-host">{t("become_owner")}</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
+                <DropdownMenuItem className="py-2.5 font-medium rounded-xl cursor-pointer" asChild>
                   <Link href="#">{t("help_centre")}</Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-card">
+            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
               <Menu className="h-4 w-4 text-foreground" />
               <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
                 <UserIcon className="h-5 w-5 text-white" />
@@ -162,7 +167,7 @@ export function SiteHeader() {
 
       {(pathname === "/" || pathname === "/hostel-search" || pathname === "/messes") && (
         <div className="container mx-auto px-6 lg:px-20 pb-6 pt-2 flex justify-center">
-          <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-card hover:bg-muted/30 transition-colors cursor-pointer group">
+          <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-white hover:bg-muted/30 transition-colors cursor-pointer group">
             <div className="flex-[1.5] px-8 py-3.5 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest text-primary">College / Area</p>
               <p className="text-sm text-foreground font-bold">VNIT, JIT, Dharampeth...</p>

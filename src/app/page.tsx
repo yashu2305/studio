@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import * as React from "react"
-import { ChevronRight, Star, Heart, ArrowRight, Globe } from "lucide-react"
+import { ChevronRight, Star, Heart, ArrowRight, Globe, Check } from "lucide-react"
 import Image from "next/image"
 
 import { Badge } from "@/components/ui/badge"
@@ -48,6 +48,21 @@ export default function WelcomePage() {
       <SiteHeader />
 
       <main className="flex-1 container mx-auto px-6 lg:px-20 py-12">
+        {/* Hero Concept */}
+        <section className="mb-20 text-center space-y-6">
+            <h1 className="text-5xl md:text-7xl font-black tracking-tight text-foreground leading-[1.1]">
+                {t("welcome_title")}
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium leading-relaxed">
+                {t("welcome_desc")}
+            </p>
+            <div className="pt-4">
+                <Button asChild size="lg" className="h-14 px-10 rounded-2xl font-black text-lg shadow-xl shadow-primary/20">
+                    <Link href="/hostel-search">{t("get_started")}</Link>
+                </Button>
+            </div>
+        </section>
+
         {/* Popular Listings Section */}
         <section className="animate-in fade-in slide-in-from-bottom-2 duration-500 mb-20">
           <h2 className="text-2xl font-black tracking-tight flex items-center gap-2 text-foreground mb-8">
@@ -102,10 +117,10 @@ export default function WelcomePage() {
                         Hosting opportunities
                     </div>
                     <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1]">
-                        Earn extra income by hosting students.
+                        {t("hosting_title")}
                     </h2>
                     <p className="text-lg opacity-70 font-medium leading-relaxed">
-                        Join the Nest Easy community as a property owner. List your hostel, PG, or mess service and reach thousands of verified students in Nagpur.
+                        {t("hosting_desc")}
                     </p>
                     <div className="pt-4">
                         <Button asChild size="lg" className="bg-white text-foreground hover:bg-white/90 font-black rounded-2xl h-14 px-10 text-lg shadow-2xl transition-all hover:scale-[1.02] active:scale-[0.98]">
@@ -184,14 +199,25 @@ export default function WelcomePage() {
               </div>
               <div className="flex gap-6 font-bold text-foreground">
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="flex items-center gap-2 hover:underline">
-                      <Globe className="h-4 w-4" />
-                      <span>{language === 'en' ? 'English (IN)' : language === 'hi' ? 'हिन्दी (IN)' : 'मराठी (IN)'}</span>
+                    <DropdownMenuTrigger asChild>
+                      <button className="flex items-center gap-2 hover:underline focus:outline-none">
+                        <Globe className="h-4 w-4" />
+                        <span>{language === 'en' ? 'English (IN)' : language === 'hi' ? 'हिन्दी (IN)' : 'मराठी (IN)'}</span>
+                      </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="rounded-xl p-2 shadow-2xl w-40">
-                      <DropdownMenuItem onClick={() => setLanguage("en")} className="cursor-pointer">English</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setLanguage("hi")} className="cursor-pointer">हिन्दी</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setLanguage("mr")} className="cursor-pointer">मराठी</DropdownMenuItem>
+                    <DropdownMenuContent align="end" className="rounded-2xl p-2 shadow-2xl w-48 border-none bg-white animate-in slide-in-from-bottom-2 duration-200">
+                      <DropdownMenuItem onClick={() => setLanguage("en")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                        <span className={language === 'en' ? 'font-black' : ''}>English</span>
+                        {language === 'en' && <Check className="h-4 w-4" />}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setLanguage("hi")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                        <span className={language === 'hi' ? 'font-black' : ''}>हिन्दी</span>
+                        {language === 'hi' && <Check className="h-4 w-4" />}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => setLanguage("mr")} className="flex items-center justify-between py-2.5 rounded-xl cursor-pointer focus:bg-primary/5 focus:text-primary">
+                        <span className={language === 'mr' ? 'font-black' : ''}>मराठी</span>
+                        {language === 'mr' && <Check className="h-4 w-4" />}
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <span>INR</span>
