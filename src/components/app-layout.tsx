@@ -38,7 +38,7 @@ const studentMenuItems = [
 
 const ownerMenuItems = [
     { href: "/dashboard/owner", label: "Hub", icon: LayoutDashboard },
-    { href: "/dashboard/owner/listings", label: "Inventory", icon: Building },
+    { href: "/dashboard/owner/listings", label: "Listings", icon: Building },
     { href: "/dashboard/owner/analytics", label: "Analytics", icon: BarChart2 },
     { href: "/dashboard/owner/settings", label: "Settings", icon: Settings },
 ]
