@@ -1,16 +1,14 @@
-
 import type { Hostel, Mess, RelocationService } from './types';
 import placeholders from '@/app/lib/placeholder-images.json';
 
 /**
  * @fileOverview This file manages the local simulated dataset.
- * Campus names like "JIT", "VNIT", or "Girls Hostel" have been strictly removed 
- * to ensure that user-created listings for these specific locations 
- * are prioritized and never confused with mock/random data.
+ * All campus-specific names (JIT, Lonara, Girls Hostel) have been strictly removed 
+ * to ensure that user-created Cloudinary-backed listings are unique and prioritized.
  */
 
 const genericAmenities = ['Free Wi-Fi', '24/7 Power Backup', 'RO Water', 'Laundry', 'CCTV Security', 'Parking'];
-const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Guest Entry restricted to common area', 'Quiet Hours: 11 PM - 6 AM'];
+const genericRules = ['No Smoking', 'No Alcohol', 'Curfew: 10:00 PM', 'Quiet Hours: 11 PM - 6 AM'];
 
 const DEMO_OWNER_ID = "demo-owner-id";
 const DEMO_IMAGE_URL = placeholders.hostel.src;
@@ -40,7 +38,7 @@ const generate500Hostels = (): Hostel[] => {
         const gender = genders[i % genders.length];
         const type = types[i % types.length];
         
-        // STRICLY GENERIC NAMES: No campus names or specific keywords that users might use for real listings.
+        // COMPLETELY GENERIC NAMES: Removed all "JIT", "Lonara", or "Girls Hostel" conflicts.
         const propertyName = `${prefix} ${area.name} ${suffix} ${i}`;
 
         list.push({

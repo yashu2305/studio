@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -9,108 +8,54 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { Progress } from "@/components/ui/progress"
 
-/**
- * High-speed QR image optimization.
- */
-async function compressImage(file: File): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new window.Image();
-      img.src = event.target?.result as string;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_DIM = 800; 
-        let width = img.width;
-        let height = img.height;
-        if (width > height) {
-          if (width > MAX_DIM) { height *= MAX_DIM / width; width = MAX_DIM; }
-        } else {
-          if (height > MAX_DIM) { width *= MAX_DIM / height; height = MAX_DIM; }
-        }
-        canvas.width = width; canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('Optimization failed'));
-        }, 'image/jpeg', 0.85);
-      };
-      img.onerror = () => reject(new Error('Invalid image'));
-    };
-    reader.onerror = () => reject(new Error('Read failed'));
-  });
-}
-
 export default function PaymentSetupPage() {
   const [isUploading, setIsUploading] = React.useState(false)
   const [progress, setProgress] = React.useState(0)
-  const [statusText, setStatusText] = React.useState("")
   const [uploadedUrl, setUploadedUrl] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
 
-  const uploadToCloudinary = (file: Blob): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "6-c06pX2QQ7ak86JsC0pDGA_-GM";
-      
-      const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
-      const xhr = new XMLHttpRequest();
-      const fd = new FormData();
-      
-      xhr.open('POST', url, true);
-      xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable) {
-          const p = Math.round((e.loaded * 100.0) / e.total);
-          setProgress(p);
-          setStatusText(`Cloud Sync ${p}%`);
-        }
-      });
+  const uploadToCloudinary = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', '6-c06pX2QQ7ak86JsC0pDGA_-GM');
 
-      xhr.onreadystatechange = () => {
-        if (xhr.readyState === 4) {
-          if (xhr.status === 200) {
-            const response = JSON.parse(xhr.responseText);
-            resolve(response.secure_url);
-          } else {
-            const errorMsg = xhr.responseText || "QR Sync Failed";
-            console.error("QR Upload Error:", errorMsg);
-            reject(new Error(errorMsg));
-          }
-        }
-      };
-
-      fd.append('upload_preset', uploadPreset);
-      fd.append('file', file);
-      xhr.send(fd);
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
     });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'QR Sync Failed');
+    }
+
+    const data = await response.json();
+    return data.secure_url;
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
       setIsUploading(true)
-      setProgress(5)
-      setStatusText("Optimizing...")
+      setProgress(20)
       setError(null)
 
       try {
-        const compressedBlob = await compressImage(file);
-        const remoteUrl = await uploadToCloudinary(compressedBlob);
+        const remoteUrl = await uploadToCloudinary(file);
         setUploadedUrl(remoteUrl);
+        setProgress(100);
         setIsUploading(false);
         toast({ title: "QR Synchronized", description: "Direct student billing active." });
       } catch (err: any) {
         setIsUploading(false);
-        setError("Cloud Connectivity Error");
+        setError(err.message || "Cloud Connectivity Error");
         toast({ 
           variant: "destructive", 
           title: "Storage Issue", 
-          description: "Failed to sync payment QR. Check console for details." 
+          description: "Failed to sync payment QR." 
         });
       }
     }
@@ -147,7 +92,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Cloudinary synchronization active. Students scan this to pay you directly.
+              Direct cloud sync active. Students scan this to pay you directly.
             </p>
           </div>
 
@@ -177,7 +122,7 @@ export default function PaymentSetupPage() {
                         <div className="w-full space-y-4">
                             <Progress value={progress} className="h-2 bg-primary/10" />
                             <p className="text-[10px] font-black text-primary text-center uppercase tracking-widest animate-pulse">
-                                {statusText}
+                                Syncing QR...
                             </p>
                         </div>
                     </div>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -10,45 +9,6 @@ import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
-
-/**
- * High-speed browser-side image compression to ensure fast uploads.
- */
-async function compressImage(file: File): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new window.Image();
-      img.src = event.target?.result as string;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_DIM = 1200; 
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_DIM) { height *= MAX_DIM / width; width = MAX_DIM; }
-        } else {
-          if (height > MAX_DIM) { width *= MAX_DIM / height; height = MAX_DIM; }
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Canvas failed'));
-        
-        ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('Optimization failed'));
-        }, 'image/jpeg', 0.85);
-      };
-      img.onerror = () => reject(new Error('Invalid image file'));
-    };
-    reader.onerror = () => reject(new Error('Failed to read file'));
-  });
-}
 
 interface PhotoItem {
   id: string;
@@ -66,43 +26,23 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
-  const uploadToCloudinary = (file: Blob, targetId: string): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      // PROTOTYPE STABILITY: Using specific user-provided configuration
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "6-c06pX2QQ7ak86JsC0pDGA_-GM";
-      
-      const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
-      const xhr = new XMLHttpRequest();
-      const fd = new FormData();
-      
-      xhr.open('POST', url, true);
-      xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable) {
-          const p = Math.round((e.loaded * 100.0) / e.total);
-          setPhotos(prev => prev.map(photo => 
-            photo.id === targetId ? { ...photo, progress: Math.max(p, 5), statusText: `Syncing ${p}%` } : photo
-          ));
-        }
-      });
+  const uploadToCloudinary = async (file: File, targetId: string): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', '6-c06pX2QQ7ak86JsC0pDGA_-GM');
 
-      xhr.onreadystatechange = () => {
-        if (xhr.readyState === 4) {
-          if (xhr.status === 200) {
-            const response = JSON.parse(xhr.responseText);
-            resolve(response.secure_url);
-          } else {
-            const errorMsg = xhr.responseText || "Cloud Sync Failed";
-            console.error("Cloudinary Sync Error:", errorMsg);
-            reject(new Error(errorMsg));
-          }
-        }
-      };
-
-      fd.append('upload_preset', uploadPreset);
-      fd.append('file', file);
-      xhr.send(fd);
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
     });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Upload failed');
+    }
+
+    const data = await response.json();
+    return data.secure_url;
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,8 +54,8 @@ export default function PhotosPage() {
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
       isUploading: true,
-      progress: 0,
-      statusText: "Optimizing..."
+      progress: 10,
+      statusText: "Uploading..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
@@ -123,18 +63,17 @@ export default function PhotosPage() {
     files.forEach(async (file, index) => {
       const targetId = newItems[index].id;
       try {
-        const compressedBlob = await compressImage(file);
-        const remoteUrl = await uploadToCloudinary(compressedBlob, targetId);
+        const remoteUrl = await uploadToCloudinary(file, targetId);
         
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
         ));
       } catch (err: any) {
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
+        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Upload Error", statusText: "Failed" } : p));
         toast({ 
           variant: "destructive", 
           title: "Cloud Sync Error", 
-          description: "Failed to upload to Cloudinary. Check console for details." 
+          description: err.message || "Failed to upload to Cloudinary." 
         });
       }
     });
