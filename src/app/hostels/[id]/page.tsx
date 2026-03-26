@@ -21,7 +21,7 @@ import {
   Trophy,
   ChevronRight,
   Search,
-  Broom,
+  Sparkles,
   Target,
   Key,
   MessageSquare,
@@ -76,7 +76,7 @@ const MOCK_REVIEWS = [
 ];
 
 const RATING_METRICS = [
-    { label: "Cleanliness", score: 4.9, icon: Broom },
+    { label: "Cleanliness", score: 4.9, icon: Sparkles },
     { label: "Accuracy", score: 4.9, icon: Target },
     { label: "Check-in", score: 4.9, icon: Key },
     { label: "Communication", score: 4.9, icon: MessageSquare },
