@@ -121,7 +121,7 @@ export default function HostelSearchPage() {
                         <p className="text-muted-foreground text-sm font-medium">Find premium hostels and PGs across {allHostels.length} locations in Nagpur.</p>
                     </div>
                 </div>
-                <div className="relative w-full max-w-md">
+                <div className="relative w-full max-md">
                     <Input 
                         placeholder="Search areas or property names..." 
                         className="pl-12 h-12 rounded-full border-border shadow-md focus:ring-primary/20 bg-white text-foreground" 
