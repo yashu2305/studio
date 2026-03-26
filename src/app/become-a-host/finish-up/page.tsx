@@ -45,7 +45,7 @@ export default function FinishUpPage() {
         price: 8500,
         rating: 5.0,
         gender: "Any",
-        imageUrl: "",
+        imageUrl: photoUrls[0] || "", // Main image is the first uploaded photo
         photos: photoUrls,
         isFavorited: false,
         safetyScore: 9.0,

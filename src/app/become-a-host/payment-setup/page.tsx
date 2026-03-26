@@ -6,34 +6,46 @@ import { useRouter } from "next/navigation"
 import { Bird, QrCode, Plus, Loader2, X, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { useStorage, useUser } from "@/firebase"
 
 export default function PaymentSetupPage() {
-  const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
-  const [isProcessing, setIsProcessing] = React.useState(false)
+  const [isUploading, setIsUploading] = React.useState(false)
+  const [uploadedUrl, setUploadedUrl] = React.useState("")
+  const [fileName, setFileName] = React.useState("")
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
+  const storage = useStorage()
+  const { user } = useUser()
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0] && storage && user) {
       const file = e.target.files[0]
-      setSelectedFile(file)
+      setFileName(file.name)
+      setIsUploading(true)
+
+      try {
+        const storageRef = ref(storage, `payment-qrs/${user.uid}/${Date.now()}-${file.name}`)
+        const snapshot = await uploadBytes(storageRef, file)
+        const url = await getDownloadURL(snapshot.ref)
+        setUploadedUrl(url)
+        toast({ title: "QR Code Ready", description: "Successfully linked to your profile." })
+      } catch (error) {
+        toast({ variant: "destructive", title: "Upload Error", description: "Failed to store QR code." })
+      } finally {
+        setIsUploading(false)
+      }
     }
   }
 
-  const handleNext = async () => {
-    if (!selectedFile) {
+  const handleNext = () => {
+    if (!uploadedUrl) {
         toast({ title: "QR Code required", description: "Please upload your payment QR code so students can pay rent." })
         return
     }
-
-    setIsProcessing(true)
-    // Instant "Upload" for prototype
-    setTimeout(() => {
-      sessionStorage.setItem('pending_listing_qr', 'https://placehold.co/250x250?text=demo+qr')
-      router.push("/become-a-host/finish-up")
-      setIsProcessing(false)
-    }, 500)
+    sessionStorage.setItem('pending_listing_qr', uploadedUrl)
+    router.push("/become-a-host/finish-up")
   }
 
   return (
@@ -58,7 +70,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Upload your UPI or Banking QR code. We'll use a demo placeholder for your live listing.
+              Upload your UPI or Banking QR code. This will be shared with students once you approve their request.
             </p>
           </div>
 
@@ -70,15 +82,15 @@ export default function PaymentSetupPage() {
             onChange={handleFileChange}
           />
 
-          {selectedFile ? (
+          {uploadedUrl ? (
             <div className="relative aspect-square max-w-[300px] mx-auto rounded-[3rem] bg-primary/5 flex flex-col items-center justify-center gap-4 border-2 border-primary shadow-xl animate-in zoom-in-95 duration-300">
               <Check className="h-16 w-16 text-primary" />
               <div className="text-center">
-                <p className="font-black text-sm uppercase tracking-widest text-primary">File Selected</p>
-                <p className="text-xs text-muted-foreground mt-1 truncate max-w-[200px]">{selectedFile.name}</p>
+                <p className="font-black text-sm uppercase tracking-widest text-primary">QR Ready</p>
+                <p className="text-xs text-muted-foreground mt-1 truncate max-w-[200px]">{fileName}</p>
               </div>
               <button 
-                onClick={() => setSelectedFile(null)}
+                onClick={() => { setUploadedUrl(""); setFileName(""); }}
                 className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border"
               >
                 <X className="h-5 w-5 text-foreground" />
@@ -86,17 +98,25 @@ export default function PaymentSetupPage() {
             </div>
           ) : (
             <div 
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => !isUploading && fileInputRef.current?.click()}
               className="aspect-square max-w-[300px] mx-auto border-2 border-dashed border-border rounded-3xl flex flex-col items-center justify-center gap-6 group hover:border-foreground transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
             >
               <div className="relative">
-                  <QrCode className="h-20 w-20 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
-                  <div className="absolute -top-2 -right-2 bg-foreground text-background rounded-full p-1 shadow-lg border-2 border-white">
-                      <Plus className="h-5 w-5" />
-                  </div>
+                  {isUploading ? (
+                    <Loader2 className="h-20 w-20 text-primary animate-spin" strokeWidth={1.5} />
+                  ) : (
+                    <>
+                        <QrCode className="h-20 w-20 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
+                        <div className="absolute -top-2 -right-2 bg-foreground text-background rounded-full p-1 shadow-lg border-2 border-white">
+                            <Plus className="h-5 w-5" />
+                        </div>
+                    </>
+                  )}
               </div>
               <div className="text-center">
-                <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">Upload QR Code</p>
+                <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
+                    {isUploading ? "Uploading QR..." : "Upload QR Code"}
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">PNG, JPG or JPEG</p>
               </div>
             </div>
@@ -117,11 +137,11 @@ export default function PaymentSetupPage() {
               Back
             </Link>
             <Button 
-              disabled={isProcessing || !selectedFile}
+              disabled={isUploading || !uploadedUrl}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              Next
             </Button>
           </div>
         </div>

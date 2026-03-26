@@ -3,53 +3,65 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X } from "lucide-react"
+import { Bird, Camera, Plus, Loader2, X, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { useStorage, useUser } from "@/firebase"
 
 export default function PhotosPage() {
-  const [selectedFiles, setSelectedFiles] = React.useState<File[]>([])
   const [previews, setPreviews] = React.useState<string[]>([])
-  const [isProcessing, setIsProcessing] = React.useState(false)
+  const [uploading, setUploading] = React.useState(false)
+  const [uploadedUrls, setUploadedUrls] = React.useState<string[]>([])
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
+  const storage = useStorage()
+  const { user } = useUser()
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const files = Array.from(e.target.files)
-      setSelectedFiles((prev) => [...prev, ...files])
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !storage || !user) return
+
+    const files = Array.from(e.target.files)
+    setUploading(true)
+
+    try {
+      const newUrls: string[] = []
+      for (const file of files) {
+        // Optimistic preview
+        const localUrl = URL.createObjectURL(file)
+        setPreviews((prev) => [...prev, localUrl])
+
+        // Real cloud upload
+        const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name}`)
+        const snapshot = await uploadBytes(storageRef, file)
+        const downloadUrl = await getDownloadURL(snapshot.ref)
+        newUrls.push(downloadUrl)
+      }
       
-      const newPreviews = files.map((file) => URL.createObjectURL(file))
-      setPreviews((prev) => [...prev, ...newPreviews])
+      setUploadedUrls((prev) => [...prev, ...newUrls])
+      toast({ title: "Upload Success", description: `${files.length} photos ready.` })
+    } catch (error) {
+      console.error("Upload error:", error)
+      toast({ variant: "destructive", title: "Upload Failed", description: "Storage limit reached or connection lost." })
+    } finally {
+      setUploading(false)
     }
   }
 
   const removePhoto = (index: number) => {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
-    setPreviews((prev) => {
-      const newPreviews = [...prev]
-      URL.revokeObjectURL(newPreviews[index])
-      return newPreviews.filter((_, i) => i !== index)
-    })
+    setPreviews((prev) => prev.filter((_, i) => i !== index))
+    setUploadedUrls((prev) => prev.filter((_, i) => i !== index))
   }
 
-  const handleNext = async () => {
-    if (selectedFiles.length === 0) {
+  const handleNext = () => {
+    if (uploadedUrls.length === 0) {
       toast({ title: "Photos required", description: "Please add at least one photo of your student nest." })
       return
     }
-
-    setIsProcessing(true)
-    // Instant "Upload" for prototype using demo image placeholders
-    // This fixes the "taking time" issue while satisfying the "demo image only" requirement
-    setTimeout(() => {
-      const demoUrls = selectedFiles.map(() => "https://placehold.co/600x400?text=demo+image")
-      sessionStorage.setItem('pending_listing_photos', JSON.stringify(demoUrls))
-      router.push("/become-a-host/title")
-      setIsProcessing(false)
-    }, 500) // Brief delay for UX feedback
+    sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
+    router.push("/become-a-host/title")
   }
 
   return (
@@ -74,7 +86,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              We'll use standard demo images for your listing to keep things uniform.
+              Real photos build trust. You can add up to 5 photos of your space.
             </p>
           </div>
 
@@ -97,21 +109,31 @@ export default function PhotosPage() {
                     fill 
                     className="object-cover"
                   />
-                  <button 
-                    onClick={() => removePhoto(i)}
-                    className="absolute top-2 right-2 p-1.5 bg-white/90 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="h-4 w-4 text-foreground" />
-                  </button>
+                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <button 
+                        onClick={() => removePhoto(i)}
+                        className="p-2 bg-white rounded-full shadow-xl"
+                    >
+                        <X className="h-5 w-5 text-destructive" />
+                    </button>
+                  </div>
+                  {uploadedUrls[i] && (
+                    <div className="absolute top-2 left-2 p-1 bg-white/90 rounded-md">
+                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    </div>
+                  )}
                 </div>
               ))}
-              <button 
-                onClick={() => fileInputRef.current?.click()}
-                className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5"
-              >
-                <Plus className="h-6 w-6 text-muted-foreground" />
-                <span className="text-xs font-bold">Add more</span>
-              </button>
+              {previews.length < 5 && (
+                <button 
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5"
+                >
+                    {uploading ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : <Plus className="h-6 w-6 text-muted-foreground" />}
+                    <span className="text-xs font-bold">{uploading ? "Uploading..." : "Add more"}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div 
@@ -124,8 +146,9 @@ export default function PhotosPage() {
                       <Plus className="h-4 w-4" />
                   </div>
               </div>
-              <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground">
-                  Select from device
+              <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground" disabled={uploading}>
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                  {uploading ? "Starting Upload" : "Select from device"}
               </Button>
             </div>
           )}
@@ -145,11 +168,11 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button 
-              disabled={isProcessing || selectedFiles.length === 0}
+              disabled={uploading || uploadedUrls.length === 0}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
             </Button>
           </div>
         </div>
