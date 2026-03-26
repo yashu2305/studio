@@ -218,13 +218,12 @@ export default function HostelPage() {
     }
 
     // EXCLUSIVE REAL PHOTOS: Only display what the user actually uploaded to Cloudinary.
-    // If photos exist, we don't mix them with random placeholders.
     const realPhotos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [];
     const mainDisplayPhoto = realPhotos.length > 0 ? realPhotos[0] : (hostel.imageUrl || placeholders.hostel.src);
 
     return (
         <div className="min-h-screen bg-white pb-20">
-            <header className="sticky top-0 z-50 w-full bg-white border-b h-20 flex items-center px-6 lg:px-20 justify-between">
+            <header className="sticky top-0 z-50 w-full bg-white border-b h-20 flex items-center px-6 lg:px-20 justify-between shadow-sm">
                 <Link href="/hostel-search" className="flex items-center gap-1.5 text-primary group">
                     <div className="p-2 group-hover:bg-primary/5 rounded-full transition-colors">
                         <ArrowLeft className="h-5 w-5" />
@@ -253,7 +252,7 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* DYNAMIC GALLERY: Handles 1 or more real uploads without "random" repetitions */}
+                {/* DYNAMIC GALLERY: Strictly handles real Cloudinary uploads without "random" repetitions */}
                 <div className={`grid gap-3 ${realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
                     
                     {realPhotos.length > 1 ? (

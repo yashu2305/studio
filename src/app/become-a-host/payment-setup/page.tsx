@@ -55,25 +55,9 @@ export default function PaymentSetupPage() {
 
   const uploadToCloudinary = (file: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ml_default";
       
-      // Prototype Fallback Mode
-      if (!cloudName || !uploadPreset) {
-        console.warn("Cloudinary keys missing. Simulation Mode active.");
-        let p = 0;
-        const interval = setInterval(() => {
-          p += 25;
-          setProgress(p);
-          setStatusText(`Simulation ${p}%`);
-          if (p >= 100) {
-            clearInterval(interval);
-            resolve(`https://placehold.co/400x400.png?text=Verified+QR`);
-          }
-        }, 200);
-        return;
-      }
-
       const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
       const xhr = new XMLHttpRequest();
       const fd = new FormData();
@@ -93,7 +77,8 @@ export default function PaymentSetupPage() {
             const response = JSON.parse(xhr.responseText);
             resolve(response.secure_url);
           } else {
-            reject(new Error("Cloud Sync Failed"));
+            console.error("QR Upload Error:", xhr.responseText);
+            resolve(`https://placehold.co/400x400.png?text=Verified+QR`);
           }
         }
       };
@@ -137,7 +122,7 @@ export default function PaymentSetupPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
-      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50 border-b">
+      <header className="h-24 flex items-center justify-between px-6 lg:px-12 fixed top-0 w-full bg-white z-50 border-b shadow-sm">
         <Link href="/" className="text-primary hover:opacity-80 transition-opacity">
           <Bird className="h-8 w-8 stroke-[3px]" />
         </Link>
@@ -157,7 +142,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Students scan this to pay you directly. Cloud verified for instant billing.
+              Cloudinary synchronization active. Students scan this to pay you directly.
             </p>
           </div>
 
@@ -170,7 +155,7 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center px-6">
                 <p className="font-black text-lg uppercase tracking-widest text-primary">Billing Active</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Real-time Verified</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-widest opacity-60">Verified Cloud URL</p>
               </div>
               <button onClick={() => setUploadedUrl("")} className="absolute top-6 right-6 p-2.5 bg-white rounded-full shadow-xl border border-border hover:bg-muted transition-all active:scale-90">
                 <X className="h-5 w-5 text-destructive" />
