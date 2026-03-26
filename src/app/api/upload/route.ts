@@ -1,12 +1,40 @@
-import { NextResponse } from 'next/server';
 
-/**
- * REST API placeholder for property metadata sync.
- * Direct media uploads are now handled client-side via Unsigned Cloudinary API
- * to bypass server-side secret requirements.
- */
+import { NextResponse } from 'next/server';
+import { v2 as cloudinary } from 'cloudinary';
+
+cloudinary.config({
+  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 export async function POST(request: Request) {
-  return NextResponse.json({ 
-    message: 'Media sync active. Use client-side direct streaming for primary uploads.' 
-  });
+  try {
+    const formData = await request.formData();
+    const file = formData.get('file') as File;
+    const folder = formData.get('folder') as string || 'nestease_general';
+
+    if (!file) {
+      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+    }
+
+    // Convert file to base64
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const base64File = `data:${file.type};base64,${buffer.toString('base64')}`;
+
+    // Upload to Cloudinary
+    const result = await cloudinary.uploader.upload(base64File, {
+      folder: folder,
+      resource_type: 'auto',
+    });
+
+    return NextResponse.json({ 
+      secure_url: result.secure_url,
+      public_id: result.public_id 
+    });
+  } catch (error: any) {
+    console.error('Cloudinary Server Error:', error);
+    return NextResponse.json({ error: error.message || 'Upload failed' }, { status: 500 });
+  }
 }

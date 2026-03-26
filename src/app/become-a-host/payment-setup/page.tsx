@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -18,23 +19,18 @@ export default function PaymentSetupPage() {
   const router = useRouter()
 
   const uploadToCloudinary = async (file: File): Promise<string> => {
-    const cloudName = "dnz6tkptv";
-    const uploadPreset = "6-c06pX2QQ7ak86JsC0pDGA_-GM";
-    
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', uploadPreset);
     formData.append('folder', 'nestease_payments');
 
-    // STRICT UNSIGNED UPLOAD: No api_key or secret included in request
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+    const response = await fetch('/api/upload', {
       method: 'POST',
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Sync Failed');
+      throw new Error(errorData.error || 'Sync Failed');
     }
 
     const data = await response.json();
@@ -60,7 +56,7 @@ export default function PaymentSetupPage() {
         toast({ 
           variant: "destructive", 
           title: "Sync Error", 
-          description: "Verify your unsigned preset status." 
+          description: "Check server logs for Cloudinary config status." 
         });
       }
     }
@@ -97,7 +93,7 @@ export default function PaymentSetupPage() {
               Add your billing QR
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct cloud sync ensures instant payment verification.
+              Secure signed sync ensure instant payment verification.
             </p>
           </div>
 
@@ -156,7 +152,7 @@ export default function PaymentSetupPage() {
                             <p className="font-black text-xl text-primary tracking-tight group-hover:scale-105 transition-transform">
                                 Sync Billing QR
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Secure Unsigned Stream</p>
+                            <p className="text-[10px] text-muted-foreground mt-2 font-bold uppercase tracking-widest opacity-60">Secured Cloud Sync</p>
                         </div>
                     </div>
                   )}

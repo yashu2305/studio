@@ -1,9 +1,10 @@
+
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, X, CheckCircle2, AlertCircle } from "lucide-react"
+import { Bird, Camera, Plus, X, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
@@ -26,26 +27,19 @@ export default function PhotosPage() {
   const { toast } = useToast()
   const router = useRouter()
 
-  // STRICT UNSIGNED UPLOAD: Only requires cloud name and preset. 
-  // No API Key or Secret needed for this method.
-  const uploadToCloudinary = async (file: File, targetId: string): Promise<string> => {
-    const cloudName = "dnz6tkptv";
-    const uploadPreset = "6-c06pX2QQ7ak86JsC0pDGA_-GM";
-    
+  const uploadToCloudinary = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', uploadPreset);
     formData.append('folder', 'nestease_hostels');
 
-    // POST directly to the unsigned endpoint
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+    const response = await fetch('/api/upload', {
       method: 'POST',
       body: formData,
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Sync Failed');
+      throw new Error(errorData.error || 'Server Sync Failed');
     }
 
     const data = await response.json();
@@ -72,18 +66,18 @@ export default function PhotosPage() {
       const targetId = newItems[i].id;
       
       try {
-        const remoteUrl = await uploadToCloudinary(file, targetId);
+        const remoteUrl = await uploadToCloudinary(file);
         
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, remoteUrl, isUploading: false, statusText: "Ready", progress: 100 } : p
         ));
       } catch (err: any) {
-        console.error("Cloudinary Error:", err);
+        console.error("Upload Error:", err);
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
         toast({ 
           variant: "destructive", 
-          title: "Upload Problem", 
-          description: err.message || "Cloud preset error." 
+          title: "Upload Failed", 
+          description: err.message || "Could not connect to cloud." 
         });
       }
     }
@@ -125,7 +119,7 @@ export default function PhotosPage() {
               Add visuals of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct cloud sync active. Real images increase trust by 80%.
+              Secure Cloud Sync Active. Using dj5mmoap6 bucket.
             </p>
           </div>
 
@@ -186,8 +180,8 @@ export default function PhotosPage() {
                   </div>
               </div>
               <div className="text-center space-y-2">
-                <p className="font-black text-xl text-primary tracking-tight">Stream real visuals</p>
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Optimized cloud pipeline active</p>
+                <p className="font-black text-xl text-primary tracking-tight">Sync real photos</p>
+                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest opacity-60">Signed secure pipeline active</p>
               </div>
             </div>
           )}
@@ -207,7 +201,7 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button disabled={photos.length === 0 || photos.some(p => p.isUploading)} onClick={handleNext} className="bg-primary hover:bg-primary/90 text-white font-black h-12 px-12 rounded-xl shadow-2xl transition-all active:scale-[0.98] min-w-[160px]">
-              {photos.some(p => p.isUploading) ? "Syncing..." : "Next Step"}
+              {photos.some(p => p.isUploading) ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next Step"}
             </Button>
           </div>
         </div>
