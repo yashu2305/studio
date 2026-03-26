@@ -56,7 +56,7 @@ export default function PaymentSetupPage() {
   const uploadToCloudinary = (file: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ml_default";
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "6-c06pX2QQ7ak86JsC0pDGA_-GM";
       
       const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
       const xhr = new XMLHttpRequest();
@@ -77,8 +77,9 @@ export default function PaymentSetupPage() {
             const response = JSON.parse(xhr.responseText);
             resolve(response.secure_url);
           } else {
-            console.error("QR Upload Error:", xhr.responseText);
-            resolve(`https://placehold.co/400x400.png?text=Verified+QR`);
+            const errorMsg = xhr.responseText || "QR Sync Failed";
+            console.error("QR Upload Error:", errorMsg);
+            reject(new Error(errorMsg));
           }
         }
       };
@@ -106,7 +107,11 @@ export default function PaymentSetupPage() {
       } catch (err: any) {
         setIsUploading(false);
         setError("Cloud Connectivity Error");
-        toast({ variant: "destructive", title: "Storage Issue", description: "Failed to sync payment QR." });
+        toast({ 
+          variant: "destructive", 
+          title: "Storage Issue", 
+          description: "Failed to sync payment QR. Check console for details." 
+        });
       }
     }
   }

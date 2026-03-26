@@ -68,9 +68,9 @@ export default function PhotosPage() {
 
   const uploadToCloudinary = (file: Blob, targetId: string): Promise<string> => {
     return new Promise((resolve, reject) => {
-      // PROTOTYPE STABILITY: Use safe demo keys if env is not set
+      // PROTOTYPE STABILITY: Using specific user-provided configuration
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
-      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ml_default";
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "6-c06pX2QQ7ak86JsC0pDGA_-GM";
       
       const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
       const xhr = new XMLHttpRequest();
@@ -92,8 +92,9 @@ export default function PhotosPage() {
             const response = JSON.parse(xhr.responseText);
             resolve(response.secure_url);
           } else {
-            console.error("Cloudinary Sync Error:", xhr.responseText);
-            reject(new Error("Cloud Sync Failed"));
+            const errorMsg = xhr.responseText || "Cloud Sync Failed";
+            console.error("Cloudinary Sync Error:", errorMsg);
+            reject(new Error(errorMsg));
           }
         }
       };
@@ -130,7 +131,11 @@ export default function PhotosPage() {
         ));
       } catch (err: any) {
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
-        toast({ variant: "destructive", title: "Cloud Sync Error", description: "Failed to upload real photo to Cloudinary." });
+        toast({ 
+          variant: "destructive", 
+          title: "Cloud Sync Error", 
+          description: "Failed to upload to Cloudinary. Check console for details." 
+        });
       }
     });
   }
@@ -171,7 +176,7 @@ export default function PhotosPage() {
               Add real photos of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Direct Cloudinary sync active. No random placeholders allowed.
+              Direct Cloudinary sync active. Real images are required for verification.
             </p>
           </div>
 
