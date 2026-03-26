@@ -5,16 +5,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Bird, QrCode, Plus, Loader2, X, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useUser, useStorage } from "@/firebase"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { useToast } from "@/hooks/use-toast"
 
 export default function PaymentSetupPage() {
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null)
-  const [isUploading, setIsUploading] = React.useState(false)
+  const [isProcessing, setIsProcessing] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
-  const { user } = useUser()
-  const storage = useStorage()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -31,27 +27,13 @@ export default function PaymentSetupPage() {
         return
     }
 
-    if (!user || !storage) {
-        sessionStorage.setItem('pending_listing_qr', 'demo-qr-url')
-        router.push("/become-a-host/finish-up")
-        return
-    }
-
-    setIsUploading(true)
-    try {
-      const timestamp = Date.now()
-      const storageRef = ref(storage, `payment-qrs/${user.uid}/${timestamp}_qr.png`)
-      const snapshot = await uploadBytes(storageRef, selectedFile)
-      const downloadUrl = await getDownloadURL(snapshot.ref)
-      
-      sessionStorage.setItem('pending_listing_qr', downloadUrl)
+    setIsProcessing(true)
+    // Instant "Upload" for prototype
+    setTimeout(() => {
+      sessionStorage.setItem('pending_listing_qr', 'https://placehold.co/250x250?text=demo+qr')
       router.push("/become-a-host/finish-up")
-    } catch (error) {
-      console.error("Upload error:", error)
-      toast({ variant: "destructive", title: "Upload Failed", description: "Failed to save your payment QR code." })
-    } finally {
-      setIsUploading(false)
-    }
+      setIsProcessing(false)
+    }, 500)
   }
 
   return (
@@ -76,7 +58,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Upload your UPI or Banking QR code. Students will scan this to pay their monthly rent and deposits directly to you.
+              Upload your UPI or Banking QR code. We'll use a demo placeholder for your live listing.
             </p>
           </div>
 
@@ -135,11 +117,11 @@ export default function PaymentSetupPage() {
               Back
             </Link>
             <Button 
-              disabled={isUploading || !selectedFile}
+              disabled={isProcessing || !selectedFile}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
             </Button>
           </div>
         </div>

@@ -1,23 +1,18 @@
-
 "use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, Camera, Plus, Loader2, X, FileImage, Image as ImageIcon } from "lucide-react"
+import { Bird, Camera, Plus, Loader2, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useUser, useStorage } from "@/firebase"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 
 export default function PhotosPage() {
   const [selectedFiles, setSelectedFiles] = React.useState<File[]>([])
   const [previews, setPreviews] = React.useState<string[]>([])
-  const [isUploading, setIsUploading] = React.useState(false)
+  const [isProcessing, setIsProcessing] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
-  const { user } = useUser()
-  const storage = useStorage()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -41,37 +36,20 @@ export default function PhotosPage() {
   }
 
   const handleNext = async () => {
-    if (!user || !storage) {
-        toast({ title: "System Error", description: "Storage services are currently unavailable." })
-        return
-    }
-    
     if (selectedFiles.length === 0) {
       toast({ title: "Photos required", description: "Please add at least one photo of your student nest." })
       return
     }
 
-    setIsUploading(true)
-    try {
-      const uploadPromises = selectedFiles.map(async (file) => {
-        const timestamp = Date.now()
-        // Save to cloud storage under user's specific path
-        const storageRef = ref(storage, `hostel-photos/${user.uid}/${timestamp}_${file.name}`)
-        const snapshot = await uploadBytes(storageRef, file)
-        // Retrieve the permanent cloud URL
-        return getDownloadURL(snapshot.ref)
-      })
-
-      const downloadUrls = await Promise.all(uploadPromises)
-      // Pass the URLs to the next step via session storage
-      sessionStorage.setItem('pending_listing_photos', JSON.stringify(downloadUrls))
+    setIsProcessing(true)
+    // Instant "Upload" for prototype using demo image placeholders
+    // This fixes the "taking time" issue while satisfying the "demo image only" requirement
+    setTimeout(() => {
+      const demoUrls = selectedFiles.map(() => "https://placehold.co/600x400?text=demo+image")
+      sessionStorage.setItem('pending_listing_photos', JSON.stringify(demoUrls))
       router.push("/become-a-host/title")
-    } catch (error) {
-      console.error("Upload error:", error)
-      toast({ variant: "destructive", title: "Upload Failed", description: "Something went wrong while saving your photos to the cloud." })
-    } finally {
-      setIsUploading(false)
-    }
+      setIsProcessing(false)
+    }, 500) // Brief delay for UX feedback
   }
 
   return (
@@ -81,9 +59,6 @@ export default function PhotosPage() {
           <Bird className="h-8 w-8 stroke-[3px]" />
         </Link>
         <div className="flex items-center gap-4">
-          <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border transition-colors">
-            Questions?
-          </button>
           <Link href="/dashboard/owner">
             <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border transition-colors">
               Save & exit
@@ -99,7 +74,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              You’ll need at least one photo to get started. You can add more later.
+              We'll use standard demo images for your listing to keep things uniform.
             </p>
           </div>
 
@@ -150,7 +125,7 @@ export default function PhotosPage() {
                   </div>
               </div>
               <Button variant="outline" className="border-foreground font-black h-12 px-8 rounded-xl hover:bg-muted text-foreground">
-                  Upload from device
+                  Select from device
               </Button>
             </div>
           )}
@@ -170,11 +145,11 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button 
-              disabled={isUploading || selectedFiles.length === 0}
+              disabled={isProcessing || selectedFiles.length === 0}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
+              {isProcessing ? <Loader2 className="h-5 w-5 animate-spin" /> : "Next"}
             </Button>
           </div>
         </div>
