@@ -217,11 +217,10 @@ export default function HostelPage() {
         );
     }
 
-    // STRICT CLOUDINARY PRIORITY: Only show uploaded photos if they exist. 
-    // This ensures your real uploads for "JIT Girls Hostel" are displayed exclusively.
-    const galleryPhotos = hostel.photos && hostel.photos.length > 0 
-        ? hostel.photos 
-        : [hostel.imageUrl || placeholders.hostel.src];
+    // EXCLUSIVE REAL PHOTOS: Only display what the user actually uploaded to Cloudinary.
+    // If photos exist, we don't mix them with random placeholders.
+    const realPhotos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [];
+    const mainDisplayPhoto = realPhotos.length > 0 ? realPhotos[0] : (hostel.imageUrl || placeholders.hostel.src);
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -254,18 +253,37 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* Main Gallery - SHOWS ONLY YOUR UPLOADED CLOUDINARY PHOTOS */}
-                <div className="grid grid-cols-4 grid-rows-2 gap-3 h-[400px] sm:h-[550px] w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white">
-                    <div className="col-span-2 row-span-2 relative bg-muted/50">
-                        <Image src={galleryPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
-                    </div>
-                    {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="relative bg-muted/30 overflow-hidden">
-                            {/* Gracefully fallback to the first photo if fewer than 5 are uploaded, ensuring no broken placeholders */}
-                            <Image src={galleryPhotos[i] || galleryPhotos[0]} alt={`${hostel.name} ${i}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
+                {/* DYNAMIC GALLERY: Handles 1 or more real uploads without "random" repetitions */}
+                <div className={`grid gap-3 ${realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
+                    
+                    {realPhotos.length > 1 ? (
+                        <>
+                            <div className="col-span-2 row-span-2 relative bg-muted/50">
+                                <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
+                            </div>
+                            {[1, 2, 3, 4].map((idx) => (
+                                <div key={idx} className="relative bg-muted/30 overflow-hidden">
+                                    {realPhotos[idx] ? (
+                                        <Image src={realPhotos[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
+                                            <Building className="h-10 w-10 text-muted-foreground/10" />
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </>
+                    ) : (
+                        <div className="relative bg-muted/50">
+                            <Image src={mainDisplayPhoto} alt={hostel.name} fill className="object-cover" priority />
                         </div>
-                    ))}
-                    <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">Show all {galleryPhotos.length} photos</Button>
+                    )}
+                    
+                    {realPhotos.length > 0 && (
+                        <Button variant="secondary" size="sm" className="absolute bottom-6 right-6 font-black bg-white/95 text-xs uppercase tracking-widest border shadow-xl rounded-xl px-6 h-10">
+                            Show all {realPhotos.length} photos
+                        </Button>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">

@@ -10,7 +10,8 @@ import {
   Sparkles, 
   Heart,
   Filter,
-  Bird
+  Bird,
+  Cloud
 } from "lucide-react"
 import { 
   CardContent, 
@@ -28,7 +29,9 @@ import placeholders from "@/app/lib/placeholder-images.json"
 
 function HostelCard({ hostel }: { hostel: Hostel }) {
   const displayId = hostel.id || hostel.name;
-  const mainImage = hostel.photos?.[0] || hostel.imageUrl || placeholders.hostel.src;
+  // STRICT REAL PHOTO PRIORITY: If Cloudinary photos exist, use the first one immediately.
+  const hasRealPhotos = hostel.photos && hostel.photos.length > 0;
+  const mainImage = hasRealPhotos ? hostel.photos![0] : (hostel.imageUrl || placeholders.hostel.src);
 
   return (
     <Link href={`/hostels/${displayId}`} className="flex flex-col overflow-hidden border-none shadow-none group bg-transparent cursor-pointer animate-in fade-in duration-500">
@@ -38,9 +41,14 @@ function HostelCard({ hostel }: { hostel: Hostel }) {
                 alt={hostel.name} 
                 fill 
                 className="object-cover group-hover:scale-105 transition-transform duration-700" 
-                data-ai-hint="demo image"
+                data-ai-hint="hostel visual"
             />
-            <div className="absolute top-3 left-3">
+            <div className="absolute top-3 left-3 flex flex-col gap-2">
+                {hasRealPhotos && (
+                    <Badge className="bg-primary text-white font-black text-[8px] uppercase py-1 px-2 rounded-sm flex items-center gap-1 shadow-xl">
+                        <Cloud className="h-2.5 w-2.5" /> Real Cloud Image
+                    </Badge>
+                )}
                 <Badge className="bg-white/95 text-foreground font-black text-[10px] uppercase shadow-sm border-none py-1 px-2.5 rounded-sm">
                     Guest favourite
                 </Badge>
@@ -81,7 +89,9 @@ export default function HostelSearchPage() {
   const { data: dbHostels } = useCollection<Hostel>(hostelsQuery)
 
   const allHostels = React.useMemo(() => {
+    // REAL DATA PRIORITY: Put Cloudinary-backed listings from Firestore at the absolute top.
     const combined = [...(dbHostels || []), ...localHostels]
+    
     if (!searchTerm) return combined
     
     const lower = searchTerm.toLowerCase()
