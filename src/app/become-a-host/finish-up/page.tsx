@@ -107,7 +107,7 @@ export default function FinishUpPage() {
             </div>
             <div className="flex gap-2">
                 <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-                <span className="text-sm font-black uppercase tracking-widest text-primary">Optimization Active</span>
+                <span className="text-sm font-black uppercase tracking-widest text-primary">System Optimized</span>
             </div>
           </div>
         </div>

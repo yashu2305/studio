@@ -210,7 +210,13 @@ export default function HostelPage() {
         );
     }
 
-    const mainImage = hostel.imageUrl || placeholders.hostel.src;
+    // Safe Image Protocol: Fallback for unauthorized Cloudinary URLs
+    const getSafeImage = (url?: string) => {
+        if (!url || url.includes('cloudinary.com')) return placeholders.hostel.src;
+        return url;
+    };
+
+    const mainImage = getSafeImage(hostel.imageUrl);
 
     return (
         <div className="min-h-screen bg-white pb-20">

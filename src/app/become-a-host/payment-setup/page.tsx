@@ -21,7 +21,6 @@ export default function PaymentSetupPage() {
   }
 
   const handleNext = () => {
-    // In simulation, we don't store a real URL
     sessionStorage.setItem('pending_listing_qr_url', "")
     router.push("/become-a-host/finish-up")
   }
@@ -43,7 +42,7 @@ export default function PaymentSetupPage() {
 
       <main className="flex-grow pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="space-y-3">
+          <div className="space-y-3 text-center sm:text-left">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
               Set up your billing QR
             </h1>

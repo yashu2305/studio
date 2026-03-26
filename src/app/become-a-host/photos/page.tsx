@@ -49,7 +49,7 @@ export default function PhotosPage() {
         </Link>
         <div className="flex items-center gap-4">
           <Link href="/dashboard/owner">
-            <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border">
+            <button className="rounded-full px-6 py-2.5 font-bold text-xs hover:bg-muted border border-border transition-colors">
               Save & exit
             </button>
           </Link>
@@ -58,12 +58,12 @@ export default function PhotosPage() {
 
       <main className="flex-grow pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="space-y-3">
+          <div className="space-y-3 text-center sm:text-left">
             <h1 className="text-4xl font-black tracking-tight leading-none text-primary">
               Add some photos of your nest
             </h1>
-            <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              You'll need 5 photos to get started. You can add more later.
+            <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest mt-2">
+              Visual previews help students choose their new home.
             </p>
           </div>
 
