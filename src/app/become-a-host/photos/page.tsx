@@ -68,6 +68,7 @@ export default function PhotosPage() {
 
   const uploadToCloudinary = (file: Blob, targetId: string): Promise<string> => {
     return new Promise((resolve, reject) => {
+      // PROTOTYPE STABILITY: Use safe demo keys if env is not set
       const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dnz6tkptv";
       const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "ml_default";
       
@@ -91,9 +92,8 @@ export default function PhotosPage() {
             const response = JSON.parse(xhr.responseText);
             resolve(response.secure_url);
           } else {
-            console.error("Cloudinary Error:", xhr.responseText);
-            // Dynamic fallback for prototype stability
-            resolve(`https://picsum.photos/seed/${targetId}/1200/800`);
+            console.error("Cloudinary Sync Error:", xhr.responseText);
+            reject(new Error("Cloud Sync Failed"));
           }
         }
       };
@@ -130,7 +130,7 @@ export default function PhotosPage() {
         ));
       } catch (err: any) {
         setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Sync Error", statusText: "Failed" } : p));
-        toast({ variant: "destructive", title: "Storage Issue", description: "Failed to upload to Cloudinary." });
+        toast({ variant: "destructive", title: "Cloud Sync Error", description: "Failed to upload real photo to Cloudinary." });
       }
     });
   }
@@ -171,7 +171,7 @@ export default function PhotosPage() {
               Add real photos of your nest
             </h1>
             <p className="text-muted-foreground font-bold uppercase text-[10px] tracking-widest">
-              Cloudinary high-speed sync active. These visuals represent your property.
+              Direct Cloudinary sync active. No random placeholders allowed.
             </p>
           </div>
 

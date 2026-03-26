@@ -17,7 +17,8 @@ import {
   MessageCircle,
   Loader2,
   Zap,
-  MapPin
+  MapPin,
+  ImageOff
 } from "lucide-react"
 import { 
   Card, 
@@ -217,9 +218,10 @@ export default function HostelPage() {
         );
     }
 
-    // EXCLUSIVE REAL PHOTOS: Only display what the user actually uploaded to Cloudinary.
+    // EXCLUSIVE REAL PHOTOS: For Firestore listings, only show what was actually uploaded.
+    const isRealListing = !!dbHostel;
     const realPhotos = hostel.photos && hostel.photos.length > 0 ? hostel.photos : [];
-    const mainDisplayPhoto = realPhotos.length > 0 ? realPhotos[0] : (hostel.imageUrl || placeholders.hostel.src);
+    const mainDisplayPhoto = realPhotos.length > 0 ? realPhotos[0] : (isRealListing ? null : (hostel.imageUrl || placeholders.hostel.src));
 
     return (
         <div className="min-h-screen bg-white pb-20">
@@ -252,29 +254,38 @@ export default function HostelPage() {
                     </div>
                 </div>
 
-                {/* DYNAMIC GALLERY: Strictly handles real Cloudinary uploads without "random" repetitions */}
+                {/* DYNAMIC GALLERY: Strictly handles real Cloudinary uploads */}
                 <div className={`grid gap-3 ${realPhotos.length > 1 ? 'grid-cols-4 grid-rows-2 h-[400px] sm:h-[550px]' : 'grid-cols-1 h-[400px] sm:h-[550px]'} w-full rounded-[2.5rem] overflow-hidden relative mb-12 shadow-2xl bg-muted border-4 border-white`}>
                     
-                    {realPhotos.length > 1 ? (
+                    {realPhotos.length > 0 ? (
                         <>
-                            <div className="col-span-2 row-span-2 relative bg-muted/50">
-                                <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
-                            </div>
-                            {[1, 2, 3, 4].map((idx) => (
-                                <div key={idx} className="relative bg-muted/30 overflow-hidden">
-                                    {realPhotos[idx] ? (
-                                        <Image src={realPhotos[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
-                                            <Building className="h-10 w-10 text-muted-foreground/10" />
+                            {realPhotos.length > 1 ? (
+                                <>
+                                    <div className="col-span-2 row-span-2 relative bg-muted/50">
+                                        <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
+                                    </div>
+                                    {[1, 2, 3, 4].map((idx) => (
+                                        <div key={idx} className="relative bg-muted/30 overflow-hidden">
+                                            {realPhotos[idx] ? (
+                                                <Image src={realPhotos[idx]} alt={`${hostel.name} ${idx}`} fill className="object-cover hover:scale-105 transition-transform duration-700" />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center bg-primary/[0.02]">
+                                                    <Building className="h-10 w-10 text-muted-foreground/10" />
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
+                                    ))}
+                                </>
+                            ) : (
+                                <div className="relative bg-muted/50">
+                                    <Image src={realPhotos[0]} alt={hostel.name} fill className="object-cover" priority />
                                 </div>
-                            ))}
+                            )}
                         </>
                     ) : (
-                        <div className="relative bg-muted/50">
-                            <Image src={mainDisplayPhoto} alt={hostel.name} fill className="object-cover" priority />
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-muted/20 gap-4">
+                            <ImageOff className="h-16 w-16 text-muted-foreground/20" />
+                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground opacity-40">No property photos uploaded</p>
                         </div>
                     )}
                     

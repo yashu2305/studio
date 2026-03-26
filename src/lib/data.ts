@@ -52,7 +52,7 @@ const generate500Hostels = (): Hostel[] => {
             rating: 3.5 + (Math.random() * 1.5),
             gender: gender,
             imageUrl: DEMO_IMAGE_URL,
-            photos: [], // Strictly empty to force fallback only to the static placeholder, not random picsum
+            photos: [], 
             isFavorited: false,
             safetyScore: 7.0 + (Math.random() * 3.0),
             type: type,
