@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
 import { useStorage, useUser } from "@/firebase"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 import { cn } from "@/lib/utils"
+import { Progress } from "@/components/ui/progress"
 
 /**
  * Compresses an image file to a manageable size for rapid student access.
@@ -23,7 +24,7 @@ async function compressImage(file: File): Promise<Blob> {
       img.src = event.target?.result as string;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_DIM = 1000; // Optimal for web/mobile
+        const MAX_DIM = 1000; 
         let width = img.width;
         let height = img.height;
 
@@ -40,7 +41,7 @@ async function compressImage(file: File): Promise<Blob> {
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
           else reject(new Error('Optimization failed'));
-        }, 'image/jpeg', 0.75); // High quality, low file size
+        }, 'image/jpeg', 0.75);
       };
       img.onerror = () => reject(new Error('Invalid image file'));
     };
@@ -53,6 +54,7 @@ interface PhotoItem {
   localUrl: string;
   remoteUrl: string;
   isUploading: boolean;
+  progress: number;
   error?: boolean;
 }
 
@@ -75,31 +77,49 @@ export default function PhotosPage() {
       id: Math.random().toString(36).substr(2, 9),
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
-      isUploading: true
+      isUploading: true,
+      progress: 0
     }))
     
     setPhotos(prev => [...prev, ...newItems])
 
-    // Parallel processing for speed
-    await Promise.all(files.map(async (file, index) => {
+    files.forEach(async (file, index) => {
       const targetId = newItems[index].id;
       try {
         const compressedBlob = await compressImage(file);
         const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name.replace(/\s/g, '_')}`);
-        const snapshot = await uploadBytes(storageRef, compressedBlob);
-        const downloadUrl = await getDownloadURL(snapshot.ref);
         
-        setPhotos(prev => prev.map(p => 
-          p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false } : p
-        ));
+        const uploadTask = uploadBytesResumable(storageRef, compressedBlob);
+
+        uploadTask.on('state_changed', 
+          (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            setPhotos(prev => prev.map(p => 
+              p.id === targetId ? { ...p, progress } : p
+            ));
+          }, 
+          (error) => {
+            console.error("Upload error:", error);
+            setPhotos(prev => prev.map(p => 
+              p.id === targetId ? { ...p, isUploading: false, error: true } : p
+            ));
+            toast({ variant: "destructive", title: "Upload Failed", description: "Could not save one or more photos." });
+          }, 
+          () => {
+            getDownloadURL(uploadTask.snapshot.ref).then((downloadUrl) => {
+              setPhotos(prev => prev.map(p => 
+                p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false, progress: 100 } : p
+              ));
+            });
+          }
+        );
       } catch (error) {
-        console.error("Upload error:", error);
+        console.error("Compression error:", error);
         setPhotos(prev => prev.map(p => 
           p.id === targetId ? { ...p, isUploading: false, error: true } : p
         ));
-        toast({ variant: "destructive", title: "Upload Failed", description: "Could not save one or more photos." });
       }
-    }));
+    });
   }
 
   const removePhoto = (id: string) => {
@@ -137,7 +157,7 @@ export default function PhotosPage() {
       <main className="flex-grow pt-32 pb-40 px-6 lg:px-12 overflow-y-auto">
         <div className="max-w-[640px] w-full mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tight">
+            <h1 className="text-3xl font-black tracking-tight leading-none">
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
@@ -157,7 +177,7 @@ export default function PhotosPage() {
           {photos.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
               {photos.map((photo) => (
-                <div key={photo.id} className="relative aspect-video rounded-xl overflow-hidden bg-muted group">
+                <div key={photo.id} className="relative aspect-video rounded-xl overflow-hidden bg-muted group border">
                   <Image 
                     src={photo.localUrl} 
                     alt="Preview" 
@@ -166,10 +186,12 @@ export default function PhotosPage() {
                   />
                   
                   {photo.isUploading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/10 backdrop-blur-[2px]">
-                        <div className="flex flex-col items-center gap-2">
-                            <Loader2 className="h-6 w-6 animate-spin text-white drop-shadow-md" />
-                            <span className="text-[8px] font-black text-white uppercase tracking-tighter">Syncing...</span>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 text-center">
+                        <div className="w-full space-y-2">
+                            <Progress value={photo.progress} className="h-1.5 bg-white/20" />
+                            <p className="text-[10px] font-black text-white uppercase tracking-widest drop-shadow-md">
+                                Uploading {Math.round(photo.progress)}%
+                            </p>
                         </div>
                     </div>
                   )}
@@ -243,7 +265,7 @@ export default function PhotosPage() {
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-lg transition-all active:scale-[0.98] min-w-[140px]"
             >
               {!allFinished ? (
-                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving...</>
+                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing...</>
               ) : "Next"}
             </Button>
           </div>
