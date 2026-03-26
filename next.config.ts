@@ -32,6 +32,12 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  // Ensure Server Actions work correctly across domains in Firebase Studio
+  experimental: {
+    serverActions: {
+      allowedOrigins: ["*.cloudworkstations.dev", "localhost:9002"],
+    },
+  },
 };
 
 export default nextConfig;

@@ -99,7 +99,7 @@ export function ReviewFormDialog({ propertyId, propertyName, trigger }: ReviewFo
         setIsSuccess(false);
         setComment("");
       }, 2000);
-    } catch (error) {
+    } catch (error: any) {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: 'reviews',
         operation: 'create',
