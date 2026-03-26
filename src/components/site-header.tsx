@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -25,6 +26,7 @@ import {
 import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
+import { ModeToggle } from "./mode-toggle"
 
 const categories = [
   { icon: HomeIcon, label: "Hostel", href: "/hostel-search" },
@@ -68,7 +70,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-[100] w-full bg-white border-b">
+    <header className="sticky top-0 z-[100] w-full bg-background/80 backdrop-blur-md border-b">
       <div className="container mx-auto px-6 lg:px-20 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-1.5 text-primary">
           <Bird className="h-8 w-8 stroke-[3px]" />
@@ -101,21 +103,20 @@ export function SiteHeader() {
           >
             Become an owner
           </Link>
-          <button className="p-3 hover:bg-muted rounded-full transition-colors hidden sm:block text-foreground">
-            <Globe className="h-4 w-4" />
-          </button>
+          
+          <ModeToggle />
           
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
+                <div className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-card">
                   <Menu className="h-4 w-4 text-foreground" />
                   <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center overflow-hidden border border-primary/10">
                     <span className="text-xs font-black text-white">{user.displayName?.[0] || user.email?.[0] || 'U'}</span>
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-white border-none">
+              <DropdownMenuContent align="end" className="w-64 rounded-xl mt-2 p-2 shadow-2xl bg-card border-none">
                 <DropdownMenuItem className="py-2.5 font-medium rounded-lg cursor-pointer" asChild>
                   <Link href="/dashboard/student">My Tracker</Link>
                 </DropdownMenuItem>
@@ -132,7 +133,7 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-white">
+            <Link href="/login" className="flex items-center gap-3 p-1.5 pl-3 border rounded-full hover:shadow-md transition-shadow cursor-pointer bg-card">
               <Menu className="h-4 w-4 text-foreground" />
               <div className="h-8 w-8 rounded-full bg-muted-foreground flex items-center justify-center overflow-hidden border">
                 <UserIcon className="h-5 w-5 text-white" />
@@ -144,7 +145,7 @@ export function SiteHeader() {
 
       {(pathname === "/" || pathname === "/hostel-search" || pathname === "/messes") && (
         <div className="container mx-auto px-6 lg:px-20 pb-6 pt-2 flex justify-center">
-          <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-white hover:bg-muted/30 transition-colors cursor-pointer group">
+          <Link href="/hostel-search" className="w-full max-w-3xl flex items-center border rounded-full shadow-md bg-card hover:bg-muted/30 transition-colors cursor-pointer group">
             <div className="flex-[1.5] px-8 py-3.5 border-r group-hover:border-transparent text-left">
               <p className="text-[10px] font-black uppercase tracking-widest text-primary">College / Area</p>
               <p className="text-sm text-foreground font-bold">VNIT, JIT, Dharampeth...</p>

@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -16,7 +17,7 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
-import { SiteHeader } from "./site-header"
+import { ModeToggle } from "./mode-toggle"
 
 const studentMenuItems = [
   { href: "/dashboard/student", label: "Tracker" },
@@ -94,7 +95,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-        <div className="flex h-screen w-full items-center justify-center bg-white">
+        <div className="flex h-screen w-full items-center justify-center bg-background">
             <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
         </div>
     )
@@ -106,7 +107,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-[100] w-full bg-white/80 backdrop-blur-md border-b border-border/50 h-20 flex items-center px-6 lg:px-20">
+      <header className="sticky top-0 z-[100] w-full bg-background/80 backdrop-blur-md border-b border-border/50 h-20 flex items-center px-6 lg:px-20">
         <div className="container mx-auto max-w-[1280px] flex items-center justify-between w-full">
           
           <Link href="/" className="flex items-center gap-2 group">
@@ -124,8 +125,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-200",
                   pathname === item.href 
-                    ? "bg-white text-primary shadow-sm" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/50"
+                    ? "bg-card text-primary shadow-sm" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-card/50"
                 )}
               >
                 {item.label}
@@ -134,6 +135,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-4">
+            <ModeToggle />
+            
             <div className="flex items-center gap-3">
               <div className="text-right hidden lg:block">
                 <p className="text-[10px] font-black uppercase tracking-widest text-foreground leading-none">
@@ -158,7 +161,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[90] bg-white animate-in fade-in duration-300 pt-20">
+        <div className="md:hidden fixed inset-0 z-[90] bg-background animate-in fade-in duration-300 pt-20">
           <nav className="flex flex-col p-8 gap-4">
             {menuItems.map((item) => (
               <Link 
