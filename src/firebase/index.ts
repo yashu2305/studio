@@ -6,30 +6,26 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
+/**
+ * Initializes Firebase services with explicit bucket binding for storage.
+ */
 export function initializeFirebase() {
   let app: FirebaseApp;
   
   if (!getApps().length) {
-    try {
-      if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_FIREBASE_CONFIG) {
-         app = initializeApp();
-      } else {
-         app = initializeApp(firebaseConfig);
-      }
-    } catch (e) {
-      console.warn('Firebase initialization warning:', e);
-      app = initializeApp(firebaseConfig);
-    }
+    app = initializeApp(firebaseConfig);
   } else {
     app = getApp();
   }
+
+  // Use explicit bucket name from config to ensure Storage is correctly initialized
+  const storageBucket = firebaseConfig.storageBucket || "student-nest-d7t9k.firebasestorage.app";
 
   return {
     firebaseApp: app,
     auth: getAuth(app),
     firestore: getFirestore(app),
-    // Explicitly pass the bucket name to avoid "no default bucket" errors
-    storage: getStorage(app, firebaseConfig.storageBucket)
+    storage: getStorage(app, storageBucket)
   };
 }
 

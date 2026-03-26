@@ -14,7 +14,6 @@ import { Progress } from "@/components/ui/progress"
 
 /**
  * High-speed browser-side image compression.
- * Reduces 5MB+ files to ~150KB for rapid student browsing.
  */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -25,7 +24,7 @@ async function compressImage(file: File): Promise<Blob> {
       img.src = event.target?.result as string;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_DIM = 1000; 
+        const MAX_DIM = 1200; 
         let width = img.width;
         let height = img.height;
 
@@ -38,15 +37,13 @@ async function compressImage(file: File): Promise<Blob> {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas context failed'));
-          return;
-        }
+        if (!ctx) return reject(new Error('Canvas failed'));
+        
         ctx.drawImage(img, 0, 0, width, height);
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
           else reject(new Error('Optimization failed'));
-        }, 'image/jpeg', 0.7);
+        }, 'image/jpeg', 0.8);
       };
       img.onerror = () => reject(new Error('Invalid image file'));
     };
@@ -61,7 +58,7 @@ interface PhotoItem {
   isUploading: boolean;
   progress: number;
   statusText: string;
-  error?: boolean;
+  error?: string;
 }
 
 export default function PhotosPage() {
@@ -74,7 +71,7 @@ export default function PhotosPage() {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !storage || !user) {
-        if (!storage) toast({ variant: "destructive", title: "Storage Offline", description: "Storage services are initializing. Please wait." });
+        if (!storage) toast({ variant: "destructive", title: "Storage Error", description: "Cloud storage service is offline." });
         return;
     }
 
@@ -84,8 +81,8 @@ export default function PhotosPage() {
       localUrl: URL.createObjectURL(f),
       remoteUrl: "",
       isUploading: true,
-      progress: 0,
-      statusText: "Preparing..."
+      progress: 5, // Start at 5% to show movement immediately
+      statusText: "Starting..."
     }))
     
     setPhotos(prev => [...prev, ...newItems])
@@ -93,34 +90,35 @@ export default function PhotosPage() {
     files.forEach(async (file, index) => {
       const targetId = newItems[index].id;
       try {
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Compressing..." } : p));
+        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, statusText: "Optimizing..." } : p));
         const compressedBlob = await compressImage(file);
         
-        const storageRef = ref(storage, `hostel-photos/${user.uid}/${Date.now()}-${file.name.replace(/\s/g, '_')}`);
+        const path = `hostel-photos/${user.uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const storageRef = ref(storage, path);
         const uploadTask = uploadBytesResumable(storageRef, compressedBlob);
 
         uploadTask.on('state_changed', 
           (snapshot) => {
             const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
             setPhotos(prev => prev.map(p => 
-              p.id === targetId ? { ...p, progress: Math.max(progress, 1), statusText: `Uploading ${Math.round(progress)}%` } : p
+              p.id === targetId ? { ...p, progress: Math.max(progress, 10), statusText: `Uploading ${Math.round(progress)}%` } : p
             ));
           }, 
           (error) => {
             console.error("Storage upload failed:", error);
-            setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: true, statusText: "Failed" } : p));
-            toast({ variant: "destructive", title: "Upload Error", description: "Storage rules or network blocked the upload." });
+            setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: error.code, statusText: "Failed" } : p));
+            toast({ variant: "destructive", title: "Upload Failed", description: error.message });
           }, 
           async () => {
             const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
             setPhotos(prev => prev.map(p => 
-              p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false, progress: 100, statusText: "Success" } : p
+              p.id === targetId ? { ...p, remoteUrl: downloadUrl, isUploading: false, progress: 100, statusText: "Ready" } : p
             ));
           }
         );
-      } catch (err) {
+      } catch (err: any) {
         console.error("Local processing error:", err);
-        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: true, statusText: "Error" } : p));
+        setPhotos(prev => prev.map(p => p.id === targetId ? { ...p, isUploading: false, error: "Local Error", statusText: "Error" } : p));
       }
     });
   }
@@ -132,15 +130,12 @@ export default function PhotosPage() {
   const handleNext = () => {
     const uploadedUrls = photos.filter(p => !!p.remoteUrl).map(p => p.remoteUrl)
     if (uploadedUrls.length === 0) {
-      toast({ title: "Photos required", description: "Please add at least one photo of your place." })
+      toast({ title: "Photos required", description: "Please upload at least one photo." })
       return
     }
     sessionStorage.setItem('pending_listing_photos', JSON.stringify(uploadedUrls))
     router.push("/become-a-host/title")
   }
-
-  const allFinished = photos.every(p => !p.isUploading);
-  const someSuccessful = photos.some(p => !!p.remoteUrl);
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-body text-foreground">
@@ -164,7 +159,7 @@ export default function PhotosPage() {
               Add some photos of your student nest
             </h1>
             <p className="text-muted-foreground font-medium">
-              Real-time progress indicators for your optimized high-resolution uploads.
+              We'll optimize your high-resolution photos for fast student browsing.
             </p>
           </div>
 
@@ -185,14 +180,14 @@ export default function PhotosPage() {
                     src={photo.localUrl} 
                     alt="Preview" 
                     fill 
-                    className={cn("object-cover transition-opacity duration-500", photo.isUploading ? "opacity-40 grayscale" : "opacity-100")}
+                    className={cn("object-cover transition-all duration-500", photo.isUploading ? "opacity-40 grayscale" : "opacity-100")}
                   />
                   
                   {photo.isUploading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30 backdrop-blur-[1px] p-4 text-center">
-                        <div className="w-full space-y-2">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] p-4 text-center">
+                        <div className="w-full max-w-[120px] space-y-3">
                             <Progress value={photo.progress} className="h-1.5 bg-white/20" />
-                            <p className="text-[10px] font-black text-white uppercase tracking-widest drop-shadow-lg">
+                            <p className="text-[10px] font-black text-white uppercase tracking-widest drop-shadow-md">
                                 {photo.statusText}
                             </p>
                         </div>
@@ -200,14 +195,14 @@ export default function PhotosPage() {
                   )}
 
                   {photo.error && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-destructive/10 text-destructive">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-destructive/20 text-white backdrop-blur-[2px]">
                         <AlertCircle className="h-6 w-6 mb-1" />
-                        <span className="text-[8px] font-black uppercase">Failed</span>
+                        <span className="text-[8px] font-black uppercase tracking-tighter">Error: {photo.error}</span>
                     </div>
                   )}
 
                   {!photo.isUploading && !photo.error && (
-                    <div className="absolute top-2 left-2 p-1 bg-white/95 rounded-md shadow-lg animate-in zoom-in-50">
+                    <div className="absolute top-2 left-2 p-1.5 bg-white/95 rounded-full shadow-lg animate-in zoom-in-50">
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
                     </div>
                   )}
@@ -228,7 +223,7 @@ export default function PhotosPage() {
                     className="aspect-video border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 hover:border-foreground transition-all bg-muted/5 group active:scale-[0.98]"
                 >
                     <Plus className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                    <span className="text-xs font-black text-muted-foreground uppercase tracking-widest group-hover:text-foreground">Add more</span>
+                    <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Add more</span>
                 </button>
               )}
             </div>
@@ -254,7 +249,7 @@ export default function PhotosPage() {
         </div>
       </main>
 
-      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border">
+      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border shadow-[0_-1px_10px_rgba(0,0,0,0.02)]">
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
@@ -267,12 +262,12 @@ export default function PhotosPage() {
               Back
             </Link>
             <Button 
-              disabled={!someSuccessful || !allFinished}
+              disabled={photos.length === 0 || photos.some(p => p.isUploading)}
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-xl transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {!allFinished ? (
-                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Finalizing...</>
+              {photos.some(p => p.isUploading) ? (
+                <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing...</>
               ) : "Next"}
             </Button>
           </div>

@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bird, QrCode, Plus, Loader2, X, Check } from "lucide-react"
+import { Bird, QrCode, Plus, Loader2, X, Check, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { useStorage, useUser } from "@/firebase"
@@ -11,7 +11,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 import { Progress } from "@/components/ui/progress"
 
 /**
- * Optimizes the QR image for lightning-fast student billing.
+ * High-speed QR image optimization.
  */
 async function compressImage(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ export default function PaymentSetupPage() {
   const [progress, setProgress] = React.useState(0)
   const [statusText, setStatusText] = React.useState("")
   const [uploadedUrl, setUploadedUrl] = React.useState("")
-  const [fileName, setFileName] = React.useState("")
+  const [error, setError] = React.useState<string | null>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
@@ -59,41 +59,45 @@ export default function PaymentSetupPage() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0] && storage && user) {
       const file = e.target.files[0]
-      setFileName(file.name)
       setIsUploading(true)
-      setProgress(0)
-      setStatusText("Optimizing QR...")
+      setProgress(5)
+      setStatusText("Initializing...")
+      setError(null)
 
       try {
+        setStatusText("Optimizing...")
         const compressedBlob = await compressImage(file);
-        const storageRef = ref(storage, `payment-qrs/${user.uid}/${Date.now()}-${file.name.replace(/\s/g, '_')}`)
         
+        const path = `payment-qrs/${user.uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const storageRef = ref(storage, path);
         const uploadTask = uploadBytesResumable(storageRef, compressedBlob);
 
         uploadTask.on('state_changed', 
           (snapshot) => {
             const p = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setProgress(Math.max(p, 1));
-            setStatusText(`Syncing ${Math.round(p)}%`);
+            setProgress(Math.max(p, 10));
+            setStatusText(`Uploading ${Math.round(p)}%`);
           }, 
           (error) => {
-            console.error("QR Upload error:", error)
-            setIsUploading(false)
-            toast({ variant: "destructive", title: "Sync Failed", description: "Cloud storage currently busy. Please try again." })
+            console.error("QR Upload error:", error);
+            setIsUploading(false);
+            setError(error.code);
+            toast({ variant: "destructive", title: "Storage Error", description: error.message });
           }, 
           () => {
             getDownloadURL(uploadTask.snapshot.ref).then((downloadUrl) => {
-              setUploadedUrl(downloadUrl)
-              setIsUploading(false)
-              setStatusText("Ready")
-              toast({ title: "QR Verified", description: "Direct student billing is now enabled." })
+              setUploadedUrl(downloadUrl);
+              setIsUploading(false);
+              setStatusText("Ready");
+              toast({ title: "QR Verified", description: "Direct student billing is now enabled." });
             });
           }
         );
-      } catch (error) {
-        console.error("Compression failed:", error)
+      } catch (err: any) {
+        console.error("Compression failed:", err)
         setIsUploading(false)
-        toast({ variant: "destructive", title: "File Error", description: "Please select a standard image file." })
+        setError("Local Error")
+        toast({ variant: "destructive", title: "File Error", description: "Unable to process this image." })
       }
     }
   }
@@ -129,7 +133,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Students will use this to pay you directly. We recommend a UPI, GPay, or Banking QR.
+              Students will scan this to pay you directly. We recommend a UPI, GPay, or Banking QR.
             </p>
           </div>
 
@@ -147,11 +151,11 @@ export default function PaymentSetupPage() {
                 <Check className="h-16 w-16 text-primary" strokeWidth={3} />
               </div>
               <div className="text-center px-4">
-                <p className="font-black text-sm uppercase tracking-widest text-primary">QR Ready</p>
-                <p className="text-[10px] text-muted-foreground mt-1 truncate max-w-[200px] font-bold">{fileName}</p>
+                <p className="font-black text-sm uppercase tracking-widest text-primary">Billing Ready</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tight">Verified Upload</p>
               </div>
               <button 
-                onClick={() => { setUploadedUrl(""); setFileName(""); }}
+                onClick={() => setUploadedUrl("")}
                 className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-lg border border-border hover:bg-muted transition-all active:scale-90"
               >
                 <X className="h-5 w-5 text-foreground" />
@@ -162,7 +166,7 @@ export default function PaymentSetupPage() {
               onClick={() => !isUploading && fileInputRef.current?.click()}
               className="aspect-square max-w-[300px] mx-auto border-2 border-dashed border-border rounded-[3rem] flex flex-col items-center justify-center gap-6 group hover:border-primary/50 transition-all cursor-pointer bg-muted/5 active:scale-[0.99]"
             >
-              <div className="relative w-full px-12">
+              <div className="relative w-full px-12 text-center">
                   {isUploading ? (
                     <div className="flex flex-col items-center gap-6 w-full">
                         <div className="p-6 bg-white rounded-3xl shadow-xl border border-border">
@@ -174,6 +178,17 @@ export default function PaymentSetupPage() {
                                 {statusText}
                             </p>
                         </div>
+                    </div>
+                  ) : error ? (
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="p-6 bg-destructive/10 rounded-3xl border-2 border-destructive/20 text-destructive">
+                            <AlertCircle className="h-12 w-12" />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="text-sm font-black text-destructive uppercase tracking-widest">Upload Failed</p>
+                            <p className="text-[10px] text-muted-foreground font-bold uppercase">{error}</p>
+                        </div>
+                        <Button variant="outline" size="sm" className="rounded-xl h-8 text-[10px] font-black uppercase">Try Again</Button>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-6">
@@ -189,7 +204,7 @@ export default function PaymentSetupPage() {
                             <p className="font-black text-sm uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
                                 Add QR Code
                             </p>
-                            <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tighter opacity-60">Verified Billing Enabled</p>
+                            <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tighter opacity-60">UPI / GPay Preferred</p>
                         </div>
                     </div>
                   )}
@@ -199,7 +214,7 @@ export default function PaymentSetupPage() {
         </div>
       </main>
 
-      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border">
+      <footer className="h-24 fixed bottom-0 w-full bg-white flex flex-col z-50 border-t border-border shadow-[0_-1px_10px_rgba(0,0,0,0.02)]">
         <div className="grid grid-cols-3 h-1 w-full gap-2 px-6 lg:px-12">
           <div className="bg-foreground rounded-full h-full" />
           <div className="bg-foreground rounded-full h-full" />
@@ -216,7 +231,7 @@ export default function PaymentSetupPage() {
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-xl transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? "Syncing..." : "Next"}
+              {isUploading ? "Streaming..." : "Next"}
             </Button>
           </div>
         </div>
