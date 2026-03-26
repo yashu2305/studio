@@ -11,7 +11,6 @@ import {
     Loader2, 
     CalendarDays, 
     MapPin,
-    QrCode,
     Building,
     ShieldCheck,
     Zap
@@ -48,10 +47,21 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
 
     const handlePayment = async () => {
         if (!user) return;
+        
+        // Safety check for Razorpay script
+        if (typeof window === 'undefined' || !window.Razorpay) {
+            toast({ 
+                variant: "destructive", 
+                title: "Payment System Offline", 
+                description: "The payment gateway is still loading. Please refresh and try again in a few seconds." 
+            });
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
-            // 1. Create Order
+            // 1. Create Order on Backend
             const res = await fetch('/api/payment/create-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -61,9 +71,11 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                     ownerId: booking.ownerId
                 })
             });
+
+            if (!res.ok) throw new Error("Failed to create order");
             const order = await res.json();
 
-            // 2. Open Razorpay
+            // 2. Configure Razorpay Checkout
             const options = {
                 key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_your_key_id",
                 amount: order.amount,
@@ -72,7 +84,7 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                 description: `Relocation payment for ${hostelName}`,
                 order_id: order.id,
                 handler: async function (response: any) {
-                    // 3. Verify
+                    // 3. Verify Payment
                     const verifyRes = await fetch('/api/payment/verify', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -94,7 +106,9 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                     const result = await verifyRes.json();
                     if (result.success) {
                         toast({ title: "Relocation Finalized", description: "Your payment was successful and stay is secured." });
-                        window.location.reload(); // Refresh to update UI state
+                        window.location.reload(); 
+                    } else {
+                        toast({ variant: "destructive", title: "Payment Verification Failed", description: "We couldn't verify your transaction. Please contact support." });
                     }
                 },
                 prefill: {
@@ -102,13 +116,18 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                     email: user.email || "",
                 },
                 theme: { color: "#FF385C" },
+                modal: {
+                    ondismiss: function() {
+                        setIsSubmitting(false);
+                    }
+                }
             };
 
             const rzp = new window.Razorpay(options);
             rzp.open();
         } catch (error) {
-            toast({ variant: "destructive", title: "Billing Error", description: "Could not initiate payment." });
-        } finally {
+            console.error("Payment Flow Error:", error);
+            toast({ variant: "destructive", title: "Billing Error", description: "Could not initiate payment. Please check your connection." });
             setIsSubmitting(false);
         }
     };
@@ -155,7 +174,9 @@ function PaymentDialog({ booking, amount, hostelName }: { booking: Booking, amou
                         disabled={isSubmitting}
                         className="w-full h-14 rounded-2xl font-black text-lg bg-primary shadow-xl hover:scale-[1.02] transition-transform active:scale-[0.98]"
                     >
-                        {isSubmitting ? <Loader2 className="h-6 w-6 animate-spin" /> : "Pay & Secure Nest"}
+                        {isSubmitting ? (
+                            <><Loader2 className="h-6 w-6 animate-spin mr-2" /> Initializing Gateway...</>
+                        ) : "Pay & Secure Nest"}
                     </Button>
                     
                     <p className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest opacity-50">Powered by Razorpay Secure</p>

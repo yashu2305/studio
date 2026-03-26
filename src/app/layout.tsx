@@ -28,7 +28,11 @@ export default function RootLayout({
           </AppLayout>
           <Toaster />
         </FirebaseClientProvider>
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+        {/* Load Razorpay with high priority */}
+        <Script 
+          src="https://checkout.razorpay.com/v1/checkout.js" 
+          strategy="beforeInteractive" 
+        />
       </body>
     </html>
   );
