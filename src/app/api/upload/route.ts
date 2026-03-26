@@ -19,6 +19,7 @@ export async function POST(request: Request) {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder: 'nestease_hostels',
+          // Prioritize the preset passed from client, fallback to provided default
           upload_preset: uploadPreset || '6-c06pX2QQ7ak86JsC0pDGA_-GM',
         },
         (error, result) => {

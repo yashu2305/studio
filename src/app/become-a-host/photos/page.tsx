@@ -29,6 +29,7 @@ export default function PhotosPage() {
   const uploadToCloudinary = async (file: File, targetId: string): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
+    // Using the provided specific upload preset
     formData.append('upload_preset', '6-c06pX2QQ7ak86JsC0pDGA_-GM');
 
     const response = await fetch('/api/upload', {
