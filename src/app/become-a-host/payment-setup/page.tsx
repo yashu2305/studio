@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -6,8 +7,6 @@ import { useRouter } from "next/navigation"
 import { Bird, QrCode, Plus, Loader2, X, Check, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { useStorage, useUser } from "@/firebase"
-import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage"
 import { Progress } from "@/components/ui/progress"
 
 /**
@@ -53,11 +52,46 @@ export default function PaymentSetupPage() {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const router = useRouter()
-  const storage = useStorage()
-  const { user, isUserLoading } = useUser()
+
+  const uploadToCloudinary = (file: Blob): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'demo';
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'unsigned_preset';
+      
+      const url = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+      const xhr = new XMLHttpRequest();
+      const fd = new FormData();
+      
+      xhr.open('POST', url, true);
+      xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const p = Math.round((e.loaded * 100.0) / e.total);
+          setProgress(Math.max(p, 10));
+          setStatusText(`Syncing ${p}%`);
+        }
+      });
+
+      xhr.onreadystatechange = () => {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            const response = JSON.parse(xhr.responseText);
+            resolve(response.secure_url);
+          } else {
+            reject(new Error(xhr.status === 401 ? "Unauthorized" : "Cloud Error"));
+          }
+        }
+      };
+
+      fd.append('upload_preset', uploadPreset);
+      fd.append('file', file);
+      xhr.send(fd);
+    });
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0] && storage && user) {
+    if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
       setIsUploading(true)
       setProgress(5)
@@ -66,42 +100,20 @@ export default function PaymentSetupPage() {
 
       try {
         const compressedBlob = await compressImage(file);
-        setStatusText("Streaming to cloud...")
+        setStatusText("Handshaking...")
         
-        const path = `payment-qrs/${user.uid}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const storageRef = ref(storage, path);
-        const uploadTask = uploadBytesResumable(storageRef, compressedBlob);
-
-        uploadTask.on('state_changed', 
-          (snapshot) => {
-            const p = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            setProgress(Math.max(p, 10));
-            setStatusText(`Uploading ${Math.round(p)}%`);
-          }, 
-          (error) => {
-            console.error("QR Upload error:", error);
-            setIsUploading(false);
-            setError(error.code);
-            toast({ variant: "destructive", title: "Storage Error", description: error.message });
-          }, 
-          () => {
-            setStatusText("Finalizing...")
-            getDownloadURL(uploadTask.snapshot.ref).then((downloadUrl) => {
-              setUploadedUrl(downloadUrl);
-              setIsUploading(false);
-              setStatusText("Ready");
-              toast({ title: "QR Verified", description: "Direct student billing is now enabled." });
-            });
-          }
-        );
+        const remoteUrl = await uploadToCloudinary(compressedBlob);
+        
+        setUploadedUrl(remoteUrl);
+        setIsUploading(false);
+        setStatusText("Ready");
+        toast({ title: "QR Verified", description: "Direct student billing is now enabled via Cloudinary." });
       } catch (err: any) {
-        console.error("Compression failed:", err)
+        console.error("Cloudinary upload error:", err)
         setIsUploading(false)
-        setError("Local Error")
-        toast({ variant: "destructive", title: "File Error", description: "Unable to process this image." })
+        setError(err.message || "Local Error")
+        toast({ variant: "destructive", title: "Storage Error", description: "Unable to process this image with Cloudinary." })
       }
-    } else if (!user && !isUserLoading) {
-        toast({ variant: "destructive", title: "Auth Required", description: "Please sign in to set up payments." });
     }
   }
 
@@ -136,7 +148,7 @@ export default function PaymentSetupPage() {
               Add your payment QR code
             </h1>
             <p className="text-muted-foreground font-medium">
-              Students will scan this to pay you directly. We recommend a UPI, GPay, or Banking QR.
+              Students will scan this to pay you directly. We now use Cloudinary for secure, high-speed delivery.
             </p>
           </div>
 
@@ -155,7 +167,7 @@ export default function PaymentSetupPage() {
               </div>
               <div className="text-center px-4">
                 <p className="font-black text-sm uppercase tracking-widest text-primary">Billing Ready</p>
-                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tight">Verified Upload</p>
+                <p className="text-[10px] text-muted-foreground mt-1 font-bold uppercase tracking-tight">Cloud Verified</p>
               </div>
               <button 
                 onClick={() => setUploadedUrl("")}
@@ -188,7 +200,7 @@ export default function PaymentSetupPage() {
                             <AlertCircle className="h-12 w-12" />
                         </div>
                         <div className="space-y-1">
-                            <p className="text-sm font-black text-destructive uppercase tracking-widest">Upload Failed</p>
+                            <p className="text-sm font-black text-destructive uppercase tracking-widest">Sync Failed</p>
                             <p className="text-[10px] text-muted-foreground font-bold uppercase">{error}</p>
                         </div>
                         <Button variant="outline" size="sm" className="rounded-xl h-8 text-[10px] font-black uppercase">Try Again</Button>
@@ -234,7 +246,7 @@ export default function PaymentSetupPage() {
               onClick={handleNext}
               className="bg-foreground hover:bg-foreground/90 text-background font-black h-12 px-10 rounded-xl shadow-xl transition-all active:scale-[0.98] min-w-[140px]"
             >
-              {isUploading ? "Streaming..." : "Next"}
+              {isUploading ? "Syncing..." : "Next"}
             </Button>
           </div>
         </div>
