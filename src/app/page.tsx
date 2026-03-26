@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -64,9 +63,9 @@ export default function WelcomePage() {
     }
   }
 
-  // Safe Image Protocol: Intercepts unauthorized URLs and uses verified placeholders
+  // Safe Image Protocol: Intercepts unauthorized or legacy URLs and uses verified placeholders
   const getSafeImage = (url?: string) => {
-    if (!url || url.includes('cloudinary.com') || url === "") {
+    if (!url || url.includes('cloudinary.com') || url === "" || !url.startsWith('http')) {
       return "https://placehold.co/600x400?text=Student+Nest";
     }
     return url;

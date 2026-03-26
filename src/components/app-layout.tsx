@@ -82,13 +82,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   // Paths that should NEVER have the dashboard layout (even if logged in)
-  const isMinimalLayout = ['/login', '/', '/register'].includes(pathname) || 
-                          pathname.startsWith('/become-a-host') || 
-                          pathname.startsWith('/hostels/') || 
-                          pathname.startsWith('/book/') ||
-                          pathname.startsWith('/subscribe-mess/');
+  // We include search and public view pages here to ensure they remain clean landing-style views
+  const isMinimalLayout = [
+    '/login', 
+    '/', 
+    '/register', 
+    '/messes', 
+    '/services', 
+    '/hostel-search'
+  ].includes(pathname) || 
+  pathname.startsWith('/become-a-host') || 
+  pathname.startsWith('/hostels/') || 
+  pathname.startsWith('/book/') ||
+  pathname.startsWith('/subscribe-mess/');
 
-  // If user is not logged in, we NEVER show the dashboard navbar
+  // If we are on a landing/search page OR the user isn't logged in, we skip the dashboard sidebar
   if (isMinimalLayout || !user) {
     return <>{children}</>
   }
